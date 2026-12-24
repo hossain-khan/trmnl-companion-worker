@@ -24,6 +24,16 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     const publicDocsHtml = await docsRes.text();
     expect(publicDocsHtml).toContain("TRMNL Companion Plugin");
     expect(publicDocsHtml).toContain("Open TRMNL");
+    expect(publicDocsHtml).toContain("App Setup Flow");
+    expect(publicDocsHtml).toContain("01-pair-display-dark.webp");
+    expect(publicDocsHtml).toContain("05-verify-payload-light.webp");
+    expect(publicDocsHtml.indexOf('id="connect-heading"')).toBeLessThan(
+      publicDocsHtml.indexOf('id="app-flow-heading"'),
+    );
+    expect(publicDocsHtml.indexOf('id="app-flow-heading"')).toBeLessThan(
+      publicDocsHtml.indexOf('id="privacy-heading"'),
+    );
+    expect(publicDocsHtml).not.toContain("—");
     expect(docsRes.headers.get("Referrer-Policy")).toBe("same-origin");
 
     const faviconRes = await app.request("https://wellbeing.trmnl.us/favicon.svg", {}, env);

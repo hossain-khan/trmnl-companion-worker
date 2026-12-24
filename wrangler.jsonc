@@ -12,6 +12,9 @@
   "triggers": {
     "crons": ["0 4 * * *"]
   },
+  "assets": {
+    "directory": "./public"
+  },
   "d1_databases": [
     {
       "binding": "DB",
@@ -32,6 +35,9 @@
       "name": "trmnl-companion-plugin-worker-staging",
       "triggers": {
         "crons": ["0 4 * * *"]
+      },
+      "assets": {
+        "directory": "./public"
       },
       "d1_databases": [
         {

@@ -714,6 +714,172 @@ export const TRMNL_THEME_CSS = `
   .kv-list li:first-child { padding-top: 0; }
   .kv-list li:last-child { border-bottom: none; padding-bottom: 0; }
 
+  /* Wider container for /docs so the 5-step screenshot row breathes comfortably */
+  @media (min-width: 820px) {
+    .page-wide {
+      max-width: 960px;
+    }
+  }
+
+  /* App Setup Flow screenshots */
+  .flow-grid {
+    display: flex;
+    gap: 0.9rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.5rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .flow-step {
+    flex: 0 0 185px;
+    scroll-snap-align: start;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  @media (min-width: 560px) {
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      overflow-x: visible;
+      padding-bottom: 0;
+    }
+
+    .flow-step {
+      flex: none;
+    }
+  }
+
+  @media (min-width: 820px) {
+    .flow-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+  }
+
+  .flow-shot-link {
+    display: block;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface-inset);
+    transition: border-color 160ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .flow-shot-link:hover {
+    border-color: var(--primary);
+  }
+
+  .flow-shot-link picture,
+  .flow-shot-link img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 560 / 1138;
+  }
+
+  .flow-caption {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .flow-caption strong {
+    font-size: 0.875rem;
+    font-weight: 550;
+    color: var(--ink-heading);
+    line-height: 1.25;
+  }
+
+  .flow-step-num {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--ink-muted);
+    margin-inline-end: 0.3rem;
+  }
+
+  .flow-caption span {
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: var(--ink-muted);
+  }
+
+  /* Pure-CSS :target lightbox (zero JS, strict CSP compatible) */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+
+  .lightbox:target {
+    display: flex;
+  }
+
+  .lightbox-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 15, 14, 0.84);
+  }
+
+  .lightbox-frame {
+    position: relative;
+    z-index: 1;
+    max-width: min(360px, 90vw);
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .lightbox-frame img {
+    display: block;
+    max-height: 76vh;
+    width: auto;
+    max-width: 100%;
+    border-radius: 18px;
+    border: 1px solid rgba(239, 235, 228, 0.25);
+  }
+
+  .lightbox-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    color: #EFEBE4;
+    font-size: 0.9rem;
+  }
+
+  .lightbox-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0.25rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgba(239, 235, 228, 0.35);
+    color: #EFEBE4;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 550;
+    background: rgba(30, 29, 28, 0.9);
+  }
+
+  .lightbox-close:hover {
+    background: rgba(50, 45, 40, 0.95);
+    text-decoration: none;
+  }
+
   /* Subtle arrow nudge on header nav buttons */
   .btn svg.icon-arrow-right,
   .btn svg.icon-arrow-left {
@@ -867,6 +1033,14 @@ export const TRMNL_THEME_CSS = `
 
     .qr-svg:hover {
       transform: scale(1.025);
+    }
+
+    .flow-shot-link:hover {
+      transform: translateY(-2px);
+    }
+
+    .lightbox:target .lightbox-frame {
+      animation: tc-qr-reveal 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
     }
   }
 `;

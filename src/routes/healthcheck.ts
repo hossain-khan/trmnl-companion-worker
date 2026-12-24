@@ -4,6 +4,44 @@ import type { AppContextEnv, AppRuntimeDeps } from "../env.js";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "../lib/crypto.js";
 import { COMPANION_FAVICON_SVG, ICONS, TRMNL_THEME_CSS } from "../portal/theme.js";
 
+const APP_FLOW_STEPS = [
+  {
+    id: "step-pair",
+    num: "01",
+    title: "Pair Display",
+    caption: "Scan the QR code or enter the 8-char code.",
+    slug: "01-pair-display",
+  },
+  {
+    id: "step-dashboard",
+    num: "02",
+    title: "Dashboard",
+    caption: "View connection status, toggles, and last sync.",
+    slug: "02-dashboard",
+  },
+  {
+    id: "step-health",
+    num: "03",
+    title: "Health Connect",
+    caption: "Opt in to read-only wellness categories.",
+    slug: "03-health-connect",
+  },
+  {
+    id: "step-screen-time",
+    num: "04",
+    title: "Screen Time",
+    caption: "Aggregated categories only, no raw app names.",
+    slug: "04-screen-time",
+  },
+  {
+    id: "step-verify",
+    num: "05",
+    title: "Verify Payload",
+    caption: "Inspect the compact JSON before syncing.",
+    slug: "05-verify-payload",
+  },
+] as const;
+
 export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> {
   const nowMs = deps.nowMs ?? (() => Date.now());
   const router = new Hono<AppContextEnv>();
@@ -39,6 +77,37 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
       "Content-Security-Policy",
       "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
     );
+    const flowStepsHtml = APP_FLOW_STEPS.map(
+      (s) => `<figure class="flow-step">
+          <a class="flow-shot-link" href="#${s.id}" aria-label="View ${s.title} screenshot full size">
+            <picture>
+              <source srcset="/assets/app-flow/${s.slug}-dark.webp" media="(prefers-color-scheme: dark)">
+              <img src="/assets/app-flow/${s.slug}-light.webp" alt="${s.title} screen in TRMNL Companion Android app" width="560" height="1138" loading="lazy" decoding="async">
+            </picture>
+          </a>
+          <figcaption class="flow-caption">
+            <strong><span class="flow-step-num">${s.num}</span>${s.title}</strong>
+            <span>${s.caption}</span>
+          </figcaption>
+        </figure>`,
+    ).join("");
+
+    const lightboxesHtml = APP_FLOW_STEPS.map(
+      (s) => `<div id="${s.id}" class="lightbox" role="dialog" aria-modal="true" aria-label="${s.title} screenshot preview">
+        <a class="lightbox-backdrop" href="#app-flow-heading" aria-label="Close preview"></a>
+        <div class="lightbox-frame">
+          <picture>
+            <source srcset="/assets/app-flow/${s.slug}-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="/assets/app-flow/${s.slug}-light.webp" alt="${s.title} screen in TRMNL Companion Android app" width="560" height="1138">
+          </picture>
+          <div class="lightbox-meta">
+            <span><strong>${s.num} ${s.title}</strong></span>
+            <a class="lightbox-close" href="#app-flow-heading">Close</a>
+          </div>
+        </div>
+      </div>`,
+    ).join("");
+
     return c.html(`<!doctype html>
 <html lang="en">
 <head>
@@ -50,7 +119,7 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
   <style>${TRMNL_THEME_CSS}</style>
 </head>
 <body>
-  <div class="page">
+  <div class="page page-wide">
     <header class="site-header">
       <div class="brand">
         <div class="brand-mark">${ICONS.display}</div>
@@ -83,6 +152,19 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
         </ol>
       </section>
 
+      <section class="card" aria-labelledby="app-flow-heading">
+        <div class="card-head">
+          <div class="icon-plate plate-lavender">${ICONS.phone}</div>
+          <div class="card-head-text">
+            <h2 id="app-flow-heading">App Setup Flow</h2>
+            <p>Preview of the TRMNL Companion Android app screens (tap any screen to enlarge)</p>
+          </div>
+        </div>
+        <div class="flow-grid">
+          ${flowStepsHtml}
+        </div>
+      </section>
+
       <section class="card" aria-labelledby="privacy-heading">
         <div class="card-head">
           <div class="icon-plate plate-sage">${ICONS.shield}</div>
@@ -104,6 +186,7 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
       ${footerLink}
     </footer>
   </div>
+  ${lightboxesHtml}
 </body>
 </html>`);
   });
