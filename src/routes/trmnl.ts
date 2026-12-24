@@ -154,22 +154,39 @@ export function createTrmnlRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv
         ? body.user.time_zone_iana.trim().slice(0, 64)
         : "UTC";
 
-    const [accessTokenHash, accessTokenEnc] = await Promise.all([
-      sha256Hex(token),
-      encryptToken(token, c.env.TOKEN_ENCRYPTION_KEY),
-    ]);
+    const accessTokenHash = await sha256Hex(token);
 
-    await linkAccountOnInstalledWebhook(c.env.DB, {
+    const linkResult = await linkAccountOnInstalledWebhook(c.env.DB, {
       accessTokenHash,
-      accessTokenEnc,
       trmnlUserUuid: userUuid,
       pluginSettingId,
       timezone,
       nowIso: new Date(nowMs()).toISOString(),
     });
 
+    if (linkResult.status === "not_found") {
+      logStructured({
+        event: "trmnl_webhook_installed_unmatched",
+        route: "/webhook/installed",
+        status: 401,
+      });
+      return apiError(c, 401, "UNAUTHORIZED", "Unknown TRMNL installation token.");
+    }
+
+    if (linkResult.status === "uuid_conflict" || linkResult.status === "uuid_taken") {
+      logStructured({
+        event: "trmnl_webhook_installed_conflict",
+        route: "/webhook/installed",
+        status: 409,
+      });
+      return apiError(c, 409, "CONFLICT", "Installation identity does not match.");
+    }
+
     logStructured({
-      event: "trmnl_webhook_installed",
+      event:
+        linkResult.status === "already_linked"
+          ? "trmnl_webhook_installed_repeat"
+          : "trmnl_webhook_installed",
       route: "/webhook/installed",
       status: 200,
     });
@@ -288,32 +305,55 @@ export function createTrmnlRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv
   /**
    * 5. TRMNL Uninstallation Webhook
    * Supports both POST /webhook/uninstalled (template standard) and POST /uninstall.
+   * Requires a matching TRMNL bearer token digest; an omitted body is permitted for
+   * legacy /uninstall compatibility, while a malformed supplied identity returns 400.
    */
   const handleUninstall = async (c: Context<AppContextEnv>) => {
+    const route = new URL(c.req.url).pathname;
     const token = extractBearerToken(c.req.header("Authorization"));
     if (!token) {
       return apiError(c, 401, "UNAUTHORIZED", "Missing Authorization Bearer token.");
     }
 
+    const rawBody = await c.req.text();
     let userUuid: string | undefined;
-    try {
-      const body = (await c.req.json()) as { user_uuid?: unknown };
-      if (typeof body.user_uuid === "string" && body.user_uuid.trim()) {
-        userUuid = body.user_uuid.trim();
+    if (rawBody.trim().length > 0) {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(rawBody);
+      } catch {
+        return apiError(c, 400, "INVALID_JSON", "Malformed JSON body.");
       }
-    } catch {
-      // Proceed with token-based deletion even if body is empty/non-JSON
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return apiError(c, 400, "VALIDATION_ERROR", "Uninstall payload must be a JSON object.");
+      }
+      const rawUuid = (parsed as { user_uuid?: unknown }).user_uuid;
+      if (rawUuid !== undefined && rawUuid !== null) {
+        if (typeof rawUuid !== "string" || rawUuid.trim().length === 0) {
+          return apiError(c, 400, "VALIDATION_ERROR", "Invalid user_uuid in uninstall payload.");
+        }
+        userUuid = rawUuid.trim();
+      }
     }
 
     const accessTokenHash = await sha256Hex(token);
-    await deleteAccountOnUninstall(c.env.DB, {
+    const result = await deleteAccountOnUninstall(c.env.DB, {
       accessTokenHash,
       trmnlUserUuid: userUuid,
     });
 
+    if (result === "identity_mismatch") {
+      logStructured({
+        event: "trmnl_uninstall_mismatch",
+        route,
+        status: 403,
+      });
+      return apiError(c, 403, "FORBIDDEN", "Uninstall identity does not match.");
+    }
+
     logStructured({
-      event: "trmnl_uninstalled",
-      route: new URL(c.req.url).pathname,
+      event: result === "deleted" ? "trmnl_uninstall_deleted" : "trmnl_uninstall_unmatched",
+      route,
       status: 200,
     });
 

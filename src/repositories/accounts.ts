@@ -75,60 +75,77 @@ export async function upsertAccountOnInstall(
   return created;
 }
 
+export type LinkInstallResult =
+  | { status: "linked"; account: AccountRow }
+  | { status: "already_linked"; account: AccountRow }
+  | { status: "not_found" }
+  | { status: "uuid_conflict" }
+  | { status: "uuid_taken" };
+
+/**
+ * Finalizes a pending account created during GET /install OAuth exchange.
+ * Never creates an account for an unknown bearer token, and uses an atomic
+ * conditional UPDATE so concurrent deliveries cannot overwrite a linked UUID.
+ */
 export async function linkAccountOnInstalledWebhook(
   db: D1Database,
   params: {
     accessTokenHash: string;
-    accessTokenEnc: string;
     trmnlUserUuid: string;
     pluginSettingId: number | null;
     timezone: string;
     nowIso: string;
   },
-): Promise<AccountRow> {
-  const existingByToken = await findAccountByTokenHash(db, params.accessTokenHash);
-  if (existingByToken) {
-    await db
+): Promise<LinkInstallResult> {
+  const existing = await findAccountByTokenHash(db, params.accessTokenHash);
+  if (!existing) {
+    return { status: "not_found" };
+  }
+
+  if (existing.trmnl_user_uuid !== null) {
+    if (existing.trmnl_user_uuid === params.trmnlUserUuid) {
+      return { status: "already_linked", account: existing };
+    }
+    return { status: "uuid_conflict" };
+  }
+
+  try {
+    const updated = await db
       .prepare(
         `UPDATE accounts
          SET trmnl_user_uuid = ?, plugin_setting_id = ?, timezone = ?, updated_at = ?
-         WHERE id = ?`,
+         WHERE id = ? AND trmnl_user_uuid IS NULL
+         RETURNING *`,
       )
       .bind(
         params.trmnlUserUuid,
         params.pluginSettingId,
         params.timezone,
         params.nowIso,
-        existingByToken.id,
+        existing.id,
       )
-      .run();
-    const updated = await findAccountById(db, existingByToken.id);
-    if (!updated) throw new Error("Failed to load updated account");
-    return updated;
+      .first<AccountRow>();
+
+    if (updated) {
+      return { status: "linked", account: updated };
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "";
+    if (msg.includes("UNIQUE constraint failed") && msg.includes("trmnl_user_uuid")) {
+      return { status: "uuid_taken" };
+    }
+    throw err;
   }
 
-  const id = crypto.randomUUID();
-  await db
-    .prepare(
-      `INSERT INTO accounts (
-        id, trmnl_user_uuid, plugin_setting_id, access_token_hash, access_token_enc, timezone, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .bind(
-      id,
-      params.trmnlUserUuid,
-      params.pluginSettingId,
-      params.accessTokenHash,
-      params.accessTokenEnc,
-      params.timezone,
-      params.nowIso,
-      params.nowIso,
-    )
-    .run();
-
-  const created = await findAccountById(db, id);
-  if (!created) throw new Error("Failed to load newly created account");
-  return created;
+  // Concurrent delivery won the race; re-read to distinguish idempotent repeat vs conflict.
+  const latest = await findAccountByTokenHash(db, params.accessTokenHash);
+  if (!latest) {
+    return { status: "not_found" };
+  }
+  if (latest.trmnl_user_uuid === params.trmnlUserUuid) {
+    return { status: "already_linked", account: latest };
+  }
+  return { status: "uuid_conflict" };
 }
 
 export async function updateAccountSettings(
@@ -169,22 +186,44 @@ export async function wipeAccountData(db: D1Database, accountId: string): Promis
   ]);
 }
 
+export type UninstallResult = "deleted" | "not_found" | "identity_mismatch";
+
 /**
  * Full teardown on TRMNL uninstall; relies on ON DELETE CASCADE for all child tables.
+ * Strictly requires a matching TRMNL bearer token digest (never deletes by UUID alone).
+ * If trmnlUserUuid is provided, it must match the installation owned by that token.
  */
 export async function deleteAccountOnUninstall(
   db: D1Database,
   params: { accessTokenHash: string; trmnlUserUuid?: string },
-): Promise<void> {
-  if (params.trmnlUserUuid) {
-    await db
-      .prepare("DELETE FROM accounts WHERE access_token_hash = ? OR trmnl_user_uuid = ?")
-      .bind(params.accessTokenHash, params.trmnlUserUuid)
-      .run();
-  } else {
-    await db
-      .prepare("DELETE FROM accounts WHERE access_token_hash = ?")
-      .bind(params.accessTokenHash)
-      .run();
+): Promise<UninstallResult> {
+  const existing = await findAccountByTokenHash(db, params.accessTokenHash);
+  if (!existing) {
+    return "not_found";
   }
+
+  if (
+    params.trmnlUserUuid !== undefined &&
+    existing.trmnl_user_uuid !== null &&
+    existing.trmnl_user_uuid !== params.trmnlUserUuid
+  ) {
+    return "identity_mismatch";
+  }
+
+  const result =
+    params.trmnlUserUuid !== undefined
+      ? await db
+          .prepare(
+            `DELETE FROM accounts
+             WHERE access_token_hash = ?
+               AND (trmnl_user_uuid IS NULL OR trmnl_user_uuid = ?)`,
+          )
+          .bind(params.accessTokenHash, params.trmnlUserUuid)
+          .run()
+      : await db
+          .prepare("DELETE FROM accounts WHERE access_token_hash = ?")
+          .bind(params.accessTokenHash)
+          .run();
+
+  return (result.meta.changes ?? 0) > 0 ? "deleted" : "identity_mismatch";
 }
