@@ -1,0 +1,303 @@
+import { Hono, type Context } from "hono";
+import { setCookie } from "hono/cookie";
+import type { AppContextEnv, AppRuntimeDeps } from "../env.js";
+import {
+  createSessionToken,
+  encryptToken,
+  SESSION_COOKIE_NAME,
+  SESSION_TTL_SECONDS,
+  sha256Hex,
+} from "../lib/crypto.js";
+import {
+  apiError,
+  escapeHtml,
+  extractBearerToken,
+  isSafeRedirectUrl,
+  logStructured,
+} from "../lib/http.js";
+import {
+  exchangeInstallCode,
+  JwtVerificationError,
+  TokenExchangeError,
+  verifyManagementJwt,
+} from "../lib/trmnl-oauth.js";
+import {
+  deleteAccountOnUninstall,
+  findAccountByTokenHash,
+  findAccountByUuid,
+  linkAccountOnInstalledWebhook,
+  upsertAccountOnInstall,
+} from "../repositories/accounts.js";
+import { getRecentHealthDaily } from "../repositories/health.js";
+import { getRecentScreenTimeDaily } from "../repositories/screen-time.js";
+import { renderCombinedViews } from "../views/combined.js";
+import { renderEmptyViews } from "../views/empty.js";
+import { renderHealthViews } from "../views/health.js";
+import { renderScreenTimeViews } from "../views/screen-time.js";
+
+function renderSimpleErrorHtml(title: string, message: string): string {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(title)}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 560px; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <h1>${escapeHtml(title)}</h1>
+  <p>${escapeHtml(message)}</p>
+</body>
+</html>`;
+}
+
+export function createTrmnlRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> {
+  const fetchImpl = deps.fetchImpl ?? fetch;
+  const nowMs = deps.nowMs ?? (() => Date.now());
+  const router = new Hono<AppContextEnv>();
+
+  /**
+   * 1. TRMNL Installation URL
+   * GET /install?code=...&installation_callback_url=...
+   */
+  router.get("/install", async (c) => {
+    const code = c.req.query("code") ?? "";
+    const callbackUrl = c.req.query("installation_callback_url") ?? "";
+
+    if (!code || !callbackUrl || !isSafeRedirectUrl(callbackUrl)) {
+      return c.html(
+        renderSimpleErrorHtml(
+          "Invalid Installation Request",
+          "Missing or invalid TRMNL installation parameters.",
+        ),
+        400,
+      );
+    }
+
+    let accessToken: string;
+    try {
+      accessToken = await exchangeInstallCode(code, c.env.TRMNL_BASE_URL, fetchImpl);
+    } catch (err) {
+      const status = err instanceof TokenExchangeError ? err.statusCode : 502;
+      const msg = err instanceof Error ? err.message : "Failed to exchange TRMNL code.";
+      return c.html(renderSimpleErrorHtml("Installation Failed", msg), status);
+    }
+
+    const [accessTokenHash, accessTokenEnc] = await Promise.all([
+      sha256Hex(accessToken),
+      encryptToken(accessToken, c.env.TOKEN_ENCRYPTION_KEY),
+    ]);
+
+    await upsertAccountOnInstall(c.env.DB, {
+      accessTokenHash,
+      accessTokenEnc,
+      nowIso: new Date(nowMs()).toISOString(),
+    });
+
+    logStructured({
+      event: "trmnl_install_exchanged",
+      route: "/install",
+      status: 302,
+    });
+
+    return c.redirect(callbackUrl, 302);
+  });
+
+  /**
+   * 2. TRMNL Installation Success Webhook
+   * POST /webhook/installed
+   */
+  router.post("/webhook/installed", async (c) => {
+    const token = extractBearerToken(c.req.header("Authorization"));
+    if (!token) {
+      return apiError(c, 401, "UNAUTHORIZED", "Missing Authorization Bearer token.");
+    }
+
+    let body: {
+      user?: {
+        uuid?: unknown;
+        plugin_setting_id?: unknown;
+        time_zone_iana?: unknown;
+      };
+    };
+    try {
+      body = await c.req.json();
+    } catch {
+      return apiError(c, 400, "INVALID_JSON", "Malformed JSON body.");
+    }
+
+    const userUuid = typeof body.user?.uuid === "string" ? body.user.uuid.trim() : "";
+    if (!userUuid) {
+      return apiError(c, 400, "VALIDATION_ERROR", "Missing user.uuid in webhook payload.");
+    }
+
+    const pluginSettingId =
+      typeof body.user?.plugin_setting_id === "number" ? body.user.plugin_setting_id : null;
+    const timezone =
+      typeof body.user?.time_zone_iana === "string" && body.user.time_zone_iana.trim()
+        ? body.user.time_zone_iana.trim().slice(0, 64)
+        : "UTC";
+
+    const [accessTokenHash, accessTokenEnc] = await Promise.all([
+      sha256Hex(token),
+      encryptToken(token, c.env.TOKEN_ENCRYPTION_KEY),
+    ]);
+
+    await linkAccountOnInstalledWebhook(c.env.DB, {
+      accessTokenHash,
+      accessTokenEnc,
+      trmnlUserUuid: userUuid,
+      pluginSettingId,
+      timezone,
+      nowIso: new Date(nowMs()).toISOString(),
+    });
+
+    logStructured({
+      event: "trmnl_webhook_installed",
+      route: "/webhook/installed",
+      status: 200,
+    });
+
+    return c.json({ ok: true });
+  });
+
+  /**
+   * 3. TRMNL Plugin Management URL
+   * GET /manage?uuid=...&jwt=...
+   * Verifies RS256 JWT, sets signed HttpOnly session cookie, and redirects to /portal.
+   */
+  router.get("/manage", async (c) => {
+    const uuid = c.req.query("uuid") ?? "";
+    const jwt = c.req.query("jwt") ?? "";
+
+    try {
+      await verifyManagementJwt({
+        token: jwt,
+        expectedUuid: uuid,
+        clientId: c.env.TRMNL_CLIENT_ID,
+        trmnlBaseUrl: c.env.TRMNL_BASE_URL,
+        jwks: deps.jwks,
+        currentDate: new Date(nowMs()),
+      });
+    } catch (err) {
+      const msg =
+        err instanceof JwtVerificationError ? err.message : "Invalid TRMNL management token.";
+      return c.html(renderSimpleErrorHtml("Authentication Failed", msg), 403);
+    }
+
+    const account = await findAccountByUuid(c.env.DB, uuid);
+    if (!account) {
+      return c.html(
+        renderSimpleErrorHtml(
+          "Installation Not Found",
+          "We could not find an active installation for this TRMNL instance.",
+        ),
+        404,
+      );
+    }
+
+    const sessionToken = await createSessionToken(
+      uuid,
+      c.env.SESSION_SECRET,
+      Math.floor(nowMs() / 1000),
+    );
+    const isHttps = new URL(c.req.url).protocol === "https:";
+    setCookie(c, SESSION_COOKIE_NAME, sessionToken, {
+      httpOnly: true,
+      secure: isHttps,
+      sameSite: "Lax",
+      path: "/",
+      maxAge: SESSION_TTL_SECONDS,
+    });
+
+    return c.redirect("/portal", 302);
+  });
+
+  /**
+   * 4. TRMNL Plugin Markup URL
+   * POST /markup
+   */
+  router.post("/markup", async (c) => {
+    const start = nowMs();
+    const token = extractBearerToken(c.req.header("Authorization"));
+    if (!token) {
+      return apiError(c, 401, "UNAUTHORIZED", "Missing Authorization Bearer token.");
+    }
+
+    const tokenHash = await sha256Hex(token);
+    const account = await findAccountByTokenHash(c.env.DB, tokenHash);
+    if (!account) {
+      return apiError(c, 401, "UNAUTHORIZED", "Unknown TRMNL installation token.");
+    }
+
+    const [healthRows, screenRows] = await Promise.all([
+      getRecentHealthDaily(c.env.DB, account.id, 7),
+      getRecentScreenTimeDaily(c.env.DB, account.id, 7),
+    ]);
+
+    let bundle;
+    if (account.display_mode === "health") {
+      bundle = healthRows.length > 0 ? renderHealthViews(account, healthRows) : renderEmptyViews();
+    } else if (account.display_mode === "screen_time") {
+      bundle =
+        screenRows.length > 0 ? renderScreenTimeViews(account, screenRows) : renderEmptyViews();
+    } else {
+      bundle =
+        healthRows.length > 0 || screenRows.length > 0
+          ? renderCombinedViews(account, healthRows, screenRows)
+          : renderEmptyViews();
+    }
+
+    logStructured({
+      event: "markup_rendered",
+      route: "/markup",
+      status: 200,
+      source: account.display_mode,
+      durationMs: nowMs() - start,
+    });
+
+    return c.json(bundle);
+  });
+
+  /**
+   * 5. TRMNL Uninstallation Webhook
+   * Supports both POST /webhook/uninstalled (template standard) and POST /uninstall.
+   */
+  const handleUninstall = async (c: Context<AppContextEnv>) => {
+    const token = extractBearerToken(c.req.header("Authorization"));
+    if (!token) {
+      return apiError(c, 401, "UNAUTHORIZED", "Missing Authorization Bearer token.");
+    }
+
+    let userUuid: string | undefined;
+    try {
+      const body = (await c.req.json()) as { user_uuid?: unknown };
+      if (typeof body.user_uuid === "string" && body.user_uuid.trim()) {
+        userUuid = body.user_uuid.trim();
+      }
+    } catch {
+      // Proceed with token-based deletion even if body is empty/non-JSON
+    }
+
+    const accessTokenHash = await sha256Hex(token);
+    await deleteAccountOnUninstall(c.env.DB, {
+      accessTokenHash,
+      trmnlUserUuid: userUuid,
+    });
+
+    logStructured({
+      event: "trmnl_uninstalled",
+      route: new URL(c.req.url).pathname,
+      status: 200,
+    });
+
+    return c.json({ ok: true });
+  };
+
+  router.post("/webhook/uninstalled", handleUninstall);
+  router.post("/uninstall", handleUninstall);
+
+  return router;
+}

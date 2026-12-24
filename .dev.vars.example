@@ -1,0 +1,7 @@
+# Local development secrets for `wrangler dev` (copy to `.dev.vars`, never commit)
+TRMNL_CLIENT_ID="your-trmnl-client-id"
+TRMNL_CLIENT_SECRET="your-trmnl-client-secret"
+# Generate with: openssl rand -base64 32
+SESSION_SECRET="replace-with-32-byte-random-secret"
+# Generate with: openssl rand -base64 32 (must decode to exactly 32 bytes for AES-256-GCM)
+TOKEN_ENCRYPTION_KEY="replace-with-base64-32-byte-key"

@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Cloudflare Wrangler
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Build & test outputs
+dist/
+coverage/
+*.tsbuildinfo
+
+# OS & editor
+.DS_Store
+*.log

@@ -1,0 +1,36 @@
+{
+  "name": "trmnl-companion-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker (Hono + TypeScript + D1) powering the TRMNL Companion Android app ingest API and TRMNL 3P Native Plugin.",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "deploy": "wrangler deploy",
+    "deploy:staging": "wrangler deploy --env staging",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate:local": "wrangler d1 migrations apply trmnl-companion-db --local",
+    "db:migrate:staging": "wrangler d1 migrations apply trmnl-companion-db-staging --env staging --remote",
+    "db:migrate:prod": "wrangler d1 migrations apply trmnl-companion-db --remote",
+    "check": "npm run typecheck && npm run test"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "hono": "^4.7.0",
+    "jose": "^6.0.0",
+    "qrcode-generator": "^1.4.4",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.8.19",
+    "@cloudflare/workers-types": "^4.20250401.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1",
+    "wrangler": "^4.10.0"
+  }
+}

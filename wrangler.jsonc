@@ -1,0 +1,51 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "trmnl-companion-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-04-01",
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "triggers": {
+    "crons": ["0 4 * * *"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "trmnl-companion-db",
+      "database_id": "62f86428-dfce-42d0-b522-952984078604",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "production",
+    "TRMNL_BASE_URL": "https://trmnl.com",
+    "APP_SCHEME": "trmnlcompanion",
+    "RETENTION_DAYS": "30",
+    "PAIR_CODE_TTL_SECONDS": "600"
+  },
+  "env": {
+    "staging": {
+      "name": "trmnl-companion-worker-staging",
+      "triggers": {
+        "crons": ["0 4 * * *"]
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "trmnl-companion-db-staging",
+          "database_id": "06ed108b-87fa-4088-8ad2-0e852b676dde",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "TRMNL_BASE_URL": "https://trmnl.com",
+        "APP_SCHEME": "trmnlcompanion",
+        "RETENTION_DAYS": "30",
+        "PAIR_CODE_TTL_SECONDS": "600"
+      }
+    }
+  }
+}

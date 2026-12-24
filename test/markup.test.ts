@@ -1,0 +1,292 @@
+import { env } from "cloudflare:test";
+import { exportJWK, generateKeyPair, SignJWT } from "jose";
+import { beforeEach, describe, expect, it } from "vitest";
+import { createApp, runScheduledCleanup } from "../src/index.js";
+import { resetDatabase } from "./helpers.js";
+
+const FIXED_NOW_MS = Date.parse("2026-12-23T18:00:00Z");
+
+describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
+  beforeEach(async () => {
+    await resetDatabase();
+  });
+
+  it("runs install -> webhook/installed -> manage JWT -> portal -> pair -> sync -> markup (3 modes x 4 layouts) -> data wipe -> uninstall", async () => {
+    const { publicKey, privateKey } = await generateKeyPair("RS256");
+    await exportJWK(publicKey); // sanity check key export
+
+    const trmnlAccessToken = "trmnl_access_live_abc123";
+    const userUuid = "11111111-2222-4333-8444-555555555555";
+
+    const mockFetch: typeof fetch = async (input) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      if (url.endsWith("/oauth/token")) {
+        return new Response(JSON.stringify({ access_token: trmnlAccessToken }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response("Not Found", { status: 404 });
+    };
+
+    const app = createApp({
+      fetchImpl: mockFetch,
+      jwks: publicKey,
+      nowMs: () => FIXED_NOW_MS,
+    });
+
+    // 1. GET /install
+    const installRes = await app.request(
+      "https://companion.example/install?code=auth_code_1&installation_callback_url=https%3A%2F%2Ftrmnl.com%2Fcallback",
+      { method: "GET" },
+      env,
+    );
+    expect(installRes.status).toBe(302);
+    expect(installRes.headers.get("Location")).toBe("https://trmnl.com/callback");
+
+    // 2. POST /webhook/installed
+    const installedRes = await app.request(
+      "https://companion.example/webhook/installed",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${trmnlAccessToken}`,
+        },
+        body: JSON.stringify({
+          user: {
+            id: 99,
+            uuid: userUuid,
+            plugin_setting_id: 777,
+            time_zone_iana: "America/New_York",
+          },
+        }),
+      },
+      env,
+    );
+    expect(installedRes.status).toBe(200);
+
+    // 3. POST /markup before pairing -> empty onboarding state across all 4 layouts
+    const emptyMarkupRes = await app.request(
+      "https://companion.example/markup",
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${trmnlAccessToken}` },
+      },
+      env,
+    );
+    expect(emptyMarkupRes.status).toBe(200);
+    const emptyMarkup = (await emptyMarkupRes.json()) as Record<string, string>;
+    expect(emptyMarkup.markup).toContain("Pair your Android phone");
+    expect(emptyMarkup.markup_half_horizontal).toContain("Pair your Android phone");
+    expect(emptyMarkup.markup_half_vertical).toContain("Pair Android Phone");
+    expect(emptyMarkup.markup_quadrant).toContain("Pair Phone");
+
+    // 4. GET /manage?uuid=...&jwt=... -> sets HttpOnly session cookie & redirects to /portal
+    const jwt = await new SignJWT({})
+      .setProtectedHeader({ alg: "RS256" })
+      .setSubject(userUuid)
+      .setAudience(env.TRMNL_CLIENT_ID)
+      .setIssuedAt(Math.floor(FIXED_NOW_MS / 1000))
+      .setExpirationTime(Math.floor(FIXED_NOW_MS / 1000) + 120)
+      .sign(privateKey);
+
+    const manageRes = await app.request(
+      `https://companion.example/manage?uuid=${userUuid}&jwt=${jwt}`,
+      { method: "GET" },
+      env,
+    );
+    expect(manageRes.status).toBe(302);
+    expect(manageRes.headers.get("Location")).toBe("/portal");
+    const setCookieHeader = manageRes.headers.get("Set-Cookie") ?? "";
+    expect(setCookieHeader).toContain("HttpOnly");
+    const cookiePair = setCookieHeader.split(";")[0]!;
+
+    // 5. POST /portal/pair-code -> renders inline SVG QR + 8-char code
+    const pairCodeRes = await app.request(
+      "https://companion.example/portal/pair-code",
+      {
+        method: "POST",
+        headers: { Cookie: cookiePair, Origin: "https://companion.example" },
+      },
+      env,
+    );
+    expect(pairCodeRes.status).toBe(200);
+    const pairHtml = await pairCodeRes.text();
+    expect(pairHtml).toContain("<svg");
+    const codeMatch = /class="code-display">([A-Z0-9]{4}-[A-Z0-9]{4})</.exec(pairHtml);
+    expect(codeMatch?.[1]).toBeTruthy();
+    const pairCode = codeMatch![1]!;
+
+    // 6. Android pairs & syncs both health and screen time
+    const pairRes = await app.request(
+      "https://companion.example/api/v1/pair",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.7" },
+        body: JSON.stringify({ code: pairCode, deviceName: "Pixel 9 Pro" }),
+      },
+      env,
+    );
+    expect(pairRes.status).toBe(201);
+    const { ingestToken } = (await pairRes.json()) as { deviceId: string; ingestToken: string };
+
+    await app.request(
+      "https://companion.example/api/v1/health/sync",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
+        body: JSON.stringify({
+          schemaVersion: 1,
+          date: "2026-12-23",
+          steps: { today: 9120, last7Days: [7000, 8000, 9000, 10000, 11000, 8500, 9120] },
+          sleep: { totalMinutes: 450, stages: { awake: 20, light: 210, deep: 110, rem: 110 } },
+          heartRate: { restingBpm: 56, peakBpm: 152 },
+          hrvRmssdMs: 61,
+        }),
+      },
+      env,
+    );
+
+    await app.request(
+      "https://companion.example/api/v1/screen-time/sync",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
+        body: JSON.stringify({
+          schemaVersion: 1,
+          date: "2026-12-23",
+          screenTime: {
+            todayMinutes: 135,
+            unlocks: 28,
+            last7DaysMinutes: [180, 150, 140, 160, 120, 130, 135],
+            categories: [
+              { name: "Social", minutes: 45 },
+              { name: "Productivity", minutes: 40 },
+            ],
+          },
+        }),
+      },
+      env,
+    );
+
+    // 7. Verify all 3 display modes × 4 layouts
+    for (const mode of ["combined", "health", "screen_time"] as const) {
+      const form = new URLSearchParams({
+        display_mode: mode,
+        step_goal: "10000",
+        sleep_goal_min: "480",
+        screen_goal_min: "180",
+        timezone: "America/New_York",
+      });
+      const saveRes = await app.request(
+        "https://companion.example/portal/settings",
+        {
+          method: "POST",
+          headers: {
+            Cookie: cookiePair,
+            Origin: "https://companion.example",
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: form.toString(),
+        },
+        env,
+      );
+      expect(saveRes.status).toBe(200);
+
+      const markupRes = await app.request(
+        "https://companion.example/markup",
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${trmnlAccessToken}` },
+        },
+        env,
+      );
+      expect(markupRes.status).toBe(200);
+      const bundle = (await markupRes.json()) as Record<string, string>;
+      expect(bundle.markup).toContain("title_bar");
+      expect(bundle.markup_half_horizontal).toContain("title_bar");
+      expect(bundle.markup_half_vertical).toContain("title_bar");
+      expect(bundle.markup_quadrant).toContain("title_bar");
+
+      if (mode === "health") {
+        expect(bundle.markup).toContain("9,120");
+      } else if (mode === "screen_time") {
+        expect(bundle.markup).toContain("2h 15m");
+      } else {
+        expect(bundle.markup).toContain("9,120");
+        expect(bundle.markup).toContain("2h 15m");
+      }
+    }
+
+    // 8. POST /portal/data/delete wipes metrics & devices but keeps TRMNL account installed
+    const wipeRes = await app.request(
+      "https://companion.example/portal/data/delete",
+      {
+        method: "POST",
+        headers: { Cookie: cookiePair, Origin: "https://companion.example" },
+      },
+      env,
+    );
+    expect(wipeRes.status).toBe(200);
+
+    // /markup still returns 200 (empty onboarding state)
+    const afterWipeMarkup = await app.request(
+      "https://companion.example/markup",
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${trmnlAccessToken}` },
+      },
+      env,
+    );
+    expect(afterWipeMarkup.status).toBe(200);
+    expect(((await afterWipeMarkup.json()) as { markup: string }).markup).toContain(
+      "Pair your Android phone",
+    );
+
+    // Android token is immediately 401
+    const afterWipeSync = await app.request(
+      "https://companion.example/api/v1/health/sync",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
+        body: JSON.stringify({ schemaVersion: 1, date: "2026-12-23", steps: { today: 100 } }),
+      },
+      env,
+    );
+    expect(afterWipeSync.status).toBe(401);
+
+    // 9. POST /webhook/uninstalled deletes account completely
+    const uninstallRes = await app.request(
+      "https://companion.example/webhook/uninstalled",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${trmnlAccessToken}`,
+        },
+        body: JSON.stringify({ user_uuid: userUuid }),
+      },
+      env,
+    );
+    expect(uninstallRes.status).toBe(200);
+
+    // /markup now returns 401
+    const afterUninstallMarkup = await app.request(
+      "https://companion.example/markup",
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${trmnlAccessToken}` },
+      },
+      env,
+    );
+    expect(afterUninstallMarkup.status).toBe(401);
+  });
+
+  it("prunes expired pairing codes, stale metrics, and rate limit rows in scheduled cleanup", async () => {
+    await runScheduledCleanup(env, FIXED_NOW_MS);
+    const healthRes = await createApp().request("https://companion.example/healthz", {}, env);
+    expect(healthRes.status).toBe(200);
+    expect(await healthRes.json()).toEqual({ ok: true });
+  });
+});

@@ -1,0 +1,32 @@
+import path from "node:path";
+import { defineWorkersConfig, readD1Migrations } from "@cloudflare/vitest-pool-workers/config";
+
+export default defineWorkersConfig(async () => {
+  const migrationsPath = path.join(__dirname, "migrations");
+  const migrations = await readD1Migrations(migrationsPath);
+
+  return {
+    test: {
+      setupFiles: ["./test/apply-migrations.ts"],
+      poolOptions: {
+        workers: {
+          wrangler: { configPath: "./wrangler.jsonc" },
+          miniflare: {
+            bindings: {
+              TEST_MIGRATIONS: migrations,
+              ENVIRONMENT: "test",
+              TRMNL_BASE_URL: "https://trmnl.example.test",
+              APP_SCHEME: "trmnlcompanion",
+              RETENTION_DAYS: "30",
+              PAIR_CODE_TTL_SECONDS: "600",
+              TRMNL_CLIENT_ID: "test-client-id",
+              TRMNL_CLIENT_SECRET: "test-client-secret",
+              SESSION_SECRET: "test-session-secret-at-least-32-chars-long",
+              TOKEN_ENCRYPTION_KEY: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            },
+          },
+        },
+      },
+    },
+  };
+});
