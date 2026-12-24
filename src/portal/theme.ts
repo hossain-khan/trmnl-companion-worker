@@ -713,6 +713,162 @@ export const TRMNL_THEME_CSS = `
 
   .kv-list li:first-child { padding-top: 0; }
   .kv-list li:last-child { border-bottom: none; padding-bottom: 0; }
+
+  /* Subtle arrow nudge on header nav buttons */
+  .btn svg.icon-arrow-right,
+  .btn svg.icon-arrow-left {
+    transition: translate 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Declarative zero-JS destructive action confirmation */
+  .confirm-details {
+    margin-top: 1.15rem;
+  }
+
+  .confirm-details summary {
+    list-style: none;
+  }
+
+  .confirm-details summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .confirm-details[open] summary {
+    background: var(--danger-hover);
+    border-color: var(--rail-err);
+  }
+
+  .confirm-panel {
+    margin-top: 0.85rem;
+    padding: 1rem;
+    border-radius: 12px;
+    background: var(--err-bg);
+    color: var(--err-ink);
+    border: 1px solid var(--danger-border);
+    border-inline-start: 3px solid var(--rail-err);
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .confirm-panel .actions {
+    margin-top: 0.85rem;
+  }
+
+  .btn-danger-solid {
+    background: #B23A26;
+    color: #FFFFFF;
+    border-color: #B23A26;
+  }
+
+  .btn-danger-solid:hover {
+    background: #962F1E;
+    border-color: #962F1E;
+  }
+
+  /* Keyframes (used strictly inside prefers-reduced-motion: no-preference) */
+  @keyframes tc-card-enter {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes tc-banner-enter {
+    from {
+      opacity: 0;
+      translate: 0 -6px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes tc-qr-reveal {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  @keyframes tc-dot-breathe {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+
+  /* Opt-in motion & cross-document view transitions (respects reduced motion) */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+
+    .card {
+      animation: tc-card-enter 340ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    main > .card:nth-of-type(1) { animation-delay: 20ms; }
+    main > .card:nth-of-type(2) { animation-delay: 65ms; }
+    main > .card:nth-of-type(3) { animation-delay: 110ms; }
+    main > .card:nth-of-type(4) { animation-delay: 155ms; }
+
+    .banner {
+      animation: tc-banner-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    .qr-card {
+      animation: tc-qr-reveal 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    .confirm-details[open] .confirm-panel {
+      animation: tc-banner-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    .status-pill:not(.status-pill-muted) .dot {
+      animation: tc-dot-breathe 3s ease-in-out infinite;
+    }
+
+    .btn:hover {
+      translate: 0 -1px;
+    }
+
+    .btn:active {
+      translate: 0 0;
+      scale: 0.98;
+    }
+
+    .btn:hover svg.icon-arrow-right {
+      translate: 3px 0;
+    }
+
+    .btn:hover svg.icon-arrow-left {
+      translate: -3px 0;
+    }
+
+    .brand-mark {
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease;
+    }
+
+    .brand:hover .brand-mark {
+      transform: scale(1.04);
+      border-color: var(--hairline-strong);
+    }
+
+    .qr-svg {
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .qr-svg:hover {
+      transform: scale(1.025);
+    }
+  }
 `;
 
 /**
@@ -783,6 +939,6 @@ export const ICONS = {
   shield: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>`,
   checkCircle: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/></svg>`,
   alertCircle: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12.5"/><circle cx="12" cy="16" r="0.6" fill="currentColor"/></svg>`,
-  arrowRight: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
-  arrowLeft: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>`,
+  arrowRight: `<svg class="icon-arrow-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
+  arrowLeft: `<svg class="icon-arrow-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>`,
 } as const;
