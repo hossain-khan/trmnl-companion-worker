@@ -14,9 +14,10 @@ npm run check                    # tsc --noEmit && vitest run (Miniflare D1)
 npm run dev                      # http://127.0.0.1:8787
 ```
 
-## Production & Staging Provisioning
+## Documentation
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the full guide covering D1 provisioning, Cloudflare Workers Builds (GitHub auto-deploy), secret backup/rotation policy, and TRMNL Developer Portal URLs.
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — D1 provisioning, Cloudflare Workers Builds (GitHub auto-deploy), secrets policy, and TRMNL Developer Portal URLs.
+- [docs/ANDROID_API.md](docs/ANDROID_API.md) — Full Android Companion API contract, QR deep-link format, strict JSON schemas, error handling, and Kotlinx Serialization DTOs.
 
 ## Endpoints
 

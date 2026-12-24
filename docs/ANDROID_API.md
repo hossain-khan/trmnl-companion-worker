@@ -1,0 +1,330 @@
+# Android Companion API Contract (`wellbeing.trmnl.us`)
+
+Authoritative backend API specification for the **TRMNL Companion** Android app (`trmnl-companion`).
+All endpoints are served by this Cloudflare Worker at **`https://wellbeing.trmnl.us`**.
+
+---
+
+## 1. Base URL & QR Pairing Deep Link
+
+- **Default Production Base URL:** `https://wellbeing.trmnl.us`
+- **QR / Deep-Link URI Format:**
+  ```text
+  trmnlcompanion://pair?code=XXXX-XXXX&api=https%3A%2F%2Fwellbeing.trmnl.us
+  ```
+- **Android Parsing Rules:**
+  - `scheme`: `trmnlcompanion`
+  - `host`: `pair`
+  - `code` query param: 8-character Crockford-style code (e.g., `K7M9-P2QR`, unambiguous alphabet `23456789ABCDEFGHJKMNPQRSTUVWXYZ`). Hyphens/spaces/lowercase are normalized server-side.
+  - `api` query param: URL-encoded API origin (e.g., `https://wellbeing.trmnl.us`). Validate scheme is `https` (allow `http` only for local emulator/debug builds) and persist it alongside the credentials so staging/self-hosted Workers also work.
+  - Support manual 8-char code entry in case the user cannot scan a QR code (default `api` to `https://wellbeing.trmnl.us`).
+
+---
+
+## 2. Authentication & Local Storage Rules
+
+- **No TRMNL OAuth or `user_uuid` on Android.** The app only talks to `/api/v1/*`.
+- After `POST /api/v1/pair` succeeds, store `{ apiBaseUrl, deviceId, ingestToken }` encrypted at rest (Android Keystore / EncryptedSharedPreferences).
+- Send `Authorization: Bearer <ingestToken>` on all `/sync` calls.
+- All `POST` requests **must** send `Content-Type: application/json` (anything else returns `415`).
+- All request schemas are **strict** (`.strict()`): unknown or extra JSON keys return `400 VALIDATION_ERROR`.
+
+---
+
+## 3. Endpoints
+
+### A. `POST /api/v1/pair`
+Atomically exchanges a single-use, 10-minute pairing code for a long-lived opaque device Bearer token.
+
+- **Auth:** None
+- **Rate Limit:** `10 requests / minute` per IP (`429` + `Retry-After`)
+- **Max Body Size:** `1024 bytes` (`1 KB`, else `413`)
+
+**Request Body:**
+```json
+{
+  "code": "K7M9-P2QR",
+  "deviceName": "Pixel 9"
+}
+```
+| Field | Type | Constraints |
+| :--- | :--- | :--- |
+| `code` | `string` | Required. 8–16 chars; must contain exactly 8 alphanumeric chars after stripping hyphens/spaces. |
+| `deviceName` | `string` | Optional (defaults to `"Android Device"`). Trimmed, 1–64 chars (e.g. `Build.MODEL`). |
+
+**Success Response (`201 Created`):**
+```json
+{
+  "deviceId": "550e8400-e29b-41d4-a716-446655440000",
+  "ingestToken": "tc_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+}
+```
+
+**Common Errors:**
+- `400 INVALID_PAIR_CODE` — Code is wrong, expired (> 10 min), or already consumed.
+- `429 RATE_LIMITED` — Exceeded 10 attempts/min; inspect `Retry-After` header (seconds).
+
+---
+
+### B. `POST /api/v1/health/sync`
+Idempotently upserts daily aggregated Health Connect metrics for `date`, optionally seeds missing prior days from `steps.last7Days`, and prunes rows older than 30 days.
+
+- **Auth:** `Authorization: Bearer <ingestToken>`
+- **Rate Limit:** `20 requests / hour` per `deviceId` (`429` + `Retry-After`)
+- **Max Body Size:** `4096 bytes` (`4 KB`, else `413`)
+
+**Request Body:**
+```json
+{
+  "schemaVersion": 1,
+  "date": "2026-12-23",
+  "timezone": "America/New_York",
+  "capturedAt": "2026-12-23T21:00:00-05:00",
+  "steps": {
+    "today": 8420,
+    "last7Days": [9100, 10250, 7400, 11020, 6800, 9540, 8420]
+  },
+  "activeCaloriesKcal": 465,
+  "sleep": {
+    "totalMinutes": 438,
+    "stages": {
+      "awake": 24,
+      "light": 212,
+      "deep": 96,
+      "rem": 106
+    }
+  },
+  "heartRate": {
+    "restingBpm": 58,
+    "peakBpm": 146
+  },
+  "hrvRmssdMs": 52.4,
+  "workouts": [
+    {
+      "type": "running",
+      "durationMinutes": 35,
+      "caloriesKcal": 340
+    }
+  ]
+}
+```
+
+**Field Constraints (`.strict()`):**
+| Field | Required | Type / Constraints |
+| :--- | :--- | :--- |
+| `schemaVersion` | Yes | Literal `1` |
+| `date` | Yes | `YYYY-MM-DD` in user's local timezone. Must be within `[todayUTC - 31d, todayUTC + 1d]`. |
+| `timezone` | No | IANA timezone string, 1–64 chars (e.g. `America/New_York`) |
+| `capturedAt` | No | ISO-8601 datetime **with offset** (e.g. `2026-12-23T21:00:00-05:00` or `...Z`) |
+| `steps` | No | `{ today: int [0..250000], last7Days?: int[1..7] each [0..250000] }` (oldest → today) |
+| `activeCaloriesKcal` | No | `int [0..25000]` |
+| `sleep` | No | `{ totalMinutes: int [0..1440], stages?: { awake, light, deep, rem: int [0..1440] } }` |
+| `heartRate` | No | `{ restingBpm?: int [20..240], peakBpm?: int [20..260] }` |
+| `hrvRmssdMs` | No | `number [0..500]` |
+| `workouts` | No | Array of max **7** items: `{ type: string [1..32], durationMinutes: int [1..1440], caloriesKcal?: int [0..20000] }` |
+
+> [!NOTE]
+> Omit any metric block the user hasn't granted Health Connect permission for (do **not** send `null` for optional object fields). Server-side upsert uses `COALESCE`, so partial updates preserve previously synced fields for that day.
+
+**Success Response (`200 OK`):**
+```json
+{
+  "ok": true,
+  "date": "2026-12-23",
+  "nextRecommendedSyncMinutes": 60
+}
+```
+
+---
+
+### C. `POST /api/v1/screen-time/sync`
+Idempotently upserts daily aggregated Android Screen Time metrics for `date`, optionally seeds prior days from `last7DaysMinutes`, and prunes rows older than 30 days.
+
+- **Auth:** `Authorization: Bearer <ingestToken>`
+- **Rate Limit:** `20 requests / hour` per `deviceId` (shared `sync` bucket with health sync)
+- **Max Body Size:** `2048 bytes` (`2 KB`, else `413`)
+
+**Request Body:**
+```json
+{
+  "schemaVersion": 1,
+  "date": "2026-12-23",
+  "timezone": "America/New_York",
+  "capturedAt": "2026-12-23T21:00:00-05:00",
+  "screenTime": {
+    "todayMinutes": 142,
+    "unlocks": 34,
+    "last7DaysMinutes": [185, 160, 128, 210, 149, 133, 142],
+    "categories": [
+      { "name": "Social", "minutes": 48 },
+      { "name": "Video", "minutes": 36 },
+      { "name": "Productivity", "minutes": 31 },
+      { "name": "Other", "minutes": 27 }
+    ]
+  }
+}
+```
+
+**Field Constraints (`.strict()`):**
+| Field | Required | Type / Constraints |
+| :--- | :--- | :--- |
+| `schemaVersion` | Yes | Literal `1` |
+| `date` | Yes | `YYYY-MM-DD` within `[todayUTC - 31d, todayUTC + 1d]` |
+| `timezone` | No | IANA timezone string, 1–64 chars |
+| `capturedAt` | No | ISO-8601 datetime with offset |
+| `screenTime.todayMinutes` | Yes | `int [0..1440]` |
+| `screenTime.unlocks` | No | `int [0..5000]` |
+| `screenTime.last7DaysMinutes` | No | Array of 1–7 ints `[0..1440]` (oldest → today) |
+| `screenTime.categories` | No | Array of max **7** items: `{ name: string [1..32], minutes: int [0..1440] }` |
+
+**Success Response (`200 OK`):**
+```json
+{
+  "ok": true,
+  "date": "2026-12-23",
+  "nextRecommendedSyncMinutes": 60
+}
+```
+
+---
+
+## 4. Error Envelope & Client Retry Policy
+
+All `/api/v1/*` error responses share this exact JSON envelope:
+```json
+{
+  "error": {
+    "code": "UNAUTHORIZED",
+    "message": "Invalid or revoked device token."
+  }
+}
+```
+
+| HTTP Status | Error `code` | Required Android Behavior |
+| :--- | :--- | :--- |
+| `400` | `INVALID_PAIR_CODE` | Show "Code invalid or expired" on pairing screen. Do not retry. |
+| `400` | `VALIDATION_ERROR`, `INVALID_DATE`, `INVALID_JSON` | Bug / clock skew; log non-PII diagnostic and do not retry in a tight loop. |
+| `401` | `UNAUTHORIZED` | Device was revoked in `/portal` or plugin was uninstalled in TRMNL. **Immediately clear stored `ingestToken`**, mark app state **Unpaired**, and cancel periodic `WorkManager` sync until re-paired. |
+| `413` | `PAYLOAD_TOO_LARGE` | Trim optional arrays (`workouts` / `categories`) and ensure body stays well under 4 KB (health) / 2 KB (screen time). |
+| `415` | `UNSUPPORTED_MEDIA_TYPE` | Ensure `Content-Type: application/json` header is set. |
+| `429` | `RATE_LIMITED` | Read `Retry-After` header (seconds) and schedule WorkManager retry with backoff (`5m → 15m → 45m → 2h`). |
+| `5xx` / Network | `INTERNAL_ERROR` | Return `Result.retry()` in `WorkManager`. |
+
+---
+
+## 5. Recommended Android Sync Behavior
+
+- **Periodic interval:** 1–2 hours via `WorkManager` (`NetworkType.CONNECTED`), respecting `nextRecommendedSyncMinutes` from the response.
+- **Content-hash deduplication:** Hash the serialized JSON payload locally before uploading; skip the HTTP call if identical to the last successful sync for that source (saves battery and respects the `20 req/hr` per-device rate limit).
+- **Rate-limit headers:** Every `/api/v1/*` response includes `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` (Unix epoch seconds).
+
+---
+
+## 6. Kotlinx Serialization DTO Reference
+
+```kotlin
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class PairRequest(
+    val code: String,
+    val deviceName: String,
+)
+
+@Serializable
+data class PairResponse(
+    val deviceId: String,
+    val ingestToken: String,
+)
+
+@Serializable
+data class SyncResponse(
+    val ok: Boolean,
+    val date: String,
+    val nextRecommendedSyncMinutes: Int,
+)
+
+@Serializable
+data class ApiErrorEnvelope(
+    val error: ApiErrorDetail,
+)
+
+@Serializable
+data class ApiErrorDetail(
+    val code: String,
+    val message: String,
+)
+
+@Serializable
+data class HealthSyncRequest(
+    val schemaVersion: Int = 1,
+    val date: String,
+    val timezone: String? = null,
+    val capturedAt: String? = null,
+    val steps: StepsPayload? = null,
+    val activeCaloriesKcal: Int? = null,
+    val sleep: SleepPayload? = null,
+    val heartRate: HeartRatePayload? = null,
+    val hrvRmssdMs: Double? = null,
+    val workouts: List<WorkoutPayload>? = null,
+)
+
+@Serializable
+data class StepsPayload(
+    val today: Int,
+    val last7Days: List<Int>? = null,
+)
+
+@Serializable
+data class SleepPayload(
+    val totalMinutes: Int,
+    val stages: SleepStagesPayload? = null,
+)
+
+@Serializable
+data class SleepStagesPayload(
+    val awake: Int,
+    val light: Int,
+    val deep: Int,
+    val rem: Int,
+)
+
+@Serializable
+data class HeartRatePayload(
+    val restingBpm: Int? = null,
+    val peakBpm: Int? = null,
+)
+
+@Serializable
+data class WorkoutPayload(
+    val type: String,
+    val durationMinutes: Int,
+    val caloriesKcal: Int? = null,
+)
+
+@Serializable
+data class ScreenTimeSyncRequest(
+    val schemaVersion: Int = 1,
+    val date: String,
+    val timezone: String? = null,
+    val capturedAt: String? = null,
+    val screenTime: ScreenTimePayload,
+)
+
+@Serializable
+data class ScreenTimePayload(
+    val todayMinutes: Int,
+    val unlocks: Int? = null,
+    val last7DaysMinutes: List<Int>? = null,
+    val categories: List<ScreenTimeCategoryPayload>? = null,
+)
+
+@Serializable
+data class ScreenTimeCategoryPayload(
+    val name: String,
+    val minutes: Int,
+)
+```
+
+> [!IMPORTANT]
+> Configure `Json { encodeDefaults = true; explicitNulls = false }` in Kotlinx Serialization so `schemaVersion = 1` is always included while unset nullable fields are omitted rather than serialized as `null`.
