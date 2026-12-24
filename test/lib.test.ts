@@ -69,6 +69,9 @@ describe("lib/http", () => {
       ),
     ).toBe(true);
     expect(isSafeRedirectUrl("https://trmnl.com/logout", "https://trmnl.com")).toBe(false);
+    expect(isSafeRedirectUrl("https://trmnl.com/plugin_settings/123/edit", "https://trmnl.com")).toBe(
+      false,
+    );
     expect(isSafeRedirectUrl("https://evil.example/plugin_settings/new", "https://trmnl.com")).toBe(
       false,
     );

@@ -366,7 +366,7 @@ export function createTrmnlRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv
             return apiError(c, 400, "VALIDATION_ERROR", "Missing or invalid user_uuid.");
           }
           userUuid = rawUuid.trim();
-        } else if (rawUuid !== undefined && rawUuid !== null) {
+        } else if (rawUuid !== undefined) {
           if (typeof rawUuid !== "string" || rawUuid.trim().length === 0) {
             return apiError(c, 400, "VALIDATION_ERROR", "Invalid user_uuid in uninstall payload.");
           }

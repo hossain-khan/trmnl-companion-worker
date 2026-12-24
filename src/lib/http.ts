@@ -38,10 +38,7 @@ export function isSafeRedirectUrl(rawUrl: string, trustedBaseUrl?: string): bool
     if (trustedBaseUrl) {
       const trusted = new URL(trustedBaseUrl);
       if (parsed.origin !== trusted.origin) return false;
-      const validCallbackPath =
-        parsed.pathname === "/plugin_settings/new" ||
-        parsed.pathname.startsWith("/plugin_settings/");
-      if (!validCallbackPath) return false;
+      if (parsed.pathname !== "/plugin_settings/new") return false;
     }
     return true;
   } catch {
