@@ -20,11 +20,14 @@ async function main() {
 
   const scenarios = [
     "empty",
-    "health",
-    "screen_time",
     "combined",
     "combined_screen_only",
     "combined_health_only",
+    "health",
+    "health_no_sleep_stages",
+    "screen_time",
+    "screen_time_no_categories",
+    "over_budget",
     "sparse",
   ];
   const output = {};
