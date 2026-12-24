@@ -334,6 +334,31 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(html).toContain("480 min = 8h 0m");
     expect(html).toContain("180 min = 3h 0m");
     expect(html).toContain('<datalist id="tz-options">');
+    expect(html).not.toContain("Multiple devices connected");
     expect(html).not.toContain("—");
+
+    // Pairing a second device surfaces the multi-device last-write-wins note
+    const { formatted: formatted2 } = await seedPairingCode(
+      account.id,
+      Math.floor(FIXED_NOW_MS / 1000) + 600,
+    );
+    await app.request(
+      "https://wellbeing.trmnl.us/api/v1/pair",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.89" },
+        body: JSON.stringify({ code: formatted2, deviceName: "Pixel 11 Pro" }),
+      },
+      env,
+    );
+    const multiPortalRes = await app.request(
+      "https://wellbeing.trmnl.us/portal",
+      { headers: { Cookie: sessionCookie } },
+      env,
+    );
+    const multiHtml = await multiPortalRes.text();
+    expect(multiHtml).toContain("Multiple devices connected");
+    expect(multiHtml).toContain("last-write-wins");
+    expect(multiHtml).not.toContain("—");
   });
 });

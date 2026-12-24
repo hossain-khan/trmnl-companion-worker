@@ -250,6 +250,11 @@ export function renderPortalPage(model: PortalRenderModel): string {
             <p>Revoking a device immediately invalidates its sync token</p>
           </div>
         </div>
+        ${
+          devices.length > 1
+            ? `<div class="banner banner-info" role="note">${ICONS.alertCircle}<span><strong>Multiple devices connected.</strong> Syncing multiple devices is not supported yet - the most recent sync wins (last-write-wins). If you re-paired the same phone, revoke the older entry below.</span></div>`
+            : ""
+        }
         ${deviceRows}
       </section>
 
