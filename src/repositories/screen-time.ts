@@ -90,11 +90,20 @@ export async function upsertScreenTimeSync(
       .bind(accountId, cutoffDate),
   );
 
-  // Touch device last_sync metadata
+  // Touch device last_sync metadata (accumulate all synced sources without duplicates)
   statements.push(
     db
-      .prepare("UPDATE devices SET last_sync_at = ?, last_sync_src = ? WHERE id = ?")
-      .bind(nowIso, "screen_time", deviceId),
+      .prepare(
+        `UPDATE devices
+         SET last_sync_at = ?,
+             last_sync_src = CASE
+               WHEN last_sync_src IS NULL OR last_sync_src = '' THEN 'screen_time'
+               WHEN instr(',' || last_sync_src || ',', ',screen_time,') > 0 THEN last_sync_src
+               ELSE last_sync_src || ',screen_time'
+             END
+         WHERE id = ?`,
+      )
+      .bind(nowIso, deviceId),
   );
 
   await db.batch(statements);

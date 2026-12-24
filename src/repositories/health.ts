@@ -114,11 +114,20 @@ export async function upsertHealthSync(
       .bind(accountId, cutoffDate),
   );
 
-  // Touch device last_sync metadata
+  // Touch device last_sync metadata (accumulate all synced sources without duplicates)
   statements.push(
     db
-      .prepare("UPDATE devices SET last_sync_at = ?, last_sync_src = ? WHERE id = ?")
-      .bind(nowIso, "health", deviceId),
+      .prepare(
+        `UPDATE devices
+         SET last_sync_at = ?,
+             last_sync_src = CASE
+               WHEN last_sync_src IS NULL OR last_sync_src = '' THEN 'health'
+               WHEN instr(',' || last_sync_src || ',', ',health,') > 0 THEN last_sync_src
+               ELSE last_sync_src || ',health'
+             END
+         WHERE id = ?`,
+      )
+      .bind(nowIso, deviceId),
   );
 
   await db.batch(statements);

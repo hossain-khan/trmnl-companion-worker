@@ -14,7 +14,7 @@ function renderStatusHtml(title: string, message: string): string {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <title>${title} — TRMNL Companion</title>
+  <title>${title} - TRMNL Companion</title>
   <style>${TRMNL_THEME_CSS}</style>
 </head>
 <body>

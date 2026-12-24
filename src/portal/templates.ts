@@ -23,11 +23,64 @@ function formatSyncTimestamp(iso: string): string {
   return `${iso.slice(0, 10)} · ${iso.slice(11, 16)} UTC`;
 }
 
-function formatSyncSource(src: string | null): string {
-  if (src === "health") return "Health Connect";
-  if (src === "screen_time") return "Screen Time";
-  return src ?? "Pending";
+function formatSyncSources(raw: string | null): string {
+  if (!raw) return "Pending";
+  const parts = raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return "Pending";
+  const unique = [...new Set(parts)];
+  const order: Record<string, number> = { health: 0, screen_time: 1 };
+  unique.sort((a, b) => (order[a] ?? 99) - (order[b] ?? 99));
+  return unique
+    .map((src) => {
+      if (src === "health") return "Health Connect";
+      if (src === "screen_time") return "Screen Time";
+      return src;
+    })
+    .join(", ");
 }
+
+function formatShortDeviceId(id: string): string {
+  const cleaned = id.replace(/[^a-zA-Z0-9]/g, "");
+  return (cleaned.slice(-4) || id.slice(-4)).toLowerCase();
+}
+
+function formatHoursMinutes(minutes: number): string {
+  const safe = Math.max(0, Math.round(minutes));
+  const h = Math.floor(safe / 60);
+  const m = safe % 60;
+  return `${h}h ${m}m`;
+}
+
+function getTimezoneOptions(): string[] {
+  try {
+    if (typeof Intl.supportedValuesOf === "function") {
+      return Intl.supportedValuesOf("timeZone");
+    }
+  } catch {
+    // Fallback below if runtime lacks Intl.supportedValuesOf
+  }
+  return [
+    "UTC",
+    "America/New_York",
+    "America/Chicago",
+    "America/Denver",
+    "America/Los_Angeles",
+    "America/Toronto",
+    "Europe/London",
+    "Europe/Paris",
+    "Europe/Berlin",
+    "Asia/Tokyo",
+    "Asia/Kolkata",
+    "Australia/Sydney",
+  ];
+}
+
+const TIMEZONE_OPTIONS_HTML = getTimezoneOptions()
+  .map((tz) => `<option value="${escapeHtml(tz)}"></option>`)
+  .join("");
 
 export function renderPortalPage(model: PortalRenderModel): string {
   const { account, devices, notice, error, pairing, trmnlReturnUrl } = model;
@@ -38,17 +91,28 @@ export function renderPortalPage(model: PortalRenderModel): string {
       : `<ul class="device-list">${devices
           .map((d) => {
             const hasSynced = Boolean(d.last_sync_at);
+            const shortId = formatShortDeviceId(d.id);
+            const pairedDate = d.created_at ? d.created_at.slice(0, 10) : "";
             const pill = hasSynced
               ? `<span class="status-pill"><span class="dot" aria-hidden="true"></span>Synced</span>`
               : `<span class="status-pill status-pill-muted"><span class="dot" aria-hidden="true"></span>Awaiting sync</span>`;
-            const detail = d.last_sync_at
-              ? `Last sync <span class="tnum">${escapeHtml(formatSyncTimestamp(d.last_sync_at))}</span> · ${escapeHtml(formatSyncSource(d.last_sync_src))}`
-              : "No data received yet";
+            const detailParts: string[] = [];
+            if (d.last_sync_at) {
+              detailParts.push(
+                `Last sync <span class="tnum">${escapeHtml(formatSyncTimestamp(d.last_sync_at))}</span>`,
+              );
+              detailParts.push(escapeHtml(formatSyncSources(d.last_sync_src)));
+            } else {
+              detailParts.push("No data received yet");
+            }
+            if (pairedDate) {
+              detailParts.push(`Paired <span class="tnum">${escapeHtml(pairedDate)}</span>`);
+            }
             return `<li class="device-item">
               <div class="device-meta">
                 <div>
-                  <strong>${escapeHtml(d.device_name)}</strong>${pill}
-                  <div class="muted small">${detail}</div>
+                  <strong>${escapeHtml(d.device_name)}</strong> <span class="muted small tnum">&middot; ${escapeHtml(shortId)}</span>${pill}
+                  <div class="muted small">${detailParts.join(" &middot; ")}</div>
                 </div>
               </div>
               <form method="post" action="/portal/devices/${encodeURIComponent(d.id)}/revoke">
@@ -71,8 +135,10 @@ export function renderPortalPage(model: PortalRenderModel): string {
       </div>`
     : `<p class="muted small">Generate a single-use pairing QR code to securely link your Android phone without sharing any TRMNL credentials.</p>`;
 
-  const primaryPairBtnClass = pairing ? "btn btn-outline" : "btn btn-primary";
-  const saveBtnClass = pairing ? "btn btn-primary" : "btn btn-ink";
+  // Keep button hierarchy consistent across states:
+  // Vermilion primary CTA is reserved for pairing; Save Settings stays outlined.
+  const primaryPairBtnClass = "btn btn-primary";
+  const saveBtnClass = "btn btn-outline";
 
   return `<!doctype html>
 <html lang="en">
@@ -81,7 +147,7 @@ export function renderPortalPage(model: PortalRenderModel): string {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <title>TRMNL Companion — Settings &amp; Pairing</title>
+  <title>TRMNL Companion - Settings &amp; Pairing</title>
   <style>${TRMNL_THEME_CSS}</style>
 </head>
 <body>
@@ -152,18 +218,21 @@ export function renderPortalPage(model: PortalRenderModel): string {
             </div>
             <div class="field">
               <label for="sleep_goal_min">Sleep Goal (min)</label>
-              <input id="sleep_goal_min" name="sleep_goal_min" type="number" inputmode="numeric" min="180" max="960" value="${account.sleep_goal_min}" required>
+              <input id="sleep_goal_min" name="sleep_goal_min" type="number" inputmode="numeric" min="180" max="960" value="${account.sleep_goal_min}" aria-describedby="sleep-hint" required>
+              <span id="sleep-hint" class="hint tnum">${account.sleep_goal_min} min = ${formatHoursMinutes(account.sleep_goal_min)}</span>
             </div>
             <div class="field">
               <label for="screen_goal_min">Screen Budget (min)</label>
-              <input id="screen_goal_min" name="screen_goal_min" type="number" inputmode="numeric" min="15" max="1440" value="${account.screen_goal_min}" required>
+              <input id="screen_goal_min" name="screen_goal_min" type="number" inputmode="numeric" min="15" max="1440" value="${account.screen_goal_min}" aria-describedby="screen-hint" required>
+              <span id="screen-hint" class="hint tnum">${account.screen_goal_min} min = ${formatHoursMinutes(account.screen_goal_min)}</span>
             </div>
           </div>
 
           <div class="field">
             <label for="timezone">Timezone (IANA)</label>
-            <input id="timezone" name="timezone" type="text" maxlength="64" autocorrect="off" autocapitalize="none" spellcheck="false" value="${escapeHtml(account.timezone)}" aria-describedby="tz-hint" required>
-            <span id="tz-hint" class="hint">Example: America/New_York, Europe/London, UTC</span>
+            <input id="timezone" name="timezone" type="text" list="tz-options" maxlength="64" autocorrect="off" autocapitalize="none" spellcheck="false" value="${escapeHtml(account.timezone)}" aria-describedby="tz-hint" required>
+            <datalist id="tz-options">${TIMEZONE_OPTIONS_HTML}</datalist>
+            <span id="tz-hint" class="hint">Start typing to search, e.g. America/New_York, Europe/London, UTC</span>
           </div>
 
           <div class="actions">

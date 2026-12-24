@@ -46,7 +46,7 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <title>TRMNL Companion — Documentation</title>
+  <title>TRMNL Companion - Documentation</title>
   <style>${TRMNL_THEME_CSS}</style>
 </head>
 <body>

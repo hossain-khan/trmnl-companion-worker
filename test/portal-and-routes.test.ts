@@ -244,4 +244,76 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
       expect(res.headers.get("Location")).toBe("/portal");
     }
   });
+
+  it("shows short device ID suffix, paired date, all synced sources, duration hints, and timezone datalist", async () => {
+    const app = createApp({ nowMs: () => FIXED_NOW_MS });
+    const { account, sessionCookie } = await seedAccount({ nowMs: FIXED_NOW_MS });
+    const { formatted } = await seedPairingCode(account.id, Math.floor(FIXED_NOW_MS / 1000) + 600);
+
+    const pairRes = await app.request(
+      "https://wellbeing.trmnl.us/api/v1/pair",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.88" },
+        body: JSON.stringify({ code: formatted, deviceName: "Pixel 11 Pro" }),
+      },
+      env,
+    );
+    const { deviceId, ingestToken } = (await pairRes.json()) as {
+      deviceId: string;
+      ingestToken: string;
+    };
+
+    // Sync health, then screen_time, then health again (must not duplicate "health")
+    await app.request(
+      "https://wellbeing.trmnl.us/api/v1/health/sync",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
+        body: JSON.stringify({ schemaVersion: 1, date: "2026-12-23", steps: { today: 5000 } }),
+      },
+      env,
+    );
+    await app.request(
+      "https://wellbeing.trmnl.us/api/v1/screen-time/sync",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
+        body: JSON.stringify({
+          schemaVersion: 1,
+          date: "2026-12-23",
+          screenTime: { todayMinutes: 120 },
+        }),
+      },
+      env,
+    );
+    await app.request(
+      "https://wellbeing.trmnl.us/api/v1/health/sync",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
+        body: JSON.stringify({ schemaVersion: 1, date: "2026-12-23", steps: { today: 6200 } }),
+      },
+      env,
+    );
+
+    const portalRes = await app.request(
+      "https://wellbeing.trmnl.us/portal",
+      { headers: { Cookie: sessionCookie } },
+      env,
+    );
+    expect(portalRes.status).toBe(200);
+    const html = await portalRes.text();
+    const shortId = deviceId.replace(/[^a-zA-Z0-9]/g, "").slice(-4).toLowerCase();
+
+    expect(html).toContain(shortId);
+    expect(html).toContain("Paired");
+    expect(html).toContain("2026-12-23");
+    expect(html).toContain("Health Connect, Screen Time");
+    expect(html).not.toContain("Health Connect, Health Connect");
+    expect(html).toContain("480 min = 8h 0m");
+    expect(html).toContain("180 min = 3h 0m");
+    expect(html).toContain('<datalist id="tz-options">');
+    expect(html).not.toContain("—");
+  });
 });
