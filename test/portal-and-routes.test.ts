@@ -21,8 +21,19 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
 
     const docsRes = await app.request("https://wellbeing.trmnl.us/docs", {}, env);
     expect(docsRes.status).toBe(200);
-    expect(await docsRes.text()).toContain("TRMNL Companion Plugin");
+    const publicDocsHtml = await docsRes.text();
+    expect(publicDocsHtml).toContain("TRMNL Companion Plugin");
+    expect(publicDocsHtml).toContain("Open TRMNL");
     expect(docsRes.headers.get("Referrer-Policy")).toBe("same-origin");
+
+    const { sessionCookie } = await seedAccount({ nowMs: FIXED_NOW_MS });
+    const authedDocsRes = await app.request(
+      "https://wellbeing.trmnl.us/docs",
+      { headers: { Cookie: sessionCookie } },
+      env,
+    );
+    expect(authedDocsRes.status).toBe(200);
+    expect(await authedDocsRes.text()).toContain("Back to Settings");
 
     const api404 = await app.request("https://wellbeing.trmnl.us/api/v1/nope", {}, env);
     expect(api404.status).toBe(404);

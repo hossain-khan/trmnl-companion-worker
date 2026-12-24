@@ -1,8 +1,11 @@
 import { Hono } from "hono";
-import type { AppContextEnv } from "../env.js";
+import { getCookie } from "hono/cookie";
+import type { AppContextEnv, AppRuntimeDeps } from "../env.js";
+import { SESSION_COOKIE_NAME, verifySessionToken } from "../lib/crypto.js";
 import { ICONS, TRMNL_THEME_CSS } from "../portal/theme.js";
 
-export function createHealthcheckRoutes(): Hono<AppContextEnv> {
+export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> {
+  const nowMs = deps.nowMs ?? (() => Date.now());
   const router = new Hono<AppContextEnv>();
 
   router.get("/", (c) =>
@@ -15,7 +18,18 @@ export function createHealthcheckRoutes(): Hono<AppContextEnv> {
 
   router.get("/healthz", (c) => c.json({ ok: true }));
 
-  router.get("/docs", (c) => {
+  router.get("/docs", async (c) => {
+    const cookie = getCookie(c, SESSION_COOKIE_NAME);
+    const session = cookie
+      ? await verifySessionToken(cookie, c.env.SESSION_SECRET, Math.floor(nowMs() / 1000))
+      : null;
+    const navAction = session
+      ? `<a class="btn btn-outline btn-sm" href="/portal">${ICONS.arrowLeft} Back to Settings</a>`
+      : `<a class="btn btn-outline btn-sm" href="https://trmnl.com">Open TRMNL ${ICONS.arrowRight}</a>`;
+    const footerLink = session
+      ? `<a href="/portal">Settings Portal</a>`
+      : `<a href="https://trmnl.com">trmnl.com</a>`;
+
     c.header(
       "Content-Security-Policy",
       "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
@@ -39,6 +53,7 @@ export function createHealthcheckRoutes(): Hono<AppContextEnv> {
           <p class="subtitle">Setup &amp; Privacy Guide</p>
         </div>
       </div>
+      ${navAction}
     </header>
 
     <main>
@@ -80,7 +95,7 @@ export function createHealthcheckRoutes(): Hono<AppContextEnv> {
 
     <footer class="site-footer">
       <span>TRMNL Companion · Private Wellbeing Sync</span>
-      <span class="tnum">wellbeing.trmnl.us</span>
+      ${footerLink}
     </footer>
   </div>
 </body>

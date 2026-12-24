@@ -21,7 +21,7 @@ export function createApp(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> {
     c.header("X-Frame-Options", "DENY");
   });
 
-  app.route("/", createHealthcheckRoutes());
+  app.route("/", createHealthcheckRoutes(deps));
   app.route("/", createTrmnlRoutes(deps));
   app.route("/portal", createPortalRoutes(deps));
   app.route("/api/v1", createApiRoutes(deps));
