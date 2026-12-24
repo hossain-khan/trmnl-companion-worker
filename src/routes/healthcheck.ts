@@ -42,17 +42,131 @@ const APP_FLOW_STEPS = [
   },
 ] as const;
 
+const TRMNL_PLUGIN_URL = "https://trmnl.com";
+
+const PAGE_CSP =
+  "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'";
+
 export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> {
   const nowMs = deps.nowMs ?? (() => Date.now());
   const router = new Hono<AppContextEnv>();
 
-  router.get("/", (c) =>
-    c.json({
-      service: "trmnl-companion-worker",
-      docs: "/docs",
-      health: "/healthz",
-    }),
-  );
+  router.get("/", async (c) => {
+    const cookie = getCookie(c, SESSION_COOKIE_NAME);
+    const session = cookie
+      ? await verifySessionToken(cookie, c.env.SESSION_SECRET, Math.floor(nowMs() / 1000))
+      : null;
+
+    const headerAction = session
+      ? `<a class="btn btn-outline btn-sm" href="/portal">${ICONS.arrowLeft} Back to Settings</a>`
+      : `<a class="btn btn-outline btn-sm" href="/docs">Setup Guide ${ICONS.arrowRight}</a>`;
+
+    const flowPreviewHtml = APP_FLOW_STEPS.map(
+      (s) => `<figure class="flow-step">
+          <a class="flow-shot-link" href="/docs#${s.id}" aria-label="View ${s.title} in setup guide">
+            <picture>
+              <source srcset="/assets/app-flow/${s.slug}-dark.webp" media="(prefers-color-scheme: dark)">
+              <img src="/assets/app-flow/${s.slug}-light.webp" alt="${s.title} screen in TRMNL Companion Android app" width="560" height="1138" loading="lazy" decoding="async">
+            </picture>
+          </a>
+          <figcaption class="flow-caption">
+            <strong><span class="flow-step-num">${s.num}</span>${s.title}</strong>
+            <span>${s.caption}</span>
+          </figcaption>
+        </figure>`,
+    ).join("");
+
+    c.header("Content-Security-Policy", PAGE_CSP);
+    return c.html(`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>TRMNL Companion - Daily Wellbeing on E-Ink</title>
+  <style>${TRMNL_THEME_CSS}</style>
+</head>
+<body>
+  <div class="page page-wide">
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark">${ICONS.display}</div>
+        <div class="brand-text">
+          <h1>TRMNL Companion</h1>
+          <p class="subtitle">Private Wellbeing Sync for E-Ink</p>
+        </div>
+      </div>
+      ${headerAction}
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-heading">
+        <div class="hero-badge">
+          <span class="dot" aria-hidden="true"></span>
+          <span>Android App - Coming Soon on Google Play</span>
+        </div>
+        <h2 id="hero-heading">Your daily wellbeing, calmly on e-ink.</h2>
+        <p class="hero-lead">
+          Sync opt-in <strong>Health Connect</strong> and <strong>Android Screen Time</strong> summaries from your phone to your TRMNL display. Zero ads, zero tracking, rolling 30-day retention.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="${TRMNL_PLUGIN_URL}">Install on TRMNL ${ICONS.arrowRight}</a>
+          <a class="btn btn-outline" href="/docs">Setup &amp; Privacy Guide</a>
+        </div>
+      </section>
+
+      <div class="banner banner-info" role="note">
+        ${ICONS.phone}
+        <span><strong>Google Play release coming soon.</strong> You can already install the TRMNL plugin now and pair your Android device with a single-use QR code once the companion app launches.</span>
+      </div>
+
+      <section class="feature-grid" aria-label="Feature highlights">
+        <article class="feature-card">
+          <div class="icon-plate plate-rose">${ICONS.heart}</div>
+          <h3>Health Connect</h3>
+          <p>Daily steps, sleep stages, resting heart rate, HRV, and workouts - read-only and strictly opt-in.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="icon-plate plate-lavender">${ICONS.phone}</div>
+          <h3>Screen Time</h3>
+          <p>Daily total, unlock count, category breakdown, and 7-day trends - never raw app titles or notifications.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="icon-plate plate-sage">${ICONS.shield}</div>
+          <h3>Private by Design</h3>
+          <p>SHA-256 hashed tokens, 30-day rolling auto-prune, one-tap device revoke, and instant full data wipe.</p>
+        </article>
+      </section>
+
+      <section class="card" aria-labelledby="preview-heading">
+        <div class="card-head">
+          <div class="icon-plate plate-sand">${ICONS.qr}</div>
+          <div class="card-head-text">
+            <h2 id="preview-heading">Companion App Preview</h2>
+            <p>Simple QR pairing and transparent payload previews (tap any screen to inspect)</p>
+          </div>
+        </div>
+        <div class="flow-grid">
+          ${flowPreviewHtml}
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>TRMNL Companion - Private Wellbeing Sync</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/docs">Setup &amp; Privacy Guide</a>
+        <a href="/healthz">Status</a>
+        <a href="${TRMNL_PLUGIN_URL}">trmnl.com</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>`);
+  });
 
   router.get("/healthz", (c) => c.json({ ok: true }));
 
@@ -73,10 +187,7 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
       ? `<a href="/portal">Settings Portal</a>`
       : `<a href="https://trmnl.com">trmnl.com</a>`;
 
-    c.header(
-      "Content-Security-Policy",
-      "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
-    );
+    c.header("Content-Security-Policy", PAGE_CSP);
     const flowStepsHtml = APP_FLOW_STEPS.map(
       (s) => `<figure class="flow-step">
           <a class="flow-shot-link" href="#${s.id}" aria-label="View ${s.title} screenshot full size">

@@ -15,9 +15,12 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
 
     const rootRes = await app.request("https://wellbeing.trmnl.us/", {}, env);
     expect(rootRes.status).toBe(200);
-    expect((await rootRes.json()) as { service: string }).toMatchObject({
-      service: "trmnl-companion-worker",
-    });
+    expect(rootRes.headers.get("Content-Type")).toContain("text/html");
+    const homeHtml = await rootRes.text();
+    expect(homeHtml).toContain("TRMNL Companion");
+    expect(homeHtml).toContain("Install on TRMNL");
+    expect(homeHtml).toContain("Coming Soon on Google Play");
+    expect(homeHtml).not.toContain("—");
 
     const docsRes = await app.request("https://wellbeing.trmnl.us/docs", {}, env);
     expect(docsRes.status).toBe(200);
