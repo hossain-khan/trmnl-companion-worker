@@ -15,6 +15,11 @@ function isSameOriginMutation(req: Request): boolean {
 
   const origin = req.headers.get("origin");
   if (origin) {
+    // Some browsers (e.g. Safari/Firefox) send `Origin: null` on same-origin form POSTs
+    // when privacy settings or Referrer-Policy strip the origin; allow if Sec-Fetch-Site confirms same-origin.
+    if (origin === "null") {
+      return secFetchSite === "same-origin";
+    }
     try {
       const reqOrigin = new URL(req.url).origin;
       if (origin !== reqOrigin) {

@@ -102,7 +102,36 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
     expect(setCookieHeader).toContain("HttpOnly");
     const cookiePair = setCookieHeader.split(";")[0]!;
 
-    // 5. POST /portal/pair-code -> renders inline SVG QR + 8-char code
+    // 5. CSRF guard: cross-site POST rejected; same-origin with Origin: null allowed; normal POST succeeds
+    const crossSiteRes = await app.request(
+      "https://companion.example/portal/pair-code",
+      {
+        method: "POST",
+        headers: {
+          Cookie: cookiePair,
+          Origin: "https://evil.example",
+          "Sec-Fetch-Site": "cross-site",
+        },
+      },
+      env,
+    );
+    expect(crossSiteRes.status).toBe(403);
+
+    const nullOriginSameSiteRes = await app.request(
+      "https://companion.example/portal/pair-code",
+      {
+        method: "POST",
+        headers: {
+          Cookie: cookiePair,
+          Origin: "null",
+          "Sec-Fetch-Site": "same-origin",
+        },
+      },
+      env,
+    );
+    expect(nullOriginSameSiteRes.status).toBe(200);
+
+    // POST /portal/pair-code -> renders inline SVG QR + 8-char code
     const pairCodeRes = await app.request(
       "https://companion.example/portal/pair-code",
       {
