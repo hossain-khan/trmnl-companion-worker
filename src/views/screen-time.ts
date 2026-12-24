@@ -4,7 +4,11 @@ import type { AccountRow } from "../repositories/accounts.js";
 import { parseCategoriesJson, type ScreenTimeDailyRow } from "../repositories/screen-time.js";
 import {
   clampPct,
-  renderBarChartSvg,
+  formatShortTime,
+  renderAreaChartInit,
+  renderChartsScript,
+  renderColumnChartInit,
+  renderDonutChartInit,
   renderProgressBarSvg,
   renderTitleBar,
   shortDayLabel,
@@ -21,86 +25,186 @@ export function renderScreenTimeViews(
   const budgetStr = formatDurationMinutes(account.screen_goal_min);
   const budgetPct = clampPct(totalMin, account.screen_goal_min);
   const overBudget = totalMin > account.screen_goal_min;
-  const categories = parseCategoriesJson(latest.categories_json);
+  const badgeClass = overBudget ? "label--error" : "label--success";
 
-  const chartData = rows.map((r) => ({
-    label: shortDayLabel(r.date),
-    value: r.total_minutes,
-  }));
+  const categories = parseCategoriesJson(latest.categories_json).slice(0, 5);
+  const dayLabels = rows.map((r) => shortDayLabel(r.date));
+  const minuteValues = rows.map((r) => r.total_minutes);
+  const minuteMax = Math.max(account.screen_goal_min * 1.25, ...minuteValues, 60);
+  const unlockValues = rows.map((r) => r.unlocks ?? 0);
+  const hasUnlocksTrend = unlockValues.some((v) => v > 0);
 
-  const categoriesHtml =
-    categories.length > 0
-      ? categories
-          .slice(0, 5)
-          .map((cat) => {
-            const pct = clampPct(cat.minutes, Math.max(totalMin, 1));
-            return `<div class="flex flex--col gap--xxsmall mb--2">
-              <div class="flex flex--between">
-                <span class="label">${escapeHtml(cat.name)}</span>
-                <span class="label">${escapeHtml(formatDurationMinutes(cat.minutes))} (${pct}%)</span>
-              </div>
-              ${renderProgressBarSvg(pct, 260, 8)}
-            </div>`;
-          })
-          .join("")
-      : `<span class="description">No category breakdown synced</span>`;
+  const firstUnlock = formatShortTime(latest.first_unlock_at);
+  const lastActive = formatShortTime(latest.last_active_at);
+  const rhythmStr = firstUnlock && lastActive ? `${firstUnlock}-${lastActive}` : "-";
+
+  const screenChartInit =
+    rows.length > 1
+      ? renderAreaChartInit({
+          elementId: "chart-st-minutes-full",
+          categories: dayLabels,
+          seriesName: "Minutes",
+          data: minuteValues,
+          height: 185,
+          goal: account.screen_goal_min,
+          min: 0,
+          max: minuteMax,
+        })
+      : "";
+
+  let rightPanelHtml: string;
+  let rightChartInit = "";
+  if (categories.length > 0) {
+    const legendItems = categories
+      .slice(0, 4)
+      .map(
+        (cat, i) =>
+          `<div class="flex gap--xsmall flex--center-y"><span class="w--3 h--3 rounded--full" data-chart-series="${i}"></span><span class="label">${escapeHtml(cat.name)} ${escapeHtml(formatDurationMinutes(cat.minutes))}</span></div>`,
+      )
+      .join("");
+    rightPanelHtml = `<span class="label">Top Categories</span>
+      <div id="chart-st-donut-full" class="w--full"></div>
+      <div class="grid grid--cols-2 gap--xsmall w--full">${legendItems}</div>`;
+    rightChartInit = renderDonutChartInit({
+      elementId: "chart-st-donut-full",
+      centerText: totalStr,
+      slices: categories.slice(0, 4).map((c) => ({ name: c.name, value: c.minutes })),
+      height: 150,
+      centerFontSize: 15,
+    });
+  } else if (hasUnlocksTrend && rows.length > 1) {
+    rightPanelHtml = `<span class="label">7-Day Unlocks</span>
+      <div id="chart-st-unlocks-full" class="w--full"></div>
+      <span class="description">No category breakdown synced</span>`;
+    rightChartInit = renderColumnChartInit({
+      elementId: "chart-st-unlocks-full",
+      categories: dayLabels,
+      seriesName: "Unlocks",
+      data: unlockValues,
+      height: 155,
+    });
+  } else {
+    rightPanelHtml = `<span class="label">Top Categories</span>
+      <span class="description">No category breakdown synced</span>`;
+  }
+
+  const fullScripts =
+    screenChartInit || rightChartInit
+      ? renderChartsScript(`${screenChartInit}\n${rightChartInit}`)
+      : "";
 
   const full = `<div class="layout layout--col gap--medium">
-    <div class="grid grid--cols-2 gap--medium">
-      <div class="item">
-        <div class="meta"></div>
-        <div class="content">
-          <span class="label">Screen Time (${overBudget ? "Over" : "Within"} ${escapeHtml(budgetStr)} budget)</span>
-          <span class="value value--xlarge">${escapeHtml(totalStr)}</span>
-          <div class="mt--1">${renderProgressBarSvg(budgetPct, 280, 12)}</div>
-          <span class="description">${budgetPct}% of daily budget · Unlocks: ${latest.unlocks ?? "-"}</span>
-        </div>
-      </div>
-      <div class="flex flex--col gap--xsmall">
-        <span class="label">Top Categories</span>
-        ${categoriesHtml}
-      </div>
-    </div>
-
+  <div class="grid grid--cols-3 gap--medium pb--2 border--b">
     <div class="flex flex--col gap--xsmall">
-      <span class="label">7-Day Screen Time Trend (dashed line = ${escapeHtml(budgetStr)} budget)</span>
-      ${renderBarChartSvg({ data: chartData, goal: account.screen_goal_min, width: 520, height: 105 })}
+      <div class="flex flex--between flex--center-y">
+        <span class="label">Screen Time</span>
+        <span class="label ${badgeClass}">${overBudget ? "Over" : "Within"} ${budgetPct}%</span>
+      </div>
+      <span class="value value--large" data-fit-value="true">${escapeHtml(totalStr)}</span>
+      <span class="description">Daily budget: ${escapeHtml(budgetStr)}</span>
+    </div>
+    <div class="flex flex--col gap--xsmall">
+      <span class="label">Unlocks</span>
+      <span class="value value--large" data-fit-value="true">${latest.unlocks ?? "-"}</span>
+      <span class="description">${latest.notifications_count != null ? `${latest.notifications_count} notifications` : "Phone pickups today"}</span>
+    </div>
+    <div class="flex flex--col gap--xsmall">
+      <span class="label">Daily Rhythm</span>
+      <span class="value value--large" data-fit-value="true">${escapeHtml(rhythmStr)}</span>
+      <span class="description">${firstUnlock && lastActive ? "First unlock to last active" : "No rhythm markers"}</span>
     </div>
   </div>
-  ${renderTitleBar("Screen Time", latest.date)}`;
+
+  <div class="flex gap--medium w--full">
+    <div class="flex flex--col gap--xsmall stretch">
+      ${
+        rows.length > 1
+          ? `<span class="label">7-Day Screen Time Trend (dashed = ${escapeHtml(budgetStr)} budget)</span>
+            <div id="chart-st-minutes-full" class="w--full"></div>`
+          : `<span class="label">Daily Budget Usage</span>
+            <div class="mt--1">${renderProgressBarSvg(budgetPct, 360, 12)}</div>`
+      }
+    </div>
+    <div class="flex flex--col gap--xsmall flex--center-x w--60">
+      ${rightPanelHtml}
+    </div>
+  </div>
+</div>
+${renderTitleBar("Screen Time", latest.date)}
+${fullScripts}`;
+
+  const halfHorizontalScripts =
+    rows.length > 1
+      ? renderChartsScript(
+          renderAreaChartInit({
+            elementId: "chart-st-minutes-hh",
+            categories: dayLabels,
+            seriesName: "Minutes",
+            data: minuteValues,
+            height: 110,
+            goal: account.screen_goal_min,
+            min: 0,
+            max: minuteMax,
+            showMarkers: false,
+          }),
+        )
+      : "";
 
   const halfHorizontal = `<div class="layout layout--row gap--medium flex--center-y">
-    <div class="flex flex--col gap--xsmall stretch">
-      <span class="label">Screen Time (${budgetPct}% budget)</span>
-      <span class="value value--large">${escapeHtml(totalStr)}</span>
-      ${renderProgressBarSvg(budgetPct, 180, 10)}
-      <span class="description">Unlocks: ${latest.unlocks ?? "-"} · Goal: ${escapeHtml(budgetStr)}</span>
-    </div>
-    <div class="flex flex--col gap--xsmall">
-      <span class="label">7-Day Trend</span>
-      ${renderBarChartSvg({ data: chartData, goal: account.screen_goal_min, width: 220, height: 84 })}
-    </div>
+  <div class="flex flex--col gap--xsmall stretch">
+    <span class="label">Screen Time (${budgetPct}% budget)</span>
+    <span class="value value--large">${escapeHtml(totalStr)}</span>
+    ${renderProgressBarSvg(budgetPct, 180, 10)}
+    <span class="description">Unlocks: ${latest.unlocks ?? "-"} · Goal: ${escapeHtml(budgetStr)}</span>
   </div>
-  ${renderTitleBar("Screen Time", latest.date)}`;
+  ${
+    rows.length > 1
+      ? `<div class="flex flex--col gap--xsmall w--60">
+          <span class="label">7-Day Trend</span>
+          <div id="chart-st-minutes-hh" class="w--full"></div>
+        </div>`
+      : ""
+  }
+</div>
+${renderTitleBar("Screen Time", latest.date)}
+${halfHorizontalScripts}`;
+
+  const halfVerticalScripts =
+    rows.length > 1
+      ? renderChartsScript(
+          renderAreaChartInit({
+            elementId: "chart-st-minutes-hv",
+            categories: dayLabels,
+            seriesName: "Minutes",
+            data: minuteValues,
+            height: 135,
+            goal: account.screen_goal_min,
+            min: 0,
+            max: minuteMax,
+            showMarkers: false,
+          }),
+        )
+      : "";
 
   const halfVertical = `<div class="layout layout--col gap--small">
-    <div class="flex flex--col gap--xsmall">
-      <span class="label">Screen Time (${budgetPct}% budget)</span>
-      <span class="value value--large">${escapeHtml(totalStr)}</span>
-      ${renderProgressBarSvg(budgetPct, 240, 10)}
-      <span class="description">Unlocks: ${latest.unlocks ?? "-"}</span>
-    </div>
-    ${renderBarChartSvg({ data: chartData, goal: account.screen_goal_min, width: 240, height: 86 })}
+  <div class="flex flex--col gap--xsmall w--full">
+    <span class="label">Screen Time (${budgetPct}% budget)</span>
+    <span class="value value--large">${escapeHtml(totalStr)}</span>
+    ${renderProgressBarSvg(budgetPct, 240, 10)}
+    <span class="description">Unlocks: ${latest.unlocks ?? "-"}</span>
   </div>
-  ${renderTitleBar("Screen Time", latest.date)}`;
+  ${rows.length > 1 ? `<div id="chart-st-minutes-hv" class="w--full"></div>` : ""}
+</div>
+${renderTitleBar("Screen Time", latest.date)}
+${halfVerticalScripts}`;
 
   const quadrant = `<div class="layout layout--col gap--xsmall">
-    <span class="label">Screen Time</span>
-    <span class="value value--large">${escapeHtml(totalStr)}</span>
-    ${renderProgressBarSvg(budgetPct, 160, 8)}
-    <span class="description">${budgetPct}% budget · ${latest.unlocks ?? "-"} unlocks</span>
-  </div>
-  ${renderTitleBar("Screen Time", latest.date)}`;
+  <span class="label">Screen Time</span>
+  <span class="value value--large">${escapeHtml(totalStr)}</span>
+  ${renderProgressBarSvg(budgetPct, 160, 8)}
+  <span class="description">${budgetPct}% budget · ${latest.unlocks ?? "-"} unlocks</span>
+</div>
+${renderTitleBar("Screen Time", latest.date)}`;
 
   return {
     markup: full,
