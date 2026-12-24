@@ -6,6 +6,7 @@ const workoutSchema = z
     type: z.string().trim().min(1).max(32),
     durationMinutes: z.number().int().min(1).max(1440),
     caloriesKcal: z.number().int().min(0).max(20000).optional(),
+    distanceMeters: z.number().int().min(0).max(500000).optional(),
   })
   .strict();
 
@@ -32,6 +33,9 @@ export const healthSyncSchema = z
       .strict()
       .optional(),
     activeCaloriesKcal: z.number().int().min(0).max(25000).optional(),
+    totalCaloriesKcal: z.number().int().min(0).max(25000).optional(),
+    distanceMeters: z.number().int().min(0).max(500000).optional(),
+    floorsClimbed: z.number().int().min(0).max(1000).optional(),
     sleep: z
       .object({
         totalMinutes: z.number().int().min(0).max(1440),
@@ -42,11 +46,16 @@ export const healthSyncSchema = z
     heartRate: z
       .object({
         restingBpm: z.number().int().min(20).max(240).optional(),
+        minBpm: z.number().int().min(20).max(260).optional(),
+        maxBpm: z.number().int().min(20).max(260).optional(),
+        avgBpm: z.number().int().min(20).max(260).optional(),
         peakBpm: z.number().int().min(20).max(260).optional(),
       })
       .strict()
       .optional(),
     hrvRmssdMs: z.number().min(0).max(500).optional(),
+    spo2Percent: z.number().min(50).max(100).optional(),
+    respiratoryRateBpm: z.number().min(4).max(60).optional(),
     workouts: z.array(workoutSchema).max(7).optional(),
   })
   .strict();

@@ -6,6 +6,9 @@ export interface ScreenTimeDailyRow {
   date: string;
   total_minutes: number;
   unlocks: number | null;
+  notifications_count: number | null;
+  first_unlock_at: string | null;
+  last_active_at: string | null;
   categories_json: string | null;
   updated_at: string;
 }
@@ -57,6 +60,30 @@ export async function upsertScreenTimeSync(
     }
   }
 
+  // Optional 7-day seed for prior days' unlock counts (oldest -> yesterday)
+  const last7Unlocks = payload.screenTime.last7DaysUnlocks;
+  if (last7Unlocks && last7Unlocks.length > 1) {
+    const len = last7Unlocks.length;
+    for (let i = 0; i < len - 1; i++) {
+      const daysAgo = len - 1 - i;
+      const pastDate = addDaysToIsoDate(payload.date, -daysAgo);
+      const pastUnlocks = last7Unlocks[i];
+      if (pastDate >= cutoffDate && typeof pastUnlocks === "number") {
+        statements.push(
+          db
+            .prepare(
+              `INSERT INTO screen_time_daily (account_id, date, total_minutes, unlocks, updated_at)
+               VALUES (?, ?, 0, ?, ?)
+               ON CONFLICT(account_id, date) DO UPDATE SET
+                 unlocks = COALESCE(screen_time_daily.unlocks, excluded.unlocks),
+                 updated_at = excluded.updated_at`,
+            )
+            .bind(accountId, pastDate, pastUnlocks, nowIso),
+        );
+      }
+    }
+  }
+
   const categoriesJson = payload.screenTime.categories
     ? JSON.stringify(payload.screenTime.categories)
     : null;
@@ -65,11 +92,15 @@ export async function upsertScreenTimeSync(
     db
       .prepare(
         `INSERT INTO screen_time_daily (
-          account_id, date, total_minutes, unlocks, categories_json, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?)
+          account_id, date, total_minutes, unlocks, notifications_count,
+          first_unlock_at, last_active_at, categories_json, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(account_id, date) DO UPDATE SET
           total_minutes = excluded.total_minutes,
           unlocks = COALESCE(excluded.unlocks, screen_time_daily.unlocks),
+          notifications_count = COALESCE(excluded.notifications_count, screen_time_daily.notifications_count),
+          first_unlock_at = COALESCE(excluded.first_unlock_at, screen_time_daily.first_unlock_at),
+          last_active_at = COALESCE(excluded.last_active_at, screen_time_daily.last_active_at),
           categories_json = COALESCE(excluded.categories_json, screen_time_daily.categories_json),
           updated_at = excluded.updated_at`,
       )
@@ -78,6 +109,9 @@ export async function upsertScreenTimeSync(
         payload.date,
         payload.screenTime.todayMinutes,
         payload.screenTime.unlocks ?? null,
+        payload.screenTime.notificationsCount ?? null,
+        payload.screenTime.firstUnlockAt ?? null,
+        payload.screenTime.lastActiveAt ?? null,
         categoriesJson,
         nowIso,
       ),

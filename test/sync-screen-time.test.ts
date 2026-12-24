@@ -115,4 +115,59 @@ describe("POST /api/v1/screen-time/sync", () => {
     );
     expect(oversize.status).toBe(413);
   });
+
+  it("persists notificationsCount, last7DaysUnlocks, firstUnlockAt, and lastActiveAt without requiring categories", async () => {
+    const app = createApp({ nowMs: () => FIXED_NOW_MS });
+    const { account } = await seedAccount({ nowMs: FIXED_NOW_MS });
+    const { ingestToken } = await pairNewDevice(app, account.id);
+
+    const res = await app.request(
+      "https://wellbeing.trmnl.us/api/v1/screen-time/sync",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
+        body: JSON.stringify({
+          schemaVersion: 1,
+          date: "2026-12-23",
+          screenTime: {
+            todayMinutes: 118,
+            unlocks: 34,
+            notificationsCount: 68,
+            last7DaysMinutes: [180, 150, 118],
+            last7DaysUnlocks: [42, 38, 34],
+            firstUnlockAt: "2026-12-23T07:12:00-05:00",
+            lastActiveAt: "2026-12-23T21:44:00-05:00",
+          },
+        }),
+      },
+      env,
+    );
+    expect(res.status).toBe(200);
+
+    // Partial update preserves extended fields via COALESCE
+    const partialRes = await app.request(
+      "https://wellbeing.trmnl.us/api/v1/screen-time/sync",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
+        body: JSON.stringify({
+          schemaVersion: 1,
+          date: "2026-12-23",
+          screenTime: { todayMinutes: 130 },
+        }),
+      },
+      env,
+    );
+    expect(partialRes.status).toBe(200);
+
+    const rows = await getRecentScreenTimeDaily(env.DB, account.id, 10);
+    expect(rows.length).toBe(3);
+    expect(rows[0]?.unlocks).toBe(42);
+    expect(rows[1]?.unlocks).toBe(38);
+    expect(rows[2]?.total_minutes).toBe(130);
+    expect(rows[2]?.unlocks).toBe(34);
+    expect(rows[2]?.notifications_count).toBe(68);
+    expect(rows[2]?.first_unlock_at).toBe("2026-12-23T07:12:00-05:00");
+    expect(rows[2]?.last_active_at).toBe("2026-12-23T21:44:00-05:00");
+  });
 });

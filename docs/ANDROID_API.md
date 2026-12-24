@@ -85,6 +85,9 @@ Idempotently upserts daily aggregated Health Connect metrics for `date`, optiona
     "last7Days": [9100, 10250, 7400, 11020, 6800, 9540, 8420]
   },
   "activeCaloriesKcal": 465,
+  "totalCaloriesKcal": 2180,
+  "distanceMeters": 6420,
+  "floorsClimbed": 14,
   "sleep": {
     "totalMinutes": 438,
     "stages": {
@@ -96,14 +99,20 @@ Idempotently upserts daily aggregated Health Connect metrics for `date`, optiona
   },
   "heartRate": {
     "restingBpm": 58,
+    "minBpm": 51,
+    "maxBpm": 146,
+    "avgBpm": 68,
     "peakBpm": 146
   },
   "hrvRmssdMs": 52.4,
+  "spo2Percent": 97.2,
+  "respiratoryRateBpm": 14.5,
   "workouts": [
     {
       "type": "running",
       "durationMinutes": 35,
-      "caloriesKcal": 340
+      "caloriesKcal": 340,
+      "distanceMeters": 5200
     }
   ]
 }
@@ -114,14 +123,19 @@ Idempotently upserts daily aggregated Health Connect metrics for `date`, optiona
 | :--- | :--- | :--- |
 | `schemaVersion` | Yes | Literal `1` |
 | `date` | Yes | `YYYY-MM-DD` in user's local timezone. Must be within `[todayUTC - 31d, todayUTC + 1d]`. |
-| `timezone` | No | IANA timezone string, 1–64 chars (e.g. `America/New_York`) |
+| `timezone` | No | IANA timezone string, 1-64 chars (e.g. `America/New_York`) |
 | `capturedAt` | No | ISO-8601 datetime **with offset** (e.g. `2026-12-23T21:00:00-05:00` or `...Z`) |
-| `steps` | No | `{ today: int [0..250000], last7Days?: int[1..7] each [0..250000] }` (oldest → today) |
+| `steps` | No | `{ today: int [0..250000], last7Days?: int[1..7] each [0..250000] }` (oldest -> today) |
 | `activeCaloriesKcal` | No | `int [0..25000]` |
+| `totalCaloriesKcal` | No | `int [0..25000]` |
+| `distanceMeters` | No | `int [0..500000]` |
+| `floorsClimbed` | No | `int [0..1000]` |
 | `sleep` | No | `{ totalMinutes: int [0..1440], stages?: { awake, light, deep, rem: int [0..1440] } }` |
-| `heartRate` | No | `{ restingBpm?: int [20..240], peakBpm?: int [20..260] }` |
+| `heartRate` | No | `{ restingBpm?: int [20..240], minBpm?: int [20..260], maxBpm?: int [20..260], avgBpm?: int [20..260], peakBpm?: int [20..260] }` (`restingBpm` from `RestingHeartRateRecord` when available) |
 | `hrvRmssdMs` | No | `number [0..500]` |
-| `workouts` | No | Array of max **7** items: `{ type: string [1..32], durationMinutes: int [1..1440], caloriesKcal?: int [0..20000] }` |
+| `spo2Percent` | No | `number [50.0..100.0]` |
+| `respiratoryRateBpm` | No | `number [4.0..60.0]` |
+| `workouts` | No | Array of max **7** items: `{ type: string [1..32], durationMinutes: int [1..1440], caloriesKcal?: int [0..20000], distanceMeters?: int [0..500000] }`. `title` and `notes` are intentionally excluded for privacy. |
 
 > [!NOTE]
 > Omit any metric block the user hasn't granted Health Connect permission for (do **not** send `null` for optional object fields). Server-side upsert uses `COALESCE`, so partial updates preserve previously synced fields for that day.
@@ -154,7 +168,11 @@ Idempotently upserts daily aggregated Android Screen Time metrics for `date`, op
   "screenTime": {
     "todayMinutes": 142,
     "unlocks": 34,
+    "notificationsCount": 68,
     "last7DaysMinutes": [185, 160, 128, 210, 149, 133, 142],
+    "last7DaysUnlocks": [42, 38, 29, 51, 36, 31, 34],
+    "firstUnlockAt": "2026-12-23T07:12:00-05:00",
+    "lastActiveAt": "2026-12-23T21:44:00-05:00",
     "categories": [
       { "name": "Social", "minutes": 48 },
       { "name": "Video", "minutes": 36 },
@@ -170,12 +188,16 @@ Idempotently upserts daily aggregated Android Screen Time metrics for `date`, op
 | :--- | :--- | :--- |
 | `schemaVersion` | Yes | Literal `1` |
 | `date` | Yes | `YYYY-MM-DD` within `[todayUTC - 31d, todayUTC + 1d]` |
-| `timezone` | No | IANA timezone string, 1–64 chars |
+| `timezone` | No | IANA timezone string, 1-64 chars |
 | `capturedAt` | No | ISO-8601 datetime with offset |
 | `screenTime.todayMinutes` | Yes | `int [0..1440]` |
 | `screenTime.unlocks` | No | `int [0..5000]` |
-| `screenTime.last7DaysMinutes` | No | Array of 1–7 ints `[0..1440]` (oldest → today) |
-| `screenTime.categories` | No | Array of max **7** items: `{ name: string [1..32], minutes: int [0..1440] }` |
+| `screenTime.notificationsCount` | No | `int [0..10000]` - daily integer count from `NOTIFICATION_INTERRUPTION` (zero text or sender) |
+| `screenTime.last7DaysMinutes` | No | Array of 1-7 ints `[0..1440]` (oldest -> today) |
+| `screenTime.last7DaysUnlocks` | No | Array of 1-7 ints `[0..5000]` (oldest -> today) |
+| `screenTime.firstUnlockAt` | No | ISO-8601 datetime with offset (calm daily rhythm marker) |
+| `screenTime.lastActiveAt` | No | ISO-8601 datetime with offset (calm daily rhythm marker) |
+| `screenTime.categories` | No | Best-effort array of max **7** items: `{ name: string [1..32], minutes: int [0..1440] }`. Without `QUERY_ALL_PACKAGES`, Android 11+ hides most third-party app categories and reports `"Other"`, so primary e-paper views must not assume 100% categorized minutes. |
 
 **Success Response (`200 OK`):**
 ```json
@@ -263,9 +285,14 @@ data class HealthSyncRequest(
     val capturedAt: String? = null,
     val steps: StepsPayload? = null,
     val activeCaloriesKcal: Int? = null,
+    val totalCaloriesKcal: Int? = null,
+    val distanceMeters: Int? = null,
+    val floorsClimbed: Int? = null,
     val sleep: SleepPayload? = null,
     val heartRate: HeartRatePayload? = null,
     val hrvRmssdMs: Double? = null,
+    val spo2Percent: Double? = null,
+    val respiratoryRateBpm: Double? = null,
     val workouts: List<WorkoutPayload>? = null,
 )
 
@@ -292,6 +319,9 @@ data class SleepStagesPayload(
 @Serializable
 data class HeartRatePayload(
     val restingBpm: Int? = null,
+    val minBpm: Int? = null,
+    val maxBpm: Int? = null,
+    val avgBpm: Int? = null,
     val peakBpm: Int? = null,
 )
 
@@ -300,6 +330,7 @@ data class WorkoutPayload(
     val type: String,
     val durationMinutes: Int,
     val caloriesKcal: Int? = null,
+    val distanceMeters: Int? = null,
 )
 
 @Serializable
@@ -315,7 +346,11 @@ data class ScreenTimeSyncRequest(
 data class ScreenTimePayload(
     val todayMinutes: Int,
     val unlocks: Int? = null,
+    val notificationsCount: Int? = null,
     val last7DaysMinutes: List<Int>? = null,
+    val last7DaysUnlocks: List<Int>? = null,
+    val firstUnlockAt: String? = null,
+    val lastActiveAt: String? = null,
     val categories: List<ScreenTimeCategoryPayload>? = null,
 )
 

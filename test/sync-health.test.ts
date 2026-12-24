@@ -165,4 +165,76 @@ describe("POST /api/v1/health/sync", () => {
     expect((await getRecentHealthDaily(env.DB, accA.account.id)).length).toBe(1);
     expect((await getRecentHealthDaily(env.DB, accB.account.id)).length).toBe(0);
   });
+
+  it("persists extended Pixel/Health Connect metrics, preserves via COALESCE on partial updates, and rejects workout title/notes", async () => {
+    const app = createApp({ nowMs: () => FIXED_NOW_MS });
+    const { account } = await seedAccount({ nowMs: FIXED_NOW_MS });
+    const { ingestToken } = await pairNewDevice(app, account.id);
+
+    const fullRes = await app.request(
+      "https://wellbeing.trmnl.us/api/v1/health/sync",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
+        body: JSON.stringify({
+          schemaVersion: 1,
+          date: "2026-12-23",
+          totalCaloriesKcal: 2180,
+          distanceMeters: 6420,
+          floorsClimbed: 14,
+          heartRate: { restingBpm: 56, minBpm: 50, maxBpm: 152, avgBpm: 67, peakBpm: 152 },
+          spo2Percent: 97.4,
+          respiratoryRateBpm: 14.5,
+          workouts: [{ type: "running", durationMinutes: 35, caloriesKcal: 340, distanceMeters: 5200 }],
+        }),
+      },
+      env,
+    );
+    expect(fullRes.status).toBe(200);
+
+    // Partial update (only steps) must preserve all extended fields via COALESCE
+    const partialRes = await app.request(
+      "https://wellbeing.trmnl.us/api/v1/health/sync",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
+        body: JSON.stringify({
+          schemaVersion: 1,
+          date: "2026-12-23",
+          steps: { today: 9100 },
+        }),
+      },
+      env,
+    );
+    expect(partialRes.status).toBe(200);
+
+    const rows = await getRecentHealthDaily(env.DB, account.id, 5);
+    const today = rows[0]!;
+    expect(today.steps).toBe(9100);
+    expect(today.total_calories_kcal).toBe(2180);
+    expect(today.distance_meters).toBe(6420);
+    expect(today.floors_climbed).toBe(14);
+    expect(today.hr_resting_bpm).toBe(56);
+    expect(today.hr_min_bpm).toBe(50);
+    expect(today.hr_max_bpm).toBe(152);
+    expect(today.hr_avg_bpm).toBe(67);
+    expect(today.spo2_percent).toBe(97.4);
+    expect(today.respiratory_rate_bpm).toBe(14.5);
+
+    // Privacy invariant: workout title/notes must be rejected by .strict()
+    const badWorkout = await app.request(
+      "https://wellbeing.trmnl.us/api/v1/health/sync",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
+        body: JSON.stringify({
+          schemaVersion: 1,
+          date: "2026-12-23",
+          workouts: [{ type: "running", durationMinutes: 20, title: "Morning run" }],
+        }),
+      },
+      env,
+    );
+    expect(badWorkout.status).toBe(400);
+  });
 });
