@@ -124,3 +124,179 @@ export function shortDayLabel(isoDate: string): string {
   const days = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
   return days[dt.getUTCDay()] ?? isoDate.slice(8);
 }
+
+/**
+ * Formats an ISO-8601 timestamp (e.g. "2026-12-23T07:12:00-05:00") as "HH:MM"
+ * while preserving the timestamp's local wall-clock time without timezone drift.
+ */
+export function formatShortTime(isoTimestamp: string | null | undefined): string | null {
+  if (!isoTimestamp) return null;
+  const match = /T(\d{2}:\d{2})/.exec(isoTimestamp);
+  return match?.[1] ?? null;
+}
+
+/**
+ * Escapes `<` so embedded JSON data cannot terminate a surrounding <script> tag.
+ */
+export function safeJsonForScript(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, "\\u003c");
+}
+
+export const TRMNL_CHARTS_SCRIPTS = `<script src="https://trmnl.com/js/highcharts/12.3.0/highcharts.js"></script>
+<script src="https://trmnl.com/js/highcharts/12.3.0/pattern-fill.js"></script>`;
+
+/**
+ * Wraps chart initialization in a polling guard so it runs once both the TRMNL
+ * Framework runtime (TRMNLCharts / TRMNLPaint) and Highcharts CDN scripts are ready.
+ */
+export function renderChartsScript(initBody: string): string {
+  return `${TRMNL_CHARTS_SCRIPTS}
+<script>
+  (function () {
+    var tries = 0;
+    function boot() {
+      if (window.TRMNLCharts && window.TRMNLPaint && window.Highcharts) {
+        ${initBody}
+        return;
+      }
+      if (++tries > 200) return;
+      setTimeout(boot, 50);
+    }
+    boot();
+  })();
+</script>`;
+}
+
+export interface AreaChartConfig {
+  elementId: string;
+  categories: string[];
+  seriesName: string;
+  data: number[];
+  height: number;
+  goal?: number;
+  min?: number;
+  max?: number;
+  showMarkers?: boolean;
+}
+
+export function renderAreaChartInit(config: AreaChartConfig): string {
+  const {
+    elementId,
+    categories,
+    seriesName,
+    data,
+    height,
+    goal,
+    min = 0,
+    max,
+    showMarkers = true,
+  } = config;
+  const plotLines =
+    goal && goal > 0
+      ? `, plotLines: [{ value: ${Math.round(goal)}, width: px(2), dashStyle: "Dash", color: TRMNLCharts.paint("black", { el: el }), zIndex: 5 }]`
+      : "";
+  const maxOpt = max !== undefined ? `, max: ${Math.round(max)}` : "";
+
+  return `TRMNLCharts.watch(${safeJsonForScript(elementId)}, function () {
+    var el = ${safeJsonForScript(elementId)};
+    var px = function (n) { return TRMNLPaint.px(n, { el: el }); };
+    return Highcharts.chart(el, TRMNLCharts.merge(TRMNLCharts.options({ el: el }), {
+      chart: { type: "area", height: px(${height}), spacingTop: px(8), spacingBottom: px(4) },
+      xAxis: { categories: ${safeJsonForScript(categories)} },
+      yAxis: { title: { text: null }, min: ${Math.round(min)}${maxOpt}${plotLines} },
+      plotOptions: {
+        area: {
+          lineWidth: px(3),
+          marker: { enabled: ${showMarkers ? "true" : "false"}, radius: px(4) }
+        }
+      },
+      series: [{
+        name: ${safeJsonForScript(seriesName)},
+        data: ${safeJsonForScript(data)},
+        color: TRMNLCharts.series(0, 1, { el: el })
+      }]
+    }));
+  });`;
+}
+
+export interface ColumnChartConfig {
+  elementId: string;
+  categories: string[];
+  seriesName: string;
+  data: number[];
+  height: number;
+  goal?: number;
+}
+
+export function renderColumnChartInit(config: ColumnChartConfig): string {
+  const { elementId, categories, seriesName, data, height, goal } = config;
+  const plotLines =
+    goal && goal > 0
+      ? `, plotLines: [{ value: ${Math.round(goal)}, width: px(2), dashStyle: "Dash", color: TRMNLCharts.paint("black", { el: el }), zIndex: 5 }]`
+      : "";
+
+  return `TRMNLCharts.watch(${safeJsonForScript(elementId)}, function () {
+    var el = ${safeJsonForScript(elementId)};
+    var px = function (n) { return TRMNLPaint.px(n, { el: el }); };
+    return Highcharts.chart(el, TRMNLCharts.merge(TRMNLCharts.options({ el: el }), {
+      chart: { type: "column", height: px(${height}), spacingTop: px(8), spacingBottom: px(4) },
+      xAxis: { categories: ${safeJsonForScript(categories)} },
+      yAxis: { title: { text: null }, min: 0${plotLines} },
+      plotOptions: { column: { borderRadius: px(2), pointPadding: 0.12, groupPadding: 0.08 } },
+      series: [{
+        name: ${safeJsonForScript(seriesName)},
+        data: ${safeJsonForScript(data)},
+        color: TRMNLCharts.series(0, 1, { el: el })
+      }]
+    }));
+  });`;
+}
+
+export interface DonutSlice {
+  name: string;
+  value: number;
+}
+
+export interface DonutChartConfig {
+  elementId: string;
+  centerText: string;
+  slices: DonutSlice[];
+  height: number;
+  centerFontSize?: number;
+}
+
+export function renderDonutChartInit(config: DonutChartConfig): string {
+  const { elementId, centerText, slices, height, centerFontSize = 16 } = config;
+  const total = slices.length;
+  const dataJs = slices
+    .map(
+      (s, i) =>
+        `{ name: ${safeJsonForScript(s.name)}, y: ${Math.max(0, s.value)}, color: TRMNLCharts.series(${i}, ${total}, { el: el }) }`,
+    )
+    .join(", ");
+
+  return `TRMNLCharts.watch(${safeJsonForScript(elementId)}, function () {
+    var el = ${safeJsonForScript(elementId)};
+    var px = function (n) { return TRMNLPaint.px(n, { el: el }); };
+    var chart = Highcharts.chart(el, TRMNLCharts.merge(TRMNLCharts.options({ el: el }), {
+      chart: { type: "pie", height: px(${height}), spacing: [0, 0, 0, 0] },
+      title: {
+        text: ${safeJsonForScript(centerText)},
+        align: "center",
+        verticalAlign: "middle",
+        y: px(4),
+        style: { fontSize: px(${centerFontSize}) + "px" }
+      },
+      plotOptions: {
+        pie: {
+          innerSize: "62%",
+          borderWidth: px(2),
+          dataLabels: { enabled: false }
+        }
+      },
+      series: [{ name: "Breakdown", data: [${dataJs}] }]
+    }));
+    TRMNLCharts.applySwatches({ el: el });
+    return chart;
+  });`;
+}

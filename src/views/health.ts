@@ -5,9 +5,10 @@ import { parseWorkoutsJson, type HealthDailyRow } from "../repositories/health.j
 import {
   clampPct,
   formatNumber,
-  renderBarChartSvg,
+  renderAreaChartInit,
+  renderChartsScript,
+  renderDonutChartInit,
   renderProgressBarSvg,
-  renderSleepStagesSvg,
   renderTitleBar,
   shortDayLabel,
   type TrmnlMarkupBundle,
@@ -36,19 +37,43 @@ export function renderHealthViews(
   const streak = computeStepStreak(rows, account.step_goal);
   const sleepStr = formatDurationMinutes(latest.sleep_total_min);
   const sleepGoalStr = formatDurationMinutes(account.sleep_goal_min);
+  const sleepPct = latest.sleep_total_min
+    ? clampPct(latest.sleep_total_min, account.sleep_goal_min)
+    : 0;
   const workouts = parseWorkoutsJson(latest.workouts_json);
 
-  const chartData = rows.map((r) => ({
-    label: shortDayLabel(r.date),
-    value: r.steps ?? 0,
-  }));
+  const categories = rows.map((r) => shortDayLabel(r.date));
+  const stepValues = rows.map((r) => r.steps ?? 0);
+  const stepsMin = stepValues.length > 0 ? Math.max(0, Math.min(...stepValues) - 2000) : 0;
+  const stepsMax = Math.max(account.step_goal * 1.2, ...stepValues, 1000);
 
-  const hasSleepStages =
-    (latest.sleep_deep_min ?? 0) +
-      (latest.sleep_rem_min ?? 0) +
-      (latest.sleep_light_min ?? 0) +
-      (latest.sleep_awake_min ?? 0) >
-    0;
+  const sleepSlices = [
+    { name: "Deep", value: latest.sleep_deep_min ?? 0 },
+    { name: "REM", value: latest.sleep_rem_min ?? 0 },
+    { name: "Light", value: latest.sleep_light_min ?? 0 },
+    { name: "Awake", value: latest.sleep_awake_min ?? 0 },
+  ].filter((s) => s.value > 0);
+
+  const activityMeta: string[] = [];
+  if (streak > 0) activityMeta.push(`${streak}d goal streak`);
+  if (latest.distance_meters != null) {
+    activityMeta.push(`${(latest.distance_meters / 1000).toFixed(1)} km`);
+  }
+  if (latest.active_calories_kcal != null) {
+    activityMeta.push(`${formatNumber(latest.active_calories_kcal)} kcal`);
+  }
+  if (latest.floors_climbed != null) activityMeta.push(`${latest.floors_climbed} fl`);
+
+  const heartMeta: string[] = [];
+  const minHr = latest.hr_min_bpm;
+  const maxHr = latest.hr_max_bpm ?? latest.hr_peak_bpm;
+  if (minHr != null && maxHr != null) {
+    heartMeta.push(`${minHr}-${maxHr} bpm`);
+  } else if (maxHr != null) {
+    heartMeta.push(`Peak ${maxHr}`);
+  }
+  if (latest.hrv_rmssd_ms != null) heartMeta.push(`HRV ${Math.round(latest.hrv_rmssd_ms)} ms`);
+  if (latest.spo2_percent != null) heartMeta.push(`SpO2 ${latest.spo2_percent.toFixed(1)}%`);
 
   const workoutsHtml =
     workouts.length > 0
@@ -61,95 +86,168 @@ export function renderHealthViews(
           .join(" ")
       : `<span class="description">No workouts logged today</span>`;
 
-  const full = `<div class="layout layout--col gap--medium">
-    <div class="grid grid--cols-3 gap--medium">
-      <div class="item">
-        <div class="meta"></div>
-        <div class="content">
-          <span class="label">Steps (${stepPct}% of ${formatNumber(account.step_goal)})</span>
-          <span class="value value--xlarge">${formatNumber(steps)}</span>
-          <div class="mt--1">${renderProgressBarSvg(stepPct, 210, 10)}</div>
-          <span class="description">${streak > 0 ? `${streak}d goal streak` : `Active: ${formatNumber(latest.active_calories_kcal)} kcal`}</span>
-        </div>
-      </div>
-      <div class="item">
-        <div class="meta"></div>
-        <div class="content">
-          <span class="label">Sleep (goal ${escapeHtml(sleepGoalStr)})</span>
-          <span class="value value--xlarge">${escapeHtml(sleepStr)}</span>
-          ${
-            hasSleepStages
-              ? `<div class="mt--1">${renderSleepStagesSvg({
-                  awake: latest.sleep_awake_min ?? 0,
-                  light: latest.sleep_light_min ?? 0,
-                  deep: latest.sleep_deep_min ?? 0,
-                  rem: latest.sleep_rem_min ?? 0,
-                  width: 210,
-                  height: 12,
-                })}</div>
-                <span class="description">Deep ${latest.sleep_deep_min ?? 0}m · REM ${latest.sleep_rem_min ?? 0}m · Light ${latest.sleep_light_min ?? 0}m</span>`
-              : `<span class="description">Stages unavailable</span>`
-          }
-        </div>
-      </div>
-      <div class="item">
-        <div class="meta"></div>
-        <div class="content">
-          <span class="label">Heart &amp; Recovery</span>
-          <span class="value value--large">${latest.hr_resting_bpm ?? "-"} <span class="label">bpm rest</span></span>
-          <span class="description">Peak: ${latest.hr_peak_bpm ?? "-"} bpm · HRV: ${latest.hrv_rmssd_ms != null ? `${Math.round(latest.hrv_rmssd_ms)} ms` : "-"}</span>
-        </div>
-      </div>
-    </div>
+  const stepsChartInit =
+    rows.length > 1
+      ? renderAreaChartInit({
+          elementId: "chart-health-steps-full",
+          categories,
+          seriesName: "Steps",
+          data: stepValues,
+          height: 185,
+          goal: account.step_goal,
+          min: stepsMin,
+          max: stepsMax,
+        })
+      : "";
 
-    <div class="grid grid--cols-2 gap--medium">
-      <div class="flex flex--col gap--xsmall">
-        <span class="label">7-Day Steps Trend</span>
-        ${renderBarChartSvg({ data: chartData, goal: account.step_goal, width: 340, height: 105 })}
+  const sleepChartInit =
+    sleepSlices.length > 0
+      ? renderDonutChartInit({
+          elementId: "chart-health-sleep-full",
+          centerText: sleepStr,
+          slices: sleepSlices,
+          height: 150,
+          centerFontSize: 15,
+        })
+      : "";
+
+  const fullScripts =
+    stepsChartInit || sleepChartInit
+      ? renderChartsScript(`${stepsChartInit}\n${sleepChartInit}`)
+      : "";
+
+  const sleepLegendHtml = sleepSlices
+    .map(
+      (s, i) =>
+        `<div class="flex gap--xsmall flex--center-y"><span class="w--3 h--3 rounded--full" data-chart-series="${i}"></span><span class="label">${escapeHtml(s.name)} ${s.value}m</span></div>`,
+    )
+    .join("");
+
+  const full = `<div class="layout layout--col gap--medium">
+  <div class="grid grid--cols-3 gap--medium pb--2 border--b">
+    <div class="flex flex--col gap--xsmall">
+      <div class="flex flex--between flex--center-y">
+        <span class="label">Steps</span>
+        <span class="label ${stepPct >= 100 ? "label--success" : "label--outline"}">${stepPct}%</span>
       </div>
-      <div class="flex flex--col gap--xsmall">
-        <span class="label">Today's Workouts</span>
-        <div class="flex flex--wrap gap--xsmall">${workoutsHtml}</div>
+      <span class="value value--large" data-fit-value="true">${formatNumber(steps)}</span>
+      <span class="description">${escapeHtml(activityMeta.length > 0 ? activityMeta.join(" · ") : `Goal ${formatNumber(account.step_goal)}`)}</span>
+    </div>
+    <div class="flex flex--col gap--xsmall">
+      <div class="flex flex--between flex--center-y">
+        <span class="label">Sleep</span>
+        <span class="label ${sleepPct >= 90 ? "label--success" : "label--outline"}">${sleepPct > 0 ? `${sleepPct}%` : "-"}</span>
       </div>
+      <span class="value value--large" data-fit-value="true">${escapeHtml(sleepStr)}</span>
+      <span class="description">Goal ${escapeHtml(sleepGoalStr)}${latest.respiratory_rate_bpm != null ? ` · ${latest.respiratory_rate_bpm} rpm` : ""}</span>
+    </div>
+    <div class="flex flex--col gap--xsmall">
+      <span class="label">Heart &amp; Recovery</span>
+      <span class="value value--large" data-fit-value="true">${latest.hr_resting_bpm ?? "-"} <span class="label">bpm</span></span>
+      <span class="description">${escapeHtml(heartMeta.length > 0 ? heartMeta.join(" · ") : "Resting HR")}</span>
     </div>
   </div>
-  ${renderTitleBar("Health Connect", latest.date)}`;
+
+  <div class="flex gap--medium w--full">
+    <div class="flex flex--col gap--xsmall stretch">
+      ${
+        rows.length > 1
+          ? `<span class="label">7-Day Steps Trend (dashed = ${formatNumber(account.step_goal)} goal)</span>
+            <div id="chart-health-steps-full" class="w--full"></div>`
+          : `<span class="label">Daily Step Progress</span>
+            <div class="mt--1">${renderProgressBarSvg(stepPct, 360, 12)}</div>`
+      }
+      <div class="flex flex--wrap gap--xsmall pt--1">${workoutsHtml}</div>
+    </div>
+    <div class="flex flex--col gap--xsmall flex--center-x w--60">
+      <span class="label">Sleep Stages</span>
+      ${
+        sleepSlices.length > 0
+          ? `<div id="chart-health-sleep-full" class="w--full"></div>
+            <div class="grid grid--cols-2 gap--xsmall w--full">${sleepLegendHtml}</div>`
+          : `<span class="description">Stages unavailable</span>`
+      }
+    </div>
+  </div>
+</div>
+${renderTitleBar("Health Connect", latest.date)}
+${fullScripts}`;
+
+  const halfHorizontalScripts =
+    rows.length > 1
+      ? renderChartsScript(
+          renderAreaChartInit({
+            elementId: "chart-health-steps-hh",
+            categories,
+            seriesName: "Steps",
+            data: stepValues,
+            height: 110,
+            goal: account.step_goal,
+            min: stepsMin,
+            max: stepsMax,
+            showMarkers: false,
+          }),
+        )
+      : "";
 
   const halfHorizontal = `<div class="layout layout--row gap--medium flex--center-y">
-    <div class="flex flex--col gap--xsmall stretch">
-      <span class="label">Steps (${stepPct}%)</span>
-      <span class="value value--large">${formatNumber(steps)}</span>
-      ${renderProgressBarSvg(stepPct, 180, 10)}
-      <span class="description">Sleep: ${escapeHtml(sleepStr)} · RHR: ${latest.hr_resting_bpm ?? "-"} bpm</span>
-    </div>
-    <div class="flex flex--col gap--xsmall">
-      <span class="label">7-Day Steps</span>
-      ${renderBarChartSvg({ data: chartData, goal: account.step_goal, width: 220, height: 84 })}
-    </div>
-  </div>
-  ${renderTitleBar("Health Connect", latest.date)}`;
-
-  const halfVertical = `<div class="layout layout--col gap--small">
-    <div class="flex flex--col gap--xsmall">
-      <span class="label">Steps (${stepPct}%)</span>
-      <span class="value value--large">${formatNumber(steps)}</span>
-      ${renderProgressBarSvg(stepPct, 240, 10)}
-    </div>
-    ${renderBarChartSvg({ data: chartData, goal: account.step_goal, width: 240, height: 86 })}
-    <div class="grid grid--cols-2 gap--small">
-      <div><span class="label">Sleep</span><div class="value value--small">${escapeHtml(sleepStr)}</div></div>
-      <div><span class="label">Resting HR</span><div class="value value--small">${latest.hr_resting_bpm ?? "-"} bpm</div></div>
-    </div>
-  </div>
-  ${renderTitleBar("Health Connect", latest.date)}`;
-
-  const quadrant = `<div class="layout layout--col gap--xsmall">
+  <div class="flex flex--col gap--xsmall stretch">
     <span class="label">Steps (${stepPct}%)</span>
     <span class="value value--large">${formatNumber(steps)}</span>
-    ${renderProgressBarSvg(stepPct, 160, 8)}
-    <span class="description">Sleep: ${escapeHtml(sleepStr)} · RHR: ${latest.hr_resting_bpm ?? "-"}</span>
+    ${renderProgressBarSvg(stepPct, 180, 10)}
+    <span class="description">Sleep: ${escapeHtml(sleepStr)} · RHR: ${latest.hr_resting_bpm ?? "-"} bpm</span>
   </div>
-  ${renderTitleBar("Health", latest.date)}`;
+  ${
+    rows.length > 1
+      ? `<div class="flex flex--col gap--xsmall w--60">
+          <span class="label">7-Day Steps</span>
+          <div id="chart-health-steps-hh" class="w--full"></div>
+        </div>`
+      : ""
+  }
+</div>
+${renderTitleBar("Health Connect", latest.date)}
+${halfHorizontalScripts}`;
+
+  const halfVerticalScripts =
+    rows.length > 1
+      ? renderChartsScript(
+          renderAreaChartInit({
+            elementId: "chart-health-steps-hv",
+            categories,
+            seriesName: "Steps",
+            data: stepValues,
+            height: 135,
+            goal: account.step_goal,
+            min: stepsMin,
+            max: stepsMax,
+            showMarkers: false,
+          }),
+        )
+      : "";
+
+  const halfVertical = `<div class="layout layout--col gap--small">
+  <div class="flex flex--col gap--xsmall w--full">
+    <span class="label">Steps (${stepPct}%)</span>
+    <span class="value value--large">${formatNumber(steps)}</span>
+    ${renderProgressBarSvg(stepPct, 240, 10)}
+  </div>
+  ${rows.length > 1 ? `<div id="chart-health-steps-hv" class="w--full"></div>` : ""}
+  <div class="grid grid--cols-2 gap--small w--full">
+    <div><span class="label">Sleep</span><div class="value value--small">${escapeHtml(sleepStr)}</div></div>
+    <div><span class="label">Resting HR</span><div class="value value--small">${latest.hr_resting_bpm ?? "-"} bpm</div></div>
+  </div>
+</div>
+${renderTitleBar("Health Connect", latest.date)}
+${halfVerticalScripts}`;
+
+  const quadrant = `<div class="layout layout--col gap--xsmall">
+  <span class="label">Steps (${stepPct}%)</span>
+  <span class="value value--large">${formatNumber(steps)}</span>
+  ${renderProgressBarSvg(stepPct, 160, 8)}
+  <span class="description">Sleep: ${escapeHtml(sleepStr)} · RHR: ${latest.hr_resting_bpm ?? "-"}</span>
+</div>
+${renderTitleBar("Health", latest.date)}`;
 
   return {
     markup: full,
