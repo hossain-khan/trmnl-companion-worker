@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Allow: /docs
+Disallow: /portal
+Disallow: /manage
+Disallow: /install
+Disallow: /api/
+Disallow: /webhook/
+Disallow: /markup

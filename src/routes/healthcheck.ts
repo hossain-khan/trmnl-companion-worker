@@ -42,6 +42,37 @@ const APP_FLOW_STEPS = [
   },
 ] as const;
 
+const SITE_ORIGIN = "https://wellbeing.trmnl.us";
+const OG_IMAGE_URL = `${SITE_ORIGIN}/assets/og-banner.jpg`;
+
+function renderSeoHead(params: {
+  title: string;
+  description: string;
+  canonicalPath: string;
+}): string {
+  const canonicalUrl = `${SITE_ORIGIN}${params.canonicalPath}`;
+  return `<meta name="description" content="${params.description}">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#F2EFE9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161615" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="${canonicalUrl}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TRMNL Companion">
+  <meta property="og:title" content="${params.title}">
+  <meta property="og:description" content="${params.description}">
+  <meta property="og:url" content="${canonicalUrl}">
+  <meta property="og:image" content="${OG_IMAGE_URL}">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="TRMNL Companion - Privacy-first Health Connect and Screen Time sync for your e-paper display">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${params.title}">
+  <meta name="twitter:description" content="${params.description}">
+  <meta name="twitter:image" content="${OG_IMAGE_URL}">
+  <meta name="twitter:image:alt" content="TRMNL Companion - Privacy-first Health Connect and Screen Time sync for your e-paper display">`;
+}
+
 const PAGE_CSP =
   "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'";
 
@@ -83,6 +114,12 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
   <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title>TRMNL Companion - Daily Wellbeing on E-Paper</title>
+  ${renderSeoHead({
+    title: "TRMNL Companion - Daily Wellbeing on E-Paper",
+    description:
+      "Sync opt-in Health Connect and Android Screen Time summaries from your phone to your TRMNL e-paper display. Zero ads, zero tracking, rolling 30-day retention.",
+    canonicalPath: "/",
+  })}
   <style>${TRMNL_THEME_CSS}</style>
 </head>
 <body>
@@ -244,6 +281,12 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
   <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title>TRMNL Companion - Documentation</title>
+  ${renderSeoHead({
+    title: "TRMNL Companion - Setup &amp; Privacy Guide",
+    description:
+      "Learn how to pair the TRMNL Companion Android app with your TRMNL e-paper display, review what is synced, and manage your privacy controls.",
+    canonicalPath: "/docs",
+  })}
   <style>${TRMNL_THEME_CSS}</style>
 </head>
 <body>

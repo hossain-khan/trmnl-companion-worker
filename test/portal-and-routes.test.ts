@@ -23,6 +23,10 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(homeHtml).toContain("Almost here!");
     expect(homeHtml).toContain("/assets/google-play.svg");
     expect(homeHtml).toContain("Coming Soon on Google Play");
+    expect(homeHtml).toContain('property="og:image"');
+    expect(homeHtml).toContain("https://wellbeing.trmnl.us/assets/og-banner.jpg");
+    expect(homeHtml).toContain('name="twitter:card" content="summary_large_image"');
+    expect(homeHtml).toContain('rel="canonical" href="https://wellbeing.trmnl.us/"');
     expect(homeHtml).not.toContain("—");
 
     const docsRes = await app.request("https://wellbeing.trmnl.us/docs", {}, env);
