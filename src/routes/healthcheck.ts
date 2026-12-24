@@ -124,9 +124,15 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
         </div>
       </section>
 
-      <div class="banner banner-info" role="note">
-        ${ICONS.phone}
-        <span><strong>Coming soon on TRMNL &amp; Google Play.</strong> Both the TRMNL plugin listing and the Android companion app are in final testing before launch.</span>
+      <div class="banner banner-info banner-split" role="note">
+        <div class="banner-content">
+          ${ICONS.phone}
+          <span><strong>Coming soon on TRMNL &amp; Google Play.</strong> Both the TRMNL plugin listing and the Android companion app are in final testing before launch.</span>
+        </div>
+        <div class="play-badge-wrap" role="img" aria-label="Google Play - Coming soon">
+          <img src="/assets/google-play.svg" alt="" width="180" height="53" decoding="async">
+          <span class="play-ribbon" aria-hidden="true">Soon</span>
+        </div>
       </div>
 
       <section class="feature-grid" aria-label="Feature highlights">

@@ -21,6 +21,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(homeHtml).toContain("Install on TRMNL");
     expect(homeHtml).toContain('href="#coming-soon"');
     expect(homeHtml).toContain("Almost here!");
+    expect(homeHtml).toContain("/assets/google-play.svg");
     expect(homeHtml).toContain("Coming Soon on Google Play");
     expect(homeHtml).not.toContain("—");
 

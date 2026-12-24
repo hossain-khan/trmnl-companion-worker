@@ -396,6 +396,59 @@ export const TRMNL_THEME_CSS = `
     border-inline-start: 3px solid var(--rail-info);
   }
 
+  .banner-split {
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .banner-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    flex: 1;
+    min-width: 240px;
+  }
+
+  /* Constrained Google Play badge with subtle diagonal "SOON" ribbon */
+  .play-badge-wrap {
+    position: relative;
+    display: inline-block;
+    height: 42px;
+    border-radius: 7px;
+    overflow: hidden;
+    flex-shrink: 0;
+    line-height: 0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .play-badge-wrap img {
+    display: block;
+    height: 100%;
+    width: auto;
+    opacity: 0.82;
+    filter: saturate(0.85);
+  }
+
+  .play-ribbon {
+    position: absolute;
+    top: 7px;
+    right: -19px;
+    width: 68px;
+    padding: 2px 0;
+    background: #E05B44;
+    color: #FFFFFF;
+    font-size: 0.52rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    line-height: 1.25;
+    text-align: center;
+    text-transform: uppercase;
+    transform: rotate(38deg);
+    pointer-events: none;
+  }
+
   /* Forms & Controls */
   .field {
     display: flex;
