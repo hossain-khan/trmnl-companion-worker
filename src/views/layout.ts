@@ -12,9 +12,13 @@ export function formatNumber(n: number | null | undefined): string {
   return Math.round(n).toLocaleString("en-US");
 }
 
-export function clampPct(value: number, goal: number): number {
+export function rawPct(value: number, goal: number): number {
   if (goal <= 0 || !Number.isFinite(value)) return 0;
-  return Math.max(0, Math.min(100, Math.round((value / goal) * 100)));
+  return Math.max(0, Math.round((value / goal) * 100));
+}
+
+export function clampPct(value: number, goal: number): number {
+  return Math.min(100, rawPct(value, goal));
 }
 
 export function renderProgressBarSvg(pct: number, width = 220, height = 12): string {
@@ -176,6 +180,7 @@ export interface AreaChartConfig {
   goal?: number;
   min?: number;
   max?: number;
+  tickInterval?: number;
   showMarkers?: boolean;
 }
 
@@ -189,6 +194,7 @@ export function renderAreaChartInit(config: AreaChartConfig): string {
     goal,
     min = 0,
     max,
+    tickInterval,
     showMarkers = true,
   } = config;
   const plotLines =
@@ -196,6 +202,7 @@ export function renderAreaChartInit(config: AreaChartConfig): string {
       ? `, plotLines: [{ value: ${Math.round(goal)}, width: px(2), dashStyle: "Dash", color: TRMNLCharts.paint("black", { el: el }), zIndex: 5 }]`
       : "";
   const maxOpt = max !== undefined ? `, max: ${Math.round(max)}` : "";
+  const tickOpt = tickInterval !== undefined ? `, tickInterval: ${Math.round(tickInterval)}` : "";
 
   return `TRMNLCharts.watch(${safeJsonForScript(elementId)}, function () {
     var el = ${safeJsonForScript(elementId)};
@@ -203,7 +210,7 @@ export function renderAreaChartInit(config: AreaChartConfig): string {
     return Highcharts.chart(el, TRMNLCharts.merge(TRMNLCharts.options({ el: el }), {
       chart: { type: "area", height: px(${height}), spacingTop: px(8), spacingBottom: px(4) },
       xAxis: { categories: ${safeJsonForScript(categories)} },
-      yAxis: { title: { text: null }, min: ${Math.round(min)}${maxOpt}${plotLines} },
+      yAxis: { title: { text: null }, min: ${Math.round(min)}${maxOpt}${tickOpt}${plotLines} },
       plotOptions: {
         area: {
           lineWidth: px(3),

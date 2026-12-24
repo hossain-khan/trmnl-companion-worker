@@ -7,6 +7,7 @@ import {
   clampPct,
   formatNumber,
   formatShortTime,
+  rawPct,
   renderAreaChartInit,
   renderChartsScript,
   renderColumnChartInit,
@@ -63,10 +64,12 @@ export function renderCombinedViews(
 
   const steps = health?.steps ?? 0;
   const stepPct = health ? clampPct(steps, account.step_goal) : 0;
+  const stepLabelPct = health ? rawPct(steps, account.step_goal) : 0;
   const sleepStr = formatDurationMinutes(health?.sleep_total_min);
-  const sleepPct = health?.sleep_total_min ? clampPct(health.sleep_total_min, account.sleep_goal_min) : 0;
+  const sleepPct = health?.sleep_total_min ? rawPct(health.sleep_total_min, account.sleep_goal_min) : 0;
   const screenStr = formatDurationMinutes(screen?.total_minutes);
   const screenPct = screen ? clampPct(screen.total_minutes, account.screen_goal_min) : 0;
+  const screenLabelPct = screen ? rawPct(screen.total_minutes, account.screen_goal_min) : 0;
   const overBudget = screen ? screen.total_minutes > account.screen_goal_min : false;
   const screenBadgeClass = overBudget ? "label--error" : "label--success";
 
@@ -167,7 +170,7 @@ export function renderCombinedViews(
     <div class="flex flex--col gap--xsmall">
       <div class="flex flex--between flex--center-y">
         <span class="label">Steps</span>
-        <span class="label ${stepPct >= 100 ? "label--success" : "label--outline"}">${stepPct}%</span>
+        <span class="label ${stepLabelPct >= 100 ? "label--success" : "label--outline"}">${stepLabelPct}%</span>
       </div>
       <span class="value value--large" data-fit-value="true">${health ? formatNumber(steps) : "-"}</span>
       <span class="description">${escapeHtml(renderHealthMeta(health))}</span>
@@ -183,7 +186,7 @@ export function renderCombinedViews(
     <div class="flex flex--col gap--xsmall">
       <div class="flex flex--between flex--center-y">
         <span class="label">Screen Time</span>
-        <span class="label ${screen ? screenBadgeClass : "label--outline"}">${screen ? `${screenPct}%` : "-"}</span>
+        <span class="label ${screen ? screenBadgeClass : "label--outline"}">${screen ? `${screenLabelPct}%` : "-"}</span>
       </div>
       <span class="value value--large" data-fit-value="true">${escapeHtml(screenStr)}</span>
       <span class="description">${escapeHtml(renderRhythmSummary(screen))}</span>
@@ -194,7 +197,7 @@ export function renderCombinedViews(
     <div class="flex flex--col gap--xsmall stretch">
       ${leftPanelHtml}
     </div>
-    <div class="flex flex--col gap--xsmall flex--center-x w--60">
+    <div class="flex flex--col gap--xsmall flex--center-x w--72">
       ${rightPanelHtml}
     </div>
   </div>

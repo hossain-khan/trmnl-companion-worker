@@ -5,6 +5,7 @@ import { parseWorkoutsJson, type HealthDailyRow } from "../repositories/health.j
 import {
   clampPct,
   formatNumber,
+  rawPct,
   renderAreaChartInit,
   renderChartsScript,
   renderDonutChartInit,
@@ -34,11 +35,12 @@ export function renderHealthViews(
   const latest = rows[rows.length - 1]!;
   const steps = latest.steps ?? 0;
   const stepPct = clampPct(steps, account.step_goal);
+  const stepLabelPct = rawPct(steps, account.step_goal);
   const streak = computeStepStreak(rows, account.step_goal);
   const sleepStr = formatDurationMinutes(latest.sleep_total_min);
   const sleepGoalStr = formatDurationMinutes(account.sleep_goal_min);
   const sleepPct = latest.sleep_total_min
-    ? clampPct(latest.sleep_total_min, account.sleep_goal_min)
+    ? rawPct(latest.sleep_total_min, account.sleep_goal_min)
     : 0;
   const workouts = parseWorkoutsJson(latest.workouts_json);
 
@@ -128,7 +130,7 @@ export function renderHealthViews(
     <div class="flex flex--col gap--xsmall">
       <div class="flex flex--between flex--center-y">
         <span class="label">Steps</span>
-        <span class="label ${stepPct >= 100 ? "label--success" : "label--outline"}">${stepPct}%</span>
+        <span class="label ${stepLabelPct >= 100 ? "label--success" : "label--outline"}">${stepLabelPct}%</span>
       </div>
       <span class="value value--large" data-fit-value="true">${formatNumber(steps)}</span>
       <span class="description">${escapeHtml(activityMeta.length > 0 ? activityMeta.join(" · ") : `Goal ${formatNumber(account.step_goal)}`)}</span>
@@ -159,7 +161,7 @@ export function renderHealthViews(
       }
       <div class="flex flex--wrap gap--xsmall pt--1">${workoutsHtml}</div>
     </div>
-    <div class="flex flex--col gap--xsmall flex--center-x w--60">
+    <div class="flex flex--col gap--xsmall flex--center-x w--72">
       <span class="label">Sleep Stages</span>
       ${
         sleepSlices.length > 0
