@@ -101,7 +101,7 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
     <main>
       <section class="hero" aria-labelledby="hero-heading">
         <div class="hero-badge">
-          <span class="dot" aria-hidden="true"></span>
+          ${ICONS.android}
           <span>Android App - Coming Soon on Google Play</span>
         </div>
         <h2 id="hero-heading">Your daily wellbeing, calmly on e-paper.</h2>

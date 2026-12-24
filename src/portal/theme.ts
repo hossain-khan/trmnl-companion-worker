@@ -34,6 +34,10 @@ export const TRMNL_THEME_CSS = `
     --danger-ink-light: #9E262A;
     --danger-hover-light: #F7DFDB;
     --focus-light: #E05B44;
+    --android-bg-light: #DFEFE3;
+    --android-border-light: rgba(45, 138, 78, 0.30);
+    --android-ink-light: #1B5E31;
+    --android-icon-light: #2D8A4E;
     --scroll-track-light: #EBE7DF;
     --scroll-thumb-light: #8A867E;
 
@@ -66,6 +70,10 @@ export const TRMNL_THEME_CSS = `
     --danger-ink-dark: #FFB4AB;
     --danger-hover-dark: #381E20;
     --focus-dark: #FF8A75;
+    --android-bg-dark: #1A2B20;
+    --android-border-dark: rgba(61, 220, 132, 0.30);
+    --android-ink-dark: #A8E6BE;
+    --android-icon-dark: #3DDC84;
     --scroll-track-dark: #1E1D1C;
     --scroll-thumb-dark: #6E6A63;
 
@@ -110,6 +118,10 @@ export const TRMNL_THEME_CSS = `
     --danger-ink: var(--danger-ink-light);
     --danger-hover: var(--danger-hover-light);
     --focus: var(--focus-light);
+    --android-bg: var(--android-bg-light);
+    --android-border: var(--android-border-light);
+    --android-ink: var(--android-ink-light);
+    --android-icon: var(--android-icon-light);
     --scroll-track: var(--scroll-track-light);
     --scroll-thumb: var(--scroll-thumb-light);
 
@@ -151,6 +163,10 @@ export const TRMNL_THEME_CSS = `
       --danger-ink: var(--danger-ink-dark);
       --danger-hover: var(--danger-hover-dark);
       --focus: var(--focus-dark);
+      --android-bg: var(--android-bg-dark);
+      --android-border: var(--android-border-dark);
+      --android-ink: var(--android-ink-dark);
+      --android-icon: var(--android-icon-dark);
       --scroll-track: var(--scroll-track-dark);
       --scroll-thumb: var(--scroll-thumb-dark);
     }
@@ -186,6 +202,10 @@ export const TRMNL_THEME_CSS = `
       --danger-ink: light-dark(var(--danger-ink-light), var(--danger-ink-dark));
       --danger-hover: light-dark(var(--danger-hover-light), var(--danger-hover-dark));
       --focus: light-dark(var(--focus-light), var(--focus-dark));
+      --android-bg: light-dark(var(--android-bg-light), var(--android-bg-dark));
+      --android-border: light-dark(var(--android-border-light), var(--android-border-dark));
+      --android-ink: light-dark(var(--android-ink-light), var(--android-ink-dark));
+      --android-icon: light-dark(var(--android-icon-light), var(--android-icon-dark));
       --scroll-track: light-dark(var(--scroll-track-light), var(--scroll-track-dark));
       --scroll-thumb: light-dark(var(--scroll-thumb-light), var(--scroll-thumb-dark));
     }
@@ -943,14 +963,19 @@ export const TRMNL_THEME_CSS = `
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.3rem 0.85rem;
+    padding: 0.32rem 0.9rem;
     border-radius: 999px;
-    background: var(--code-plate);
-    color: var(--code-ink);
-    border: 1px solid var(--hairline);
+    background: var(--android-bg);
+    color: var(--android-ink);
+    border: 1px solid var(--android-border);
     font-size: 0.8rem;
     font-weight: 550;
     margin-bottom: 1.15rem;
+  }
+
+  .hero-badge svg {
+    color: var(--android-icon);
+    flex-shrink: 0;
   }
 
   .hero h2 {
@@ -1447,6 +1472,7 @@ export const ICONS = {
   sliders: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg>`,
   qr: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><path d="M14 14h3v3h-3zM18 18h3v3M14 20h2"/></svg>`,
   phone: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><line x1="10.5" y1="18" x2="13.5" y2="18"/></svg>`,
+  android: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1,18q0.25-2.63 1.6-4.78t3.48-3.5L4.15,6.5Q3.93,6.15 4.04,5.75T4.5,5.15Q4.85,4.93 5.25,5.02q0.4,0.1 0.6,0.45l2,3.33Q8.8,8.4 9.84,8.2T12,8t2.16,0.2t1.99,0.6l2-3.33q0.2-0.35 0.6-0.45q0.4-0.1 0.75,0.13q0.35,0.2 0.45,0.6T19.85,6.5L17.93,9.73q2.13,1.35 3.48,3.5T23,18H1Zm17.01-3.79q0.04-0.44-0.24-0.86T17.1,12.8t-0.73,0.1Q16.05,13.13 16,13.55q-0.05,0.43 0.23,0.85q0.27,0.43 0.69,0.56t0.74-0.09t0.36-0.66ZM7.1,14.95q0.4-0.13 0.67-0.55q0.28-0.42 0.24-0.86T7.65,12.88T6.91,12.79T6.23,13.35Q5.95,13.77 6,14.2t0.38,0.65t0.73,0.1Z"/></svg>`,
   heart: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>`,
   sparkles: `<svg class="soon-sparkle" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.3L19 10.2l-5.1 1.9L12 17.4l-1.9-5.3L5 10.2l5.1-1.9L12 3z"/><path d="M19 17l.9 2.1L22 20l-2.1.9L19 23l-.9-2.1L16 20l2.1-.9L19 17z"/><path d="M5 16l.7 1.6L7.3 18l-1.6.7L5 20.3l-.7-1.6L2.7 18l1.6-.7L5 16z"/></svg>`,
   shield: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>`,
