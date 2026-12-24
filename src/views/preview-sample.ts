@@ -7,7 +7,14 @@ import { renderHealthViews } from "./health.js";
 import type { TrmnlMarkupBundle } from "./layout.js";
 import { renderScreenTimeViews } from "./screen-time.js";
 
-export type PreviewScenarioId = "empty" | "health" | "screen_time" | "combined" | "sparse";
+export type PreviewScenarioId =
+  | "empty"
+  | "health"
+  | "screen_time"
+  | "combined"
+  | "combined_screen_only"
+  | "combined_health_only"
+  | "sparse";
 
 const SAMPLE_ACCOUNT: AccountRow = {
   id: "dev-preview-account",
@@ -147,6 +154,10 @@ export function renderPreviewScenario(scenario: PreviewScenarioId = "combined"):
       );
     case "sparse":
       return renderCombinedViews(SAMPLE_ACCOUNT, SPARSE_HEALTH_ROWS, SPARSE_SCREEN_ROWS);
+    case "combined_screen_only":
+      return renderCombinedViews(SAMPLE_ACCOUNT, [], SAMPLE_SCREEN_ROWS);
+    case "combined_health_only":
+      return renderCombinedViews(SAMPLE_ACCOUNT, SAMPLE_HEALTH_ROWS, []);
     case "combined":
     default:
       return renderCombinedViews(SAMPLE_ACCOUNT, SAMPLE_HEALTH_ROWS, SAMPLE_SCREEN_ROWS);
