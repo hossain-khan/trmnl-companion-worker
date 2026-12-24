@@ -8,10 +8,17 @@ Standalone Cloudflare Worker (Hono + TypeScript + D1) deployed at **`https://wel
 
 ```bash
 npm install
-cp .dev.vars.example .dev.vars   # fill in local secrets
+cp .dev.vars.example .dev.vars   # fill in local secrets (enables ALLOW_DEV_PREVIEW=true)
 npm run db:migrate:local
-npm run check                    # tsc --noEmit && vitest run (Miniflare D1)
+npm run check                    # typecheck + check:markup + test:coverage (Miniflare D1)
 npm run dev                      # http://127.0.0.1:8787
+```
+
+### Local E-Ink Preview & Visual Tests (`trmnlp`)
+```bash
+npm run simulate                 # Smoke-test local /markup latency & keys (requires `npm run dev`)
+npm run serve                    # Live e-ink preview via trmnlp (requires `npm run dev`)
+npm run test:visual              # Headless Chromium visual tests across OG/v2/Frame + dark mode
 ```
 
 ## Documentation

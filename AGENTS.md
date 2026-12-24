@@ -26,10 +26,14 @@
 3. **Strict validation & body caps:** All `/api/v1/*` schemas use `.strict()` and stream-capped JSON reading (`readJsonWithLimit`).
 4. **Portal data wipe vs. uninstall:** `POST /portal/data/delete` wipes `devices`, `pairing_codes`, `health_daily`, and `screen_time_daily` while keeping `accounts` active; only `/webhook/uninstalled` deletes `accounts`.
 5. **CSRF + Referrer-Policy:** Keep `Referrer-Policy: same-origin` (not `no-referrer`, which causes browsers to send `Origin: null` on form POSTs).
+6. **TRMNL Framework 3.4 Views:** Do not use `<style>` blocks, inline `style="..."` attributes (except `.fill` width on progress bars), emojis, or `<div class="view">` wrappers in `src/views/*.ts`. Keep `ALLOW_DEV_PREVIEW` strictly gated to `ENVIRONMENT !== "production"`.
 
 ## Verification Commands
 ```bash
-npm run typecheck   # tsc --noEmit
-npm test            # Vitest + @cloudflare/vitest-pool-workers (Miniflare D1)
-npm run check       # typecheck + test
+npm run typecheck      # tsc --noEmit
+npm run check:markup   # Export visual fixtures + lint views against TRMNL Framework 3.4
+npm run test:coverage  # Vitest + Miniflare D1 + Istanbul coverage thresholds
+npm run check          # typecheck + check:markup + test:coverage
+npm run test:visual    # Headless Chromium visual tests via trmnlp Docker (tests/plugin_spec.rb)
+npm run serve          # Local hot-reload e-ink preview via trmnlp (pair with `npm run dev`)
 ```
