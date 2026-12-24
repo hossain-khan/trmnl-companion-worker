@@ -1,8 +1,10 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "trmnl-companion-worker",
+  "name": "trmnl-companion-plugin-worker",
   "main": "src/index.ts",
   "compatibility_date": "2025-04-01",
+  "workers_dev": true,
+  "preview_urls": true,
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1
@@ -27,7 +29,7 @@
   },
   "env": {
     "staging": {
-      "name": "trmnl-companion-worker-staging",
+      "name": "trmnl-companion-plugin-worker-staging",
       "triggers": {
         "crons": ["0 4 * * *"]
       },
