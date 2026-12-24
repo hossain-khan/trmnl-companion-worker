@@ -257,9 +257,9 @@ export const TRMNL_THEME_CSS = `
   }
 
   .brand-mark {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
     background: var(--surface);
     border: 1px solid var(--hairline);
     display: grid;
@@ -720,7 +720,7 @@ export const TRMNL_THEME_CSS = `
  * `project-resources/app-icon/companion_heart_trimmed_*.svg`).
  * Uses `currentColor` for the painted strokes/fills so it adapts to light/dark themes.
  */
-export const COMPANION_LOGO_SVG = `<svg width="24" height="24" viewBox="91 89 335 335" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+export const COMPANION_LOGO_SVG = `<svg width="30" height="30" viewBox="91 89 335 335" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
     <mask id="tc-cutout">
       <rect x="0" y="0" width="512" height="512" fill="#FFFFFF"/>
