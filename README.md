@@ -16,6 +16,7 @@ npm run dev                      # http://127.0.0.1:8787
 
 ## Documentation
 
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — System context, Mermaid sequence & ER diagrams, request pipeline, security/crypto model, and retention lifecycle.
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — D1 provisioning, Cloudflare Workers Builds (GitHub auto-deploy), secrets policy, and TRMNL Developer Portal URLs.
 - [docs/ANDROID_API.md](docs/ANDROID_API.md) — Full Android Companion API contract, QR deep-link format, strict JSON schemas, error handling, and Kotlinx Serialization DTOs.
 

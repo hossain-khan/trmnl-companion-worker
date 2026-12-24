@@ -1,0 +1,235 @@
+# Architecture — `trmnl-companion-worker`
+
+Standalone, isolated Cloudflare Worker (`Hono` + `TypeScript` + `D1`) deployed at **`https://wellbeing.trmnl.us`**.
+It serves both the **TRMNL 3P Native Plugin** (OAuth2 lifecycle, settings portal, 4-layout e-ink renderer) and the **TRMNL Companion Android API** (QR pairing and daily telemetry ingest).
+
+---
+
+## 1. High-Level System Context
+
+```mermaid
+flowchart LR
+    subgraph Android["TRMNL Companion (Android)"]
+        HC["Health Connect Source"]
+        ST["Screen Time Source"]
+        WM["WorkManager Sync Engine"]
+        KS["Android Keystore (ingestToken)"]
+    end
+
+    subgraph Edge["Cloudflare Edge (wellbeing.trmnl.us)"]
+        WORKER["trmnl-companion-plugin-worker (Hono + ESM)"]
+        CRON["Daily Cron Trigger (0 4 * * *)"]
+        D1[("Cloudflare D1 (trmnl-companion-db)")]
+    end
+
+    subgraph TRMNL["TRMNL Cloud & E-Ink Display"]
+        CLOUD["TRMNL Platform (OAuth2 + JWKS)"]
+        SCREEN["TRMNL OG / X Display"]
+    end
+
+    HC --> WM
+    ST --> WM
+    KS --> WM
+    WM -- "POST /api/v1/{health,screen-time}/sync\nAuthorization: Bearer <ingestToken>" --> WORKER
+    WORKER <--> D1
+    CRON -- "Prune >30d rows & expired codes" --> D1
+    CLOUD -- "GET /install, POST /webhook/*\nGET /manage (RS256 JWT)" --> WORKER
+    CLOUD -- "POST /markup (Bearer access_token)" --> WORKER
+    WORKER -- "4 Responsive 1-bit HTML+SVG Layouts" --> CLOUD
+    CLOUD --> SCREEN
+```
+
+---
+
+## 2. End-to-End Lifecycle & Pairing Flow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as User (Browser)
+    participant TRMNL as TRMNL Platform
+    participant Worker as Worker (wellbeing.trmnl.us)
+    participant D1 as Cloudflare D1
+    participant App as Android Companion App
+
+    Note over User,TRMNL: 1. Plugin Installation (OAuth2)
+    User->>TRMNL: Install Plugin
+    TRMNL->>Worker: GET /install?code=...&installation_callback_url=...
+    Worker->>TRMNL: POST /oauth/token (code)
+    TRMNL-->>Worker: { access_token }
+    Worker->>D1: Upsert accounts (SHA-256 hash + AES-256-GCM enc)
+    Worker-->>User: 302 Redirect -> installation_callback_url
+    TRMNL->>Worker: POST /webhook/installed (Bearer access_token + user.uuid)
+    Worker->>D1: Link trmnl_user_uuid, plugin_setting_id, timezone
+
+    Note over User,Worker: 2. Settings Portal & QR Code Generation
+    User->>TRMNL: Click Manage / Settings
+    TRMNL-->>User: Redirect -> GET /manage?uuid=...&jwt=<RS256>
+    User->>Worker: GET /manage?uuid=...&jwt=...
+    Worker->>TRMNL: Verify RS256 JWT via /.well-known/jwks.json
+    Worker-->>User: Set HttpOnly HMAC cookie + 302 -> /portal
+    User->>Worker: POST /portal/pair-code (Cookie + Same-Origin CSRF)
+    Worker->>D1: Insert pairing_codes (SHA-256(code), expires +10m)
+    Worker-->>User: Render inline SVG QR (trmnlcompanion://pair?code=...&api=...)
+
+    Note over App,D1: 3. Atomic Device Pairing & Sync
+    App->>Worker: POST /api/v1/pair { code, deviceName }
+    Worker->>D1: UPDATE pairing_codes SET used_at=... WHERE used_at IS NULL RETURNING account_id
+    Worker->>D1: INSERT devices (SHA-256(ingestToken))
+    Worker-->>App: 201 { deviceId, ingestToken }
+    App->>Worker: POST /api/v1/health/sync (Bearer ingestToken)
+    Worker->>D1: Batch: upsert daily + 7d seed + prune >30d + touch device
+    Worker-->>App: 200 { ok: true, date, nextRecommendedSyncMinutes: 60 }
+
+    Note over TRMNL,D1: 4. E-Ink Render & Teardown
+    TRMNL->>Worker: POST /markup (Bearer access_token)
+    Worker->>D1: Lookup account by SHA-256(access_token) + load 7d metrics
+    Worker-->>TRMNL: 200 { markup, markup_half_horizontal, markup_half_vertical, markup_quadrant }
+    TRMNL->>Worker: POST /webhook/uninstalled (Bearer access_token)
+    Worker->>D1: DELETE FROM accounts (ON DELETE CASCADE wipes all tables)
+```
+
+---
+
+## 3. D1 Relational Data Model
+
+Schema lives in [`migrations/0001_init.sql`](../migrations/0001_init.sql). Foreign keys use `ON DELETE CASCADE` so uninstalling the plugin deletes all associated pairing codes, devices, and telemetry in a single `DELETE FROM accounts`.
+
+```mermaid
+erDiagram
+    accounts ||--o{ pairing_codes : "cascades"
+    accounts ||--o{ devices : "cascades"
+    accounts ||--o{ health_daily : "cascades"
+    accounts ||--o{ screen_time_daily : "cascades"
+
+    accounts {
+        TEXT id PK
+        TEXT trmnl_user_uuid UK
+        INTEGER plugin_setting_id
+        TEXT access_token_hash UK "SHA-256 hex (O(1) lookup)"
+        TEXT access_token_enc "AES-256-GCM v1:iv:ct"
+        TEXT display_mode "health | screen_time | combined"
+        INTEGER step_goal
+        INTEGER sleep_goal_min
+        INTEGER screen_goal_min
+        TEXT timezone
+        TEXT created_at
+        TEXT updated_at
+    }
+
+    pairing_codes {
+        TEXT code_hash PK "SHA-256 hex of normalized 8-char code"
+        TEXT account_id FK
+        INTEGER expires_at "Unix epoch seconds"
+        INTEGER used_at "Set atomically on exchange"
+    }
+
+    devices {
+        TEXT id PK
+        TEXT account_id FK
+        TEXT device_name
+        TEXT token_hash UK "SHA-256 hex of ingestToken"
+        TEXT last_sync_at
+        TEXT last_sync_src
+        TEXT created_at
+    }
+
+    health_daily {
+        TEXT account_id PK,FK
+        TEXT date PK "YYYY-MM-DD"
+        INTEGER steps
+        INTEGER active_calories_kcal
+        INTEGER sleep_total_min
+        INTEGER sleep_awake_min
+        INTEGER sleep_light_min
+        INTEGER sleep_deep_min
+        INTEGER sleep_rem_min
+        INTEGER hr_resting_bpm
+        INTEGER hr_peak_bpm
+        REAL hrv_rmssd_ms
+        TEXT workouts_json
+        TEXT updated_at
+    }
+
+    screen_time_daily {
+        TEXT account_id PK,FK
+        TEXT date PK "YYYY-MM-DD"
+        INTEGER total_minutes
+        INTEGER unlocks
+        TEXT categories_json
+        TEXT updated_at
+    }
+
+    rate_limits {
+        TEXT bucket_key PK "scope:subject:windowId"
+        INTEGER count
+        INTEGER reset_at "Unix epoch seconds"
+    }
+```
+
+---
+
+## 4. Request Pipeline & Module Layout
+
+```mermaid
+flowchart TD
+    REQ["Incoming Request"] --> HDR["Global Security Headers\n(nosniff, Referrer-Policy: same-origin, DENY framing)"]
+    HDR --> PUB["/ · /healthz · /docs\n(routes/healthcheck.ts)"]
+    HDR --> TRM["/install · /webhook/* · /manage · /markup\n(routes/trmnl.ts)"]
+    HDR --> PRT["/portal/*\n(routes/portal.ts)"]
+    HDR --> API["/api/v1/*\n(routes/api.ts)"]
+
+    PRT --> SESS["session-auth middleware\n(HMAC cookie + CSRF check + CSP)"]
+    SESS --> TPL["portal/templates.ts\n(Zero-JS HTML + inline QR SVG)"]
+
+    API --> PAIR["POST /pair\nrate-limit (10/min IP) -> 1 KB cap -> Zod"]
+    API --> SYNC["POST /health/sync & /screen-time/sync\nbearer-auth -> rate-limit (20/hr device) -> 4/2 KB cap -> Zod"]
+    API --> DEV["DELETE /devices/:id\nsession-auth (JSON) -> account-scoped delete"]
+
+    TRM --> VIEWS["views/{health,screen-time,combined,empty}.ts\n(4 layouts x inline 1-bit SVG charts)"]
+
+    PAIR --> REPO["repositories/* (D1 prepared statements & batches)"]
+    SYNC --> REPO
+    DEV --> REPO
+    SESS --> REPO
+    TRM --> REPO
+```
+
+### Folder Responsibilities
+- `src/index.ts` — App factory (`createApp(deps)` for dependency-injected tests), global security headers, safe error handler, and `{ fetch, scheduled }` Worker export.
+- `src/env.ts` — Typed Cloudflare bindings (`Env`), Hono variables, and runtime dependency hooks.
+- `src/lib/` — Pure Web Crypto (`crypto.ts`), timezone-safe ISO date helpers (`date.ts`), stream-capped JSON reader & structured logger (`http.ts`), inline SVG QR builder (`qr.ts`), and TRMNL OAuth/JWKS helpers (`trmnl-oauth.ts`).
+- `src/middleware/` — Device Bearer auth (`bearer-auth.ts`), portal HMAC cookie + CSRF guard (`session-auth.ts`), and atomic D1 fixed-window throttling (`rate-limit.ts`).
+- `src/schemas/` — Strict Zod (`.strict()`) schemas for pairing, health sync, screen time sync, and portal settings.
+- `src/repositories/` — Parameterized D1 SQL queries and atomic `db.batch([...])` upserts.
+- `src/routes/` — Thin HTTP controllers (`healthcheck.ts`, `trmnl.ts`, `portal.ts`, `api.ts`).
+- `src/portal/` — Zero-JS server-rendered HTML settings & QR pairing portal.
+- `src/views/` — Responsive TRMNL e-ink markup renderers (`health`, `screen-time`, `combined`, `empty`) with inline 1-bit SVG progress bars, 7-day charts, and sleep-stage bars.
+
+---
+
+## 5. Security & Privacy Architecture
+
+1. **Zero Plaintext Secrets in D1:**
+   - **TRMNL `access_token`:** Stored as both `access_token_hash` (SHA-256 hex for O(1) lookup on `/markup` and `/webhook/uninstalled`) and `access_token_enc` (AES-256-GCM with fresh 12-byte IV, format `v1:<iv_b64>:<ct_b64>`).
+   - **Pairing codes & Android `ingestToken`:** Stored strictly as SHA-256 hex digests; plaintext is returned once and never persisted.
+2. **Atomic Single-Use Pairing:**
+   - `UPDATE pairing_codes SET used_at = ? WHERE code_hash = ? AND used_at IS NULL AND expires_at > ? RETURNING account_id` prevents race conditions and replay attacks.
+3. **Portal Session & CSRF Defense:**
+   - `/manage` verifies TRMNL's short-lived RS256 JWT against `https://trmnl.com/.well-known/jwks.json`, then sets a 30-minute `HttpOnly`, `Secure`, `SameSite=Lax` HMAC-SHA256 cookie (verified via constant-time `crypto.subtle.verify`).
+   - Mutating `/portal/*` and `DELETE /api/v1/devices/:id` requests enforce same-origin checks (`Sec-Fetch-Site` + `Origin`) alongside `Referrer-Policy: same-origin` and a strict `Content-Security-Policy`.
+4. **Input & Abuse Controls:**
+   - `readJsonWithLimit` validates `Content-Type: application/json`, checks `Content-Length`, and enforces a hard byte cap while streaming chunks (`413 Payload Too Large`, immune to chunked-transfer bypass).
+   - D1-backed fixed-window rate limits enforce `10/min` per hashed IP on `/api/v1/pair` and `20/hr` per `deviceId` on `/sync` (`429` + `Retry-After`).
+5. **Privacy-Safe Logging:**
+   - Structured JSON logs emit only `{ event, route, status, deviceIdHash, source, durationMs }`—never request bodies, telemetry values, tokens, codes, or raw `trmnl_user_uuid`.
+
+---
+
+## 6. Data Retention & Teardown Lifecycle
+
+- **Rolling 30-day window:** Every `/sync` batch prunes rows older than `RETENTION_DAYS` (`30`) for that `account_id`.
+- **Daily Cron safety net (`0 4 * * *`):** `runScheduledCleanup` prunes expired/used `pairing_codes`, stale `health_daily` / `screen_time_daily` rows for inactive accounts, and expired `rate_limits` buckets.
+- **Portal Data Wipe vs. Plugin Uninstall:**
+  - `POST /portal/data/delete` deletes `pairing_codes`, `devices`, `health_daily`, and `screen_time_daily` while keeping the `accounts` row active (the TRMNL plugin stays installed and renders the onboarding screen).
+  - `POST /webhook/uninstalled` (and alias `POST /uninstall`) deletes the `accounts` row, cascading to all child tables and immediately returning `401` to all paired Android devices.
