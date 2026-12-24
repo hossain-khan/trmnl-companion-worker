@@ -181,5 +181,10 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
     );
   });
 
+  router.get("/settings", (c) => c.redirect("/portal", 302));
+  router.get("/pair-code", (c) => c.redirect("/portal", 302));
+  router.get("/devices/:id/revoke", (c) => c.redirect("/portal", 302));
+  router.get("/data/delete", (c) => c.redirect("/portal", 302));
+
   return router;
 }

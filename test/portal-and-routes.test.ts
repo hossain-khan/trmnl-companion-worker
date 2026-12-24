@@ -208,4 +208,24 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     );
     expect(prodRes.status).toBe(401);
   });
+
+  it("redirects GET requests on POST-only portal action routes back to /portal", async () => {
+    const app = createApp({ nowMs: () => FIXED_NOW_MS });
+    const { sessionCookie } = await seedAccount({ nowMs: FIXED_NOW_MS });
+
+    for (const path of [
+      "/portal/settings",
+      "/portal/pair-code",
+      "/portal/devices/some-id/revoke",
+      "/portal/data/delete",
+    ]) {
+      const res = await app.request(
+        `https://wellbeing.trmnl.us${path}`,
+        { method: "GET", headers: { Cookie: sessionCookie } },
+        env,
+      );
+      expect(res.status).toBe(302);
+      expect(res.headers.get("Location")).toBe("/portal");
+    }
+  });
 });
