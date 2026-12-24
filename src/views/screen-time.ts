@@ -118,8 +118,8 @@ export function renderScreenTimeViews(
     </div>
   </div>
 
-  <div class="flex gap--medium w--full">
-    <div class="flex flex--col gap--xsmall stretch">
+  <div class="flex flex--row portrait:flex--col gap--medium w--full">
+    <div class="flex flex--col gap--xsmall stretch portrait:w--full">
       ${
         rows.length > 1
           ? `<span class="label">7-Day Screen Time Trend (dashed = ${escapeHtml(budgetStr)} budget)</span>
@@ -128,7 +128,7 @@ export function renderScreenTimeViews(
             <div class="mt--1">${renderProgressBarSvg(budgetPct, 360, 12)}</div>`
       }
     </div>
-    <div class="flex flex--col gap--xsmall flex--center-x w--72">
+    <div class="flex flex--col gap--xsmall flex--center-x w--72 portrait:w--full">
       ${rightPanelHtml}
     </div>
   </div>

@@ -150,8 +150,8 @@ export function renderHealthViews(
     </div>
   </div>
 
-  <div class="flex gap--medium w--full">
-    <div class="flex flex--col gap--xsmall stretch">
+  <div class="flex flex--row portrait:flex--col gap--medium w--full">
+    <div class="flex flex--col gap--xsmall stretch portrait:w--full">
       ${
         rows.length > 1
           ? `<span class="label">7-Day Steps Trend (dashed = ${formatNumber(account.step_goal)} goal)</span>
@@ -161,7 +161,7 @@ export function renderHealthViews(
       }
       <div class="flex flex--wrap gap--xsmall pt--1">${workoutsHtml}</div>
     </div>
-    <div class="flex flex--col gap--xsmall flex--center-x w--72">
+    <div class="flex flex--col gap--xsmall flex--center-x w--72 portrait:w--full">
       <span class="label">Sleep Stages</span>
       ${
         sleepSlices.length > 0

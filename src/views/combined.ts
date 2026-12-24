@@ -203,11 +203,11 @@ export function renderCombinedViews(
     </div>
   </div>
 
-  <div class="flex gap--medium w--full">
-    <div class="flex flex--col gap--xsmall stretch">
+  <div class="flex flex--row portrait:flex--col gap--medium w--full">
+    <div class="flex flex--col gap--xsmall stretch portrait:w--full">
       ${leftPanelHtml}
     </div>
-    <div class="flex flex--col gap--xsmall flex--center-x w--72">
+    <div class="flex flex--col gap--xsmall flex--center-x w--72 portrait:w--full">
       ${rightPanelHtml}
     </div>
   </div>
