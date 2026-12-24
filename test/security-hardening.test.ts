@@ -151,9 +151,9 @@ describe("security hardening (SA-03 to SA-06)", () => {
     );
     expect(hugeInstalled.status).toBe(413);
 
-    // Oversized /uninstall -> 413
+    // Oversized /webhook/uninstalled -> 413
     const hugeUninstall = await app.request(
-      "https://wellbeing.trmnl.us/uninstall",
+      "https://wellbeing.trmnl.us/webhook/uninstalled",
       {
         method: "POST",
         headers: {

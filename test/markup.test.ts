@@ -463,7 +463,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
 
     // SA-01: malformed JSON / invalid user_uuid -> 400
     const badJsonRes = await app.request(
-      "https://wellbeing.trmnl.us/uninstall",
+      "https://wellbeing.trmnl.us/webhook/uninstalled",
       {
         method: "POST",
         headers: {
@@ -515,20 +515,6 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
       env,
     );
     expect(omittedBodyRes.status).toBe(400);
-
-    const legacyNullUuidRes = await app.request(
-      "https://wellbeing.trmnl.us/uninstall",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${tenantA.trmnlToken}`,
-        },
-        body: JSON.stringify({ user_uuid: null }),
-      },
-      env,
-    );
-    expect(legacyNullUuidRes.status).toBe(400);
 
     // SA-02: unknown bearer token on /webhook/installed -> 401 and no account created
     const forgedInstallRes = await app.request(
