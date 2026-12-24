@@ -10,7 +10,10 @@ import { renderScreenTimeViews } from "./screen-time.js";
 export type PreviewScenarioId =
   | "empty"
   | "health"
+  | "health_no_sleep_stages"
   | "screen_time"
+  | "screen_time_no_categories"
+  | "over_budget"
   | "combined"
   | "combined_screen_only"
   | "combined_health_only"
@@ -141,16 +144,62 @@ const SPARSE_SCREEN_ROWS: ScreenTimeDailyRow[] = [
   },
 ];
 
+const SAMPLE_HEALTH_NO_STAGES_ROWS: HealthDailyRow[] = SAMPLE_HEALTH_ROWS.map((row) => ({
+  ...row,
+  sleep_awake_min: null,
+  sleep_light_min: null,
+  sleep_deep_min: null,
+  sleep_rem_min: null,
+}));
+
+const SAMPLE_SCREEN_NO_CATS_ROWS: ScreenTimeDailyRow[] = SAMPLE_SCREEN_ROWS.map((row) => ({
+  ...row,
+  categories_json: null,
+}));
+
+const SAMPLE_OVER_BUDGET_SCREEN_ROWS: ScreenTimeDailyRow[] = SAMPLE_SCREEN_ROWS.map((row, idx) =>
+  idx === SAMPLE_SCREEN_ROWS.length - 1
+    ? {
+        ...row,
+        total_minutes: 235,
+        unlocks: 54,
+        notifications_count: 112,
+        categories_json: JSON.stringify([
+          { name: "Social", minutes: 92 },
+          { name: "Video", minutes: 68 },
+          { name: "Productivity", minutes: 43 },
+          { name: "Other", minutes: 32 },
+        ]),
+      }
+    : { ...row, total_minutes: row.total_minutes + 45 },
+);
+
 export function renderPreviewScenario(scenario: PreviewScenarioId = "combined"): TrmnlMarkupBundle {
   switch (scenario) {
     case "empty":
       return renderEmptyViews();
     case "health":
       return renderHealthViews({ ...SAMPLE_ACCOUNT, display_mode: "health" }, SAMPLE_HEALTH_ROWS);
+    case "health_no_sleep_stages":
+      return renderHealthViews(
+        { ...SAMPLE_ACCOUNT, display_mode: "health" },
+        SAMPLE_HEALTH_NO_STAGES_ROWS,
+      );
     case "screen_time":
       return renderScreenTimeViews(
         { ...SAMPLE_ACCOUNT, display_mode: "screen_time" },
         SAMPLE_SCREEN_ROWS,
+      );
+    case "screen_time_no_categories":
+      return renderScreenTimeViews(
+        { ...SAMPLE_ACCOUNT, display_mode: "screen_time" },
+        SAMPLE_SCREEN_NO_CATS_ROWS,
+      );
+    case "over_budget":
+      return renderCombinedViews(
+        SAMPLE_ACCOUNT,
+        SAMPLE_HEALTH_ROWS,
+        SAMPLE_OVER_BUDGET_SCREEN_ROWS,
       );
     case "sparse":
       return renderCombinedViews(SAMPLE_ACCOUNT, SPARSE_HEALTH_ROWS, SPARSE_SCREEN_ROWS);

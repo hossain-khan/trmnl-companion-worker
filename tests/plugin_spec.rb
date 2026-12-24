@@ -3,9 +3,9 @@
 require 'fileutils'
 require 'json'
 
-# Visual & headless-browser tests for TRMNL Companion 3P Plugin.
+# Full visual & headless-browser matrix for TRMNL Companion 3P Plugin.
 # Run with: npm run test:visual
-# Save screenshots for tests/LAYOUT_TESTS.md: SAVE_LAYOUT_IMAGES=1 ./bin/trmnlp test tests/plugin_spec.rb
+# Capture full gallery (tests/images/*.png + tests/LAYOUT_TESTS.md): npm run layout:report
 # Docs: https://github.com/usetrmnl/trmnlp#third-party-plugins
 RSpec.describe 'TRMNL Companion 3P Plugin' do
   MARKUP_URL = 'http://localhost:8787/markup'
@@ -40,64 +40,72 @@ RSpec.describe 'TRMNL Companion 3P Plugin' do
     "document.querySelectorAll('.highcharts-container svg').length >= 1"
   end
 
-  context 'all display modes across 4 layouts (OG 800x480)' do
-    {
-      'empty' => 'Pair',
-      'health' => '8,420',
-      'screen_time' => '2h 22m',
-      'combined' => '8,420',
-      'combined_screen_only' => '2h 22m',
-      'combined_health_only' => '8,420',
-      'sparse' => '11,250'
-    }.each do |scenario_id, expected_text|
-      %w[full half_horizontal half_vertical quadrant].each do |view|
-        it "renders #{scenario_id} (#{view}) cleanly with ink and no problems" do
-          opts = { view:, mocks: mock_for(scenario_id) }
-          wait_expr = wait_for_view(scenario_id, view)
-          if wait_expr
-            opts[:wait_for] = wait_expr
-            opts[:wait_for_timeout] = 15
+  scenario_list = [
+    { id: 'empty', expected_text: 'Pair' },
+    { id: 'combined', expected_text: '8,420' },
+    { id: 'combined_screen_only', expected_text: '2h 22m' },
+    { id: 'combined_health_only', expected_text: '8,420' },
+    { id: 'health', expected_text: '8,420' },
+    { id: 'health_no_sleep_stages', expected_text: '8,420' },
+    { id: 'screen_time', expected_text: '2h 22m' },
+    { id: 'screen_time_no_categories', expected_text: '2h 22m' },
+    { id: 'over_budget', expected_text: '3h 55m' },
+    { id: 'sparse', expected_text: '11,250' }
+  ]
+
+  devices = %w[og_png og_bwry v2 frame]
+  orientations = %w[landscape portrait]
+  views = %w[full half_horizontal half_vertical quadrant]
+
+  context 'full device x orientation x view matrix' do
+    scenario_list.each do |scenario|
+      scenario_id = scenario[:id]
+      expected_text = scenario[:expected_text]
+
+      context "[#{scenario_id}]" do
+        devices.each do |device|
+          orientations.each do |orientation|
+            views.each do |view|
+              it "renders on #{device} (#{orientation}, #{view})" do
+                opts = {
+                  view:,
+                  device:,
+                  orientation:,
+                  mocks: mock_for(scenario_id)
+                }
+                opts[:palette] = 'color-6a' if device == 'frame'
+                wait_expr = wait_for_view(scenario_id, view)
+                if wait_expr
+                  opts[:wait_for] = wait_expr
+                  opts[:wait_for_timeout] = 15
+                end
+                screen = trmnl.render(**opts)
+                save_image("#{scenario_id}-#{device}-#{orientation}-#{view}.png", screen)
+                expect(screen.text.gsub(/\s+/, ' ')).to include(expected_text)
+                expect(screen).to have_no_problems
+                expect(screen).to have_no_leaked_text
+                expect(screen).to have_ink
+              end
+            end
           end
-          screen = trmnl.render(**opts)
-          save_image("#{scenario_id}-og_png-#{view}.png", screen)
-          expect(screen.text.gsub(/\s+/, ' ')).to include(expected_text)
-          expect(screen).to have_no_problems
-          expect(screen).to have_no_leaked_text
-          expect(screen).to have_ink
         end
       end
     end
   end
 
-  context 'multi-device & dark-mode checks' do
-    %w[og_png v2 frame].each do |device|
-      %w[combined combined_screen_only combined_health_only health screen_time empty].each do |scenario_id|
-        it "renders #{scenario_id} full view on #{device}" do
-          render_opts = { view: 'full', device:, mocks: mock_for(scenario_id) }
-          render_opts[:palette] = 'color-6a' if device == 'frame'
-          wait_expr = wait_for_view(scenario_id, 'full')
-          if wait_expr
-            render_opts[:wait_for] = wait_expr
-            render_opts[:wait_for_timeout] = 15
-          end
-          screen = trmnl.render(**render_opts)
-          save_image("#{scenario_id}-#{device}-full.png", screen) unless device == 'og_png'
-          expect(screen).to have_no_problems
-          expect(screen).to have_ink
-        end
-      end
-    end
-
-    %w[combined combined_screen_only combined_health_only health screen_time].each do |scenario_id|
+  context 'dark mode (full view, og_png landscape)' do
+    %w[combined combined_screen_only combined_health_only health screen_time screen_time_no_categories over_budget].each do |scenario_id|
       it "renders #{scenario_id} cleanly in dark mode" do
         screen = trmnl.render(
           view: 'full',
+          device: 'og_png',
+          orientation: 'landscape',
           dark_mode: true,
           wait_for: wait_for_view(scenario_id, 'full'),
           wait_for_timeout: 15,
           mocks: mock_for(scenario_id)
         )
-        save_image("#{scenario_id}-dark-full.png", screen)
+        save_image("#{scenario_id}-dark-landscape-full.png", screen)
         expect(screen).to have_no_problems
         expect(screen).to have_ink
       end
