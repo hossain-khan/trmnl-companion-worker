@@ -715,9 +715,68 @@ export const TRMNL_THEME_CSS = `
   .kv-list li:last-child { border-bottom: none; padding-bottom: 0; }
 `;
 
+/**
+ * Official TRMNL Companion heart + TRMNL glyph mark (synced from Android app
+ * `project-resources/app-icon/companion_heart_trimmed_*.svg`).
+ * Uses `currentColor` for the painted strokes/fills so it adapts to light/dark themes.
+ */
+export const COMPANION_LOGO_SVG = `<svg width="24" height="24" viewBox="91 89 335 335" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <mask id="tc-cutout">
+      <rect x="0" y="0" width="512" height="512" fill="#FFFFFF"/>
+      <circle cx="338" cy="336" r="108" fill="#000000"/>
+      <circle cx="338" cy="336" r="88" fill="#FFFFFF"/>
+      <g transform="translate(275.6, 272.82) scale(0.78)" fill="#000000">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M43.2322 11.3438L85.6168 27.238L77.7459 48.227L35.3613 32.3328L43.2322 11.3438Z"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M111.192 6.1543L125.192 49.2018L103.875 56.1345L89.875 13.0871L111.192 6.1543Z"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M157.61 56.0687L132.682 93.8538L113.971 81.5097L138.898 43.7246L157.61 56.0687Z"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M147.533 123.467L102.449 127.537L100.434 105.211L145.517 101.141L147.533 123.467Z"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M88.5488 157.611L57.2578 124.901L73.4561 109.406L104.747 142.116L88.5488 157.611Z"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M25.0723 132.802L31.1366 87.9434L53.3508 90.9465L47.2866 135.805L25.0723 132.802Z"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M4.9082 67.6828L43.7612 44.4551L55.2637 63.6953L16.4107 86.923L4.9082 67.6828Z"/>
+      </g>
+    </mask>
+  </defs>
+  <g mask="url(#tc-cutout)">
+    <path d="M 256 392 C 256 392 108 300 108 196 C 108 142 150 106 196 106 C 224 106 244 122 256 144 C 268 122 288 106 316 106 C 362 106 404 142 404 196 C 404 300 256 392 256 392 Z" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="338" cy="336" r="88" fill="currentColor"/>
+  </g>
+</svg>`;
+
+/** Standalone favicon SVG with automatic light/dark adaptation. */
+export const COMPANION_FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <style>
+    rect.bg { fill: #E05B44; }
+    path.ink, circle.ink { stroke: #FFFFFF; fill: #FFFFFF; }
+    path.ink { fill: none; }
+    circle.ink { stroke: none; }
+  </style>
+  <rect class="bg" width="512" height="512" rx="112"/>
+  <defs>
+    <mask id="tc-fav-cutout">
+      <rect x="0" y="0" width="512" height="512" fill="#FFFFFF"/>
+      <circle cx="338" cy="336" r="108" fill="#000000"/>
+      <circle cx="338" cy="336" r="88" fill="#FFFFFF"/>
+      <g transform="translate(275.6, 272.82) scale(0.78)" fill="#000000">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M43.2322 11.3438L85.6168 27.238L77.7459 48.227L35.3613 32.3328L43.2322 11.3438Z"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M111.192 6.1543L125.192 49.2018L103.875 56.1345L89.875 13.0871L111.192 6.1543Z"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M157.61 56.0687L132.682 93.8538L113.971 81.5097L138.898 43.7246L157.61 56.0687Z"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M147.533 123.467L102.449 127.537L100.434 105.211L145.517 101.141L147.533 123.467Z"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M88.5488 157.611L57.2578 124.901L73.4561 109.406L104.747 142.116L88.5488 157.611Z"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M25.0723 132.802L31.1366 87.9434L53.3508 90.9465L47.2866 135.805L25.0723 132.802Z"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M4.9082 67.6828L43.7612 44.4551L55.2637 63.6953L16.4107 86.923L4.9082 67.6828Z"/>
+      </g>
+    </mask>
+  </defs>
+  <g mask="url(#tc-fav-cutout)">
+    <path class="ink" d="M 256 392 C 256 392 108 300 108 196 C 108 142 150 106 196 106 C 224 106 244 122 256 144 C 268 122 288 106 316 106 C 362 106 404 142 404 196 C 404 300 256 392 256 392 Z" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle class="ink" cx="338" cy="336" r="88"/>
+  </g>
+</svg>`;
+
 export const ICONS = {
-  /** Minimalist TRMNL e-ink display frame */
-  display: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2.5"/><path d="M8 21h8M12 18v3"/><path d="M7 9h5M7 13h10"/></svg>`,
+  /** Official TRMNL Companion heart + glyph mark */
+  display: COMPANION_LOGO_SVG,
   sliders: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg>`,
   qr: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><path d="M14 14h3v3h-3zM18 18h3v3M14 20h2"/></svg>`,
   phone: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><line x1="10.5" y1="18" x2="13.5" y2="18"/></svg>`,

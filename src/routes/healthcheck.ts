@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { getCookie } from "hono/cookie";
 import type { AppContextEnv, AppRuntimeDeps } from "../env.js";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "../lib/crypto.js";
-import { ICONS, TRMNL_THEME_CSS } from "../portal/theme.js";
+import { COMPANION_FAVICON_SVG, ICONS, TRMNL_THEME_CSS } from "../portal/theme.js";
 
 export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> {
   const nowMs = deps.nowMs ?? (() => Date.now());
@@ -18,6 +18,11 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
 
   router.get("/healthz", (c) => c.json({ ok: true }));
 
+  router.get("/favicon.svg", (c) => {
+    c.header("Cache-Control", "public, max-age=86400");
+    return c.body(COMPANION_FAVICON_SVG, 200, { "Content-Type": "image/svg+xml; charset=utf-8" });
+  });
+
   router.get("/docs", async (c) => {
     const cookie = getCookie(c, SESSION_COOKIE_NAME);
     const session = cookie
@@ -32,7 +37,7 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
 
     c.header(
       "Content-Security-Policy",
-      "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
+      "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
     );
     return c.html(`<!doctype html>
 <html lang="en">
@@ -40,6 +45,7 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title>TRMNL Companion — Documentation</title>
   <style>${TRMNL_THEME_CSS}</style>
 </head>

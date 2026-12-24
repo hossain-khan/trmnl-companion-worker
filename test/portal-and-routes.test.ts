@@ -26,6 +26,11 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(publicDocsHtml).toContain("Open TRMNL");
     expect(docsRes.headers.get("Referrer-Policy")).toBe("same-origin");
 
+    const faviconRes = await app.request("https://wellbeing.trmnl.us/favicon.svg", {}, env);
+    expect(faviconRes.status).toBe(200);
+    expect(faviconRes.headers.get("Content-Type")).toContain("image/svg+xml");
+    expect(await faviconRes.text()).toContain("tc-fav-cutout");
+
     const { sessionCookie } = await seedAccount({ nowMs: FIXED_NOW_MS });
     const authedDocsRes = await app.request(
       "https://wellbeing.trmnl.us/docs",
