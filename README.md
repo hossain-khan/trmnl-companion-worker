@@ -14,30 +14,9 @@ npm run check                    # tsc --noEmit && vitest run (Miniflare D1)
 npm run dev                      # http://127.0.0.1:8787
 ```
 
-## Production & Staging Provisioning (One-Time)
+## Production & Staging Provisioning
 
-1. **Create D1 databases** and paste the returned `database_id` values into `wrangler.jsonc`:
-   ```bash
-   npx wrangler d1 create trmnl-companion-db
-   npx wrangler d1 create trmnl-companion-db-staging
-   ```
-2. **Apply D1 migrations:**
-   ```bash
-   npm run db:migrate:staging
-   npm run db:migrate:prod
-   ```
-3. **Set Worker secrets** (for both staging `--env staging` and production):
-   ```bash
-   npx wrangler secret put TRMNL_CLIENT_ID
-   npx wrangler secret put TRMNL_CLIENT_SECRET
-   npx wrangler secret put SESSION_SECRET         # openssl rand -base64 32
-   npx wrangler secret put TOKEN_ENCRYPTION_KEY   # openssl rand -base64 32 (32 raw bytes)
-   ```
-4. **Deploy:**
-   ```bash
-   npm run deploy:staging
-   npm run deploy
-   ```
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the full guide covering D1 provisioning, Cloudflare Workers Builds (GitHub auto-deploy), secret backup/rotation policy, and TRMNL Developer Portal URLs.
 
 ## Endpoints
 
