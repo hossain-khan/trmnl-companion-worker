@@ -972,6 +972,120 @@ export const TRMNL_THEME_CSS = `
     flex-wrap: wrap;
   }
 
+  /* Pure-CSS :target Coming Soon banner + sparkle/confetti burst */
+  .soon-banner {
+    display: none;
+    position: relative;
+    overflow: hidden;
+    margin: 1.35rem auto 0;
+    max-width: 580px;
+    padding: 0.95rem 1.1rem;
+    border-radius: 14px;
+    background: var(--code-plate);
+    color: var(--code-ink);
+    border: 1px solid var(--hairline-strong);
+    border-inline-start: 3px solid var(--primary);
+    text-align: left;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+  }
+
+  .soon-banner:target {
+    display: flex;
+  }
+
+  .soon-body {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    flex: 1;
+    min-width: 220px;
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+
+  .soon-sparkle {
+    flex-shrink: 0;
+    color: var(--primary);
+    margin-top: 0.1rem;
+  }
+
+  .soon-dismiss {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 0.2rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--hairline-strong);
+    color: var(--code-ink);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 550;
+    background: transparent;
+  }
+
+  .soon-dismiss:hover {
+    background: var(--surface);
+    text-decoration: none;
+  }
+
+  .confetti-burst {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .confetti-burst i {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    opacity: 0;
+  }
+
+  .confetti-burst i:nth-child(1) { background: #E05B44; --dx: -165px; --dy: -44px; --rot: 140deg; }
+  .confetti-burst i:nth-child(2) { background: #D9C3A0; --dx: -120px; --dy: -56px; --rot: -180deg; border-radius: 999px; }
+  .confetti-burst i:nth-child(3) { background: #CDC6DD; --dx: -78px; --dy: -48px; --rot: 220deg; }
+  .confetti-burst i:nth-child(4) { background: #469633; --dx: -34px; --dy: -62px; --rot: -150deg; border-radius: 999px; }
+  .confetti-burst i:nth-child(5) { background: #3674FF; --dx: 18px; --dy: -58px; --rot: 195deg; }
+  .confetti-burst i:nth-child(6) { background: #FF8A75; --dx: 64px; --dy: -50px; --rot: -210deg; border-radius: 999px; }
+  .confetti-burst i:nth-child(7) { background: #D4B5A8; --dx: 112px; --dy: -54px; --rot: 165deg; }
+  .confetti-burst i:nth-child(8) { background: #E05B44; --dx: 162px; --dy: -42px; --rot: -175deg; }
+  .confetti-burst i:nth-child(9) { background: #D9C3A0; --dx: -145px; --dy: 36px; --rot: 120deg; border-radius: 999px; }
+  .confetti-burst i:nth-child(10) { background: #3674FF; --dx: -88px; --dy: 42px; --rot: -135deg; }
+  .confetti-burst i:nth-child(11) { background: #469633; --dx: 84px; --dy: 40px; --rot: 155deg; border-radius: 999px; }
+  .confetti-burst i:nth-child(12) { background: #CDC6DD; --dx: 148px; --dy: 34px; --rot: -160deg; }
+
+  @keyframes tc-confetti-pop {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+    }
+    20% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1) rotate(var(--rot));
+    }
+  }
+
+  @keyframes tc-sparkle-twinkle {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    35% { transform: scale(1.22) rotate(14deg); }
+    70% { transform: scale(0.95) rotate(-8deg); }
+  }
+
   /* Subtle arrow nudge on header nav buttons */
   .btn svg.icon-arrow-right,
   .btn svg.icon-arrow-left {
@@ -1134,6 +1248,26 @@ export const TRMNL_THEME_CSS = `
     .lightbox:target .lightbox-frame {
       animation: tc-qr-reveal 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
     }
+
+    .soon-banner:target {
+      animation: tc-banner-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    .soon-banner:target .soon-sparkle {
+      animation: tc-sparkle-twinkle 900ms ease-in-out 1;
+    }
+
+    .soon-banner:target .confetti-burst i {
+      animation: tc-confetti-pop 950ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .soon-banner:target .confetti-burst i:nth-child(2n) {
+      animation-delay: 60ms;
+    }
+
+    .soon-banner:target .confetti-burst i:nth-child(3n) {
+      animation-delay: 110ms;
+    }
   }
 `;
 
@@ -1203,6 +1337,7 @@ export const ICONS = {
   qr: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><path d="M14 14h3v3h-3zM18 18h3v3M14 20h2"/></svg>`,
   phone: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><line x1="10.5" y1="18" x2="13.5" y2="18"/></svg>`,
   heart: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>`,
+  sparkles: `<svg class="soon-sparkle" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.3L19 10.2l-5.1 1.9L12 17.4l-1.9-5.3L5 10.2l5.1-1.9L12 3z"/><path d="M19 17l.9 2.1L22 20l-2.1.9L19 23l-.9-2.1L16 20l2.1-.9L19 17z"/><path d="M5 16l.7 1.6L7.3 18l-1.6.7L5 20.3l-.7-1.6L2.7 18l1.6-.7L5 16z"/></svg>`,
   shield: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>`,
   checkCircle: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/></svg>`,
   alertCircle: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12.5"/><circle cx="12" cy="16" r="0.6" fill="currentColor"/></svg>`,

@@ -111,14 +111,22 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
           Sync opt-in <strong>Health Connect</strong> and <strong>Android Screen Time</strong> summaries from your phone to your TRMNL display. Zero ads, zero tracking, rolling 30-day retention.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="${TRMNL_PLUGIN_URL}">Install on TRMNL ${ICONS.arrowRight}</a>
+          <a class="btn btn-primary" href="#coming-soon">Install on TRMNL ${ICONS.arrowRight}</a>
           <a class="btn btn-outline" href="/docs">Setup &amp; Privacy Guide</a>
+        </div>
+        <div id="coming-soon" class="soon-banner" role="status" aria-live="polite">
+          <div class="confetti-burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="soon-body">
+            ${ICONS.sparkles}
+            <span><strong>Almost here!</strong> The TRMNL Companion plugin isn't publicly available yet and is coming soon. Thanks for checking it out.</span>
+          </div>
+          <a class="soon-dismiss" href="#hero-heading">Dismiss</a>
         </div>
       </section>
 
       <div class="banner banner-info" role="note">
         ${ICONS.phone}
-        <span><strong>Google Play release coming soon.</strong> You can already install the TRMNL plugin now and pair your Android device with a single-use QR code once the companion app launches.</span>
+        <span><strong>Coming soon on TRMNL &amp; Google Play.</strong> Both the TRMNL plugin listing and the Android companion app are in final testing before launch.</span>
       </div>
 
       <section class="feature-grid" aria-label="Feature highlights">
