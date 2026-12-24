@@ -390,4 +390,233 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
       }
     }
   });
+
+  it("enforces SA-01 uninstall auth and SA-02 install finalization invariants", async () => {
+    const { seedAccount, seedPairingCode } = await import("./helpers.js");
+    const app = createApp({ nowMs: () => FIXED_NOW_MS });
+
+    // Seed two distinct finalized tenants
+    const tenantA = await seedAccount({
+      userUuid: "aaaa1111-2222-4333-8444-555555555555",
+      trmnlToken: "token_tenant_a",
+      nowMs: FIXED_NOW_MS,
+    });
+    const tenantB = await seedAccount({
+      userUuid: "bbbb1111-2222-4333-8444-666666666666",
+      trmnlToken: "token_tenant_b",
+      nowMs: FIXED_NOW_MS,
+    });
+
+    // Pair a device under Tenant A to confirm cascade protection
+    const { formatted } = await seedPairingCode(
+      tenantA.account.id,
+      Math.floor(FIXED_NOW_MS / 1000) + 600,
+    );
+    const pairRes = await app.request(
+      "https://wellbeing.trmnl.us/api/v1/pair",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.91" },
+        body: JSON.stringify({ code: formatted, deviceName: "Tenant A Phone" }),
+      },
+      env,
+    );
+    expect(pairRes.status).toBe(201);
+
+    // SA-01: unknown token + victim UUID must NOT delete Tenant A
+    const spoofRes = await app.request(
+      "https://wellbeing.trmnl.us/webhook/uninstalled",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer not_a_real_token",
+        },
+        body: JSON.stringify({ user_uuid: tenantA.account.trmnl_user_uuid }),
+      },
+      env,
+    );
+    expect(spoofRes.status).toBe(200);
+    const tenantAAfterSpoof = await env.DB.prepare("SELECT id FROM accounts WHERE id = ?")
+      .bind(tenantA.account.id)
+      .first();
+    expect(tenantAAfterSpoof).not.toBeNull();
+
+    // SA-01: valid token for Tenant B + Tenant A UUID -> 403, neither deleted
+    const mismatchRes = await app.request(
+      "https://wellbeing.trmnl.us/webhook/uninstalled",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${tenantB.trmnlToken}`,
+        },
+        body: JSON.stringify({ user_uuid: tenantA.account.trmnl_user_uuid }),
+      },
+      env,
+    );
+    expect(mismatchRes.status).toBe(403);
+    const bothCount = await env.DB.prepare("SELECT COUNT(*) as c FROM accounts").first<{
+      c: number;
+    }>();
+    expect(bothCount?.c).toBe(2);
+
+    // SA-01: malformed JSON / invalid user_uuid -> 400
+    const badJsonRes = await app.request(
+      "https://wellbeing.trmnl.us/uninstall",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${tenantA.trmnlToken}`,
+        },
+        body: "{not-json",
+      },
+      env,
+    );
+    expect(badJsonRes.status).toBe(400);
+
+    const badUuidRes = await app.request(
+      "https://wellbeing.trmnl.us/webhook/uninstalled",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${tenantA.trmnlToken}`,
+        },
+        body: JSON.stringify({ user_uuid: "   " }),
+      },
+      env,
+    );
+    expect(badUuidRes.status).toBe(400);
+
+    // SA-02: unknown bearer token on /webhook/installed -> 401 and no account created
+    const forgedInstallRes = await app.request(
+      "https://wellbeing.trmnl.us/webhook/installed",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer forged_webhook_token",
+        },
+        body: JSON.stringify({
+          user: { uuid: "cccc1111-2222-4333-8444-777777777777" },
+        }),
+      },
+      env,
+    );
+    expect(forgedInstallRes.status).toBe(401);
+    const forgedCount = await env.DB.prepare("SELECT COUNT(*) as c FROM accounts").first<{
+      c: number;
+    }>();
+    expect(forgedCount?.c).toBe(2);
+
+    // SA-02: exact repeat notification for Tenant A is idempotent (200)
+    const repeatRes = await app.request(
+      "https://wellbeing.trmnl.us/webhook/installed",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${tenantA.trmnlToken}`,
+        },
+        body: JSON.stringify({
+          user: { uuid: tenantA.account.trmnl_user_uuid, time_zone_iana: "UTC" },
+        }),
+      },
+      env,
+    );
+    expect(repeatRes.status).toBe(200);
+
+    // SA-02: conflicting UUID for already-linked Tenant A -> 409, UUID unchanged
+    const hijackRes = await app.request(
+      "https://wellbeing.trmnl.us/webhook/installed",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${tenantA.trmnlToken}`,
+        },
+        body: JSON.stringify({
+          user: { uuid: "dddd1111-2222-4333-8444-888888888888" },
+        }),
+      },
+      env,
+    );
+    expect(hijackRes.status).toBe(409);
+    const tenantARow = await env.DB.prepare("SELECT trmnl_user_uuid FROM accounts WHERE id = ?")
+      .bind(tenantA.account.id)
+      .first<{ trmnl_user_uuid: string }>();
+    expect(tenantARow?.trmnl_user_uuid).toBe(tenantA.account.trmnl_user_uuid);
+
+    // SA-02: pending install from /install claiming Tenant A's already-linked UUID -> 409
+    const pendingToken = "pending_oauth_token_1";
+    const pendingApp = createApp({
+      fetchImpl: async () =>
+        new Response(JSON.stringify({ access_token: pendingToken }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      nowMs: () => FIXED_NOW_MS,
+    });
+    const pendingInstall = await pendingApp.request(
+      "https://wellbeing.trmnl.us/install?code=abc&installation_callback_url=https%3A%2F%2Ftrmnl.com%2Fcallback",
+      { method: "GET" },
+      env,
+    );
+    expect(pendingInstall.status).toBe(302);
+
+    const uuidTakenRes = await pendingApp.request(
+      "https://wellbeing.trmnl.us/webhook/installed",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${pendingToken}`,
+        },
+        body: JSON.stringify({ user: { uuid: tenantA.account.trmnl_user_uuid } }),
+      },
+      env,
+    );
+    expect(uuidTakenRes.status).toBe(409);
+
+    // Valid uninstall for Tenant A cascades its devices, replay returns 200, Tenant B intact
+    const deleteARes = await app.request(
+      "https://wellbeing.trmnl.us/webhook/uninstalled",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${tenantA.trmnlToken}`,
+        },
+        body: JSON.stringify({ user_uuid: tenantA.account.trmnl_user_uuid }),
+      },
+      env,
+    );
+    expect(deleteARes.status).toBe(200);
+
+    const replayARes = await app.request(
+      "https://wellbeing.trmnl.us/webhook/uninstalled",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${tenantA.trmnlToken}`,
+        },
+        body: JSON.stringify({ user_uuid: tenantA.account.trmnl_user_uuid }),
+      },
+      env,
+    );
+    expect(replayARes.status).toBe(200);
+
+    const devicesForA = await env.DB.prepare("SELECT COUNT(*) as c FROM devices WHERE account_id = ?")
+      .bind(tenantA.account.id)
+      .first<{ c: number }>();
+    expect(devicesForA?.c).toBe(0);
+
+    const tenantBStillHere = await env.DB.prepare("SELECT id FROM accounts WHERE id = ?")
+      .bind(tenantB.account.id)
+      .first();
+    expect(tenantBStillHere).not.toBeNull();
+  });
 });

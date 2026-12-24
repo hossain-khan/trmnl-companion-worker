@@ -6,7 +6,10 @@ import {
   SESSION_COOKIE_NAME,
   sha256Hex,
 } from "../src/lib/crypto.js";
-import { linkAccountOnInstalledWebhook } from "../src/repositories/accounts.js";
+import {
+  linkAccountOnInstalledWebhook,
+  upsertAccountOnInstall,
+} from "../src/repositories/accounts.js";
 import { createPairingCode } from "../src/repositories/pairing.js";
 
 export async function resetDatabase(): Promise<void> {
@@ -30,14 +33,25 @@ export async function seedAccount(params?: {
   const userUuid = params?.userUuid ?? crypto.randomUUID();
   const nowIso = new Date(params?.nowMs ?? Date.now()).toISOString();
 
-  const account = await linkAccountOnInstalledWebhook(env.DB, {
-    accessTokenHash: await sha256Hex(trmnlToken),
-    accessTokenEnc: await encryptToken(trmnlToken, env.TOKEN_ENCRYPTION_KEY),
+  const accessTokenHash = await sha256Hex(trmnlToken);
+  const accessTokenEnc = await encryptToken(trmnlToken, env.TOKEN_ENCRYPTION_KEY);
+  await upsertAccountOnInstall(env.DB, {
+    accessTokenHash,
+    accessTokenEnc,
+    nowIso,
+  });
+
+  const linkResult = await linkAccountOnInstalledWebhook(env.DB, {
+    accessTokenHash,
     trmnlUserUuid: userUuid,
     pluginSettingId: params?.pluginSettingId ?? 42,
     timezone: "America/New_York",
     nowIso,
   });
+  if (linkResult.status !== "linked" && linkResult.status !== "already_linked") {
+    throw new Error(`Unexpected seedAccount link status: ${linkResult.status}`);
+  }
+  const account = linkResult.account;
 
   const sessionToken = await createSessionToken(
     userUuid,
