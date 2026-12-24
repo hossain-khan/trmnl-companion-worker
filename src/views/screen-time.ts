@@ -34,7 +34,7 @@ export function renderScreenTimeViews(
           .slice(0, 5)
           .map((cat) => {
             const pct = clampPct(cat.minutes, Math.max(totalMin, 1));
-            return `<div class="flex flex--col gap--xxsmall" style="margin-bottom:6px">
+            return `<div class="flex flex--col gap--xxsmall mb--2">
               <div class="flex flex--between">
                 <span class="label">${escapeHtml(cat.name)}</span>
                 <span class="label">${escapeHtml(formatDurationMinutes(cat.minutes))} (${pct}%)</span>
@@ -52,7 +52,7 @@ export function renderScreenTimeViews(
         <div class="content">
           <span class="label">Screen Time (${overBudget ? "Over" : "Within"} ${escapeHtml(budgetStr)} budget)</span>
           <span class="value value--xlarge">${escapeHtml(totalStr)}</span>
-          <div style="margin-top:4px">${renderProgressBarSvg(budgetPct, 280, 12)}</div>
+          <div class="mt--1">${renderProgressBarSvg(budgetPct, 280, 12)}</div>
           <span class="description">${budgetPct}% of daily budget · Unlocks: ${latest.unlocks ?? "—"}</span>
         </div>
       </div>
@@ -70,7 +70,7 @@ export function renderScreenTimeViews(
   ${renderTitleBar("Screen Time", latest.date)}`;
 
   const halfHorizontal = `<div class="layout layout--row gap--medium flex--center-y">
-    <div class="flex flex--col gap--xsmall" style="flex:1">
+    <div class="flex flex--col gap--xsmall stretch">
       <span class="label">Screen Time (${budgetPct}% budget)</span>
       <span class="value value--large">${escapeHtml(totalStr)}</span>
       ${renderProgressBarSvg(budgetPct, 180, 10)}

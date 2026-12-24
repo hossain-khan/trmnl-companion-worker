@@ -5,3 +5,8 @@ TRMNL_CLIENT_SECRET="your-trmnl-client-secret"
 SESSION_SECRET="replace-with-32-byte-random-secret"
 # Generate with: openssl rand -base64 32 (must decode to exactly 32 bytes for AES-256-GCM)
 TOKEN_ENCRYPTION_KEY="replace-with-base64-32-byte-key"
+
+# Local-only TRMNL preview (`npm run dev` + `npm run serve` / `npm run simulate`)
+ENVIRONMENT="development"
+ALLOW_DEV_PREVIEW="true"
+DEV_ACCESS_TOKEN="dev-local-token"

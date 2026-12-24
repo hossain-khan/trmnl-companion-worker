@@ -75,7 +75,7 @@ export function renderCombinedViews(
   ${renderTitleBar("Android Wellness", displayDate)}`;
 
   const halfHorizontal = `<div class="layout layout--row gap--medium flex--center-y">
-    <div class="grid grid--cols-4 gap--small" style="width:100%">
+    <div class="grid grid--cols-4 gap--small w--full">
       <div><span class="label">Steps</span><div class="value value--medium">${health ? formatNumber(steps) : "—"}</div><span class="description">${stepPct}% goal</span></div>
       <div><span class="label">Sleep</span><div class="value value--medium">${escapeHtml(sleepStr)}</div><span class="description">RHR ${health?.hr_resting_bpm ?? "—"}</span></div>
       <div><span class="label">Screen</span><div class="value value--medium">${escapeHtml(screenStr)}</div><span class="description">${screenPct}% budget</span></div>

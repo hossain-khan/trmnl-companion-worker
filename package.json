@@ -12,10 +12,16 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "preview:fixtures": "node scripts/export-visual-fixtures.mjs",
+    "check:markup": "npm run preview:fixtures && node scripts/check-markup.mjs",
+    "simulate": "node scripts/simulate-trmnl.mjs",
+    "serve": "./bin/trmnlp serve",
+    "preview:build": "./bin/trmnlp build --png",
+    "test:visual": "npm run preview:fixtures && ./bin/trmnlp test --report report",
     "db:migrate:local": "wrangler d1 migrations apply trmnl-companion-db --local",
     "db:migrate:staging": "wrangler d1 migrations apply trmnl-companion-db-staging --env staging --remote",
     "db:migrate:prod": "wrangler d1 migrations apply trmnl-companion-db --remote",
-    "check": "npm run typecheck && npm run test"
+    "check": "npm run typecheck && npm run check:markup && npm run test:coverage"
   },
   "engines": {
     "node": ">=20.0.0"

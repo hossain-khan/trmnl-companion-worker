@@ -1,0 +1,20 @@
+# TRMNL Local Preview Configuration (.trmnlp.yml) — Third Party Plugin Mode
+# Docs: https://github.com/usetrmnl/trmnlp#third-party-plugins
+---
+watch:
+  - .trmnlp.yml
+  - src/views
+
+# Local preview workflow:
+#   1. Copy `.dev.vars.example` to `.dev.vars` (enables ALLOW_DEV_PREVIEW=true)
+#   2. Start Wrangler in terminal 1: `npm run dev` (listens on port 8787)
+#   3. Start trmnlp in terminal 2:   `npm run serve`
+#
+# Note: When running `trmnlp` via Docker (`bin/trmnlp` without the local Ruby gem),
+# replace `localhost` with `host.docker.internal` while running `serve` or `build`.
+# Automated visual tests (`npm run test:visual`) mock this URL in-process using
+# `tests/fixtures/markup-scenarios.json` and do not require Wrangler to be running.
+third_party:
+  plugin_markup_url: http://localhost:8787/markup
+  access_token: dev-local-token
+  user_uuid: 00000000-0000-4000-8000-000000000000

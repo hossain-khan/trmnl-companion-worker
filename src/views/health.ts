@@ -68,7 +68,7 @@ export function renderHealthViews(
         <div class="content">
           <span class="label">Steps (${stepPct}% of ${formatNumber(account.step_goal)})</span>
           <span class="value value--xlarge">${formatNumber(steps)}</span>
-          <div style="margin-top:4px">${renderProgressBarSvg(stepPct, 210, 10)}</div>
+          <div class="mt--1">${renderProgressBarSvg(stepPct, 210, 10)}</div>
           <span class="description">${streak > 0 ? `${streak}d goal streak` : `Active: ${formatNumber(latest.active_calories_kcal)} kcal`}</span>
         </div>
       </div>
@@ -79,7 +79,7 @@ export function renderHealthViews(
           <span class="value value--xlarge">${escapeHtml(sleepStr)}</span>
           ${
             hasSleepStages
-              ? `<div style="margin-top:4px">${renderSleepStagesSvg({
+              ? `<div class="mt--1">${renderSleepStagesSvg({
                   awake: latest.sleep_awake_min ?? 0,
                   light: latest.sleep_light_min ?? 0,
                   deep: latest.sleep_deep_min ?? 0,
@@ -116,7 +116,7 @@ export function renderHealthViews(
   ${renderTitleBar("Health Connect", latest.date)}`;
 
   const halfHorizontal = `<div class="layout layout--row gap--medium flex--center-y">
-    <div class="flex flex--col gap--xsmall" style="flex:1">
+    <div class="flex flex--col gap--xsmall stretch">
       <span class="label">Steps (${stepPct}%)</span>
       <span class="value value--large">${formatNumber(steps)}</span>
       ${renderProgressBarSvg(stepPct, 180, 10)}

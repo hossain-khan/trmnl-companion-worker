@@ -11,6 +11,9 @@ export interface Env {
   TRMNL_CLIENT_SECRET: string;
   SESSION_SECRET: string;
   TOKEN_ENCRYPTION_KEY: string;
+  /** Local-dev only (`wrangler dev`): enables sample `/markup` preview for `trmnlp serve`. Never enabled in production. */
+  ALLOW_DEV_PREVIEW?: string;
+  DEV_ACCESS_TOKEN?: string;
 }
 
 export interface AppVariables {

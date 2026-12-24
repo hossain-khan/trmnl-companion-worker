@@ -33,6 +33,7 @@ import { getRecentScreenTimeDaily } from "../repositories/screen-time.js";
 import { renderCombinedViews } from "../views/combined.js";
 import { renderEmptyViews } from "../views/empty.js";
 import { renderHealthViews } from "../views/health.js";
+import { renderPreviewScenario, type PreviewScenarioId } from "../views/preview-sample.js";
 import { renderScreenTimeViews } from "../views/screen-time.js";
 
 function renderSimpleErrorHtml(title: string, message: string): string {
@@ -229,6 +230,16 @@ export function createTrmnlRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv
     const tokenHash = await sha256Hex(token);
     const account = await findAccountByTokenHash(c.env.DB, tokenHash);
     if (!account) {
+      const devPreviewAllowed =
+        c.env.ALLOW_DEV_PREVIEW === "true" &&
+        c.env.ENVIRONMENT !== "production" &&
+        token === (c.env.DEV_ACCESS_TOKEN || "dev-local-token");
+
+      if (devPreviewAllowed) {
+        const requested = (c.req.query("mode") ?? "combined") as PreviewScenarioId;
+        const bundle = renderPreviewScenario(requested);
+        return c.json({ ...bundle, merge_variables: { preview: true, mode: requested } });
+      }
       return apiError(c, 401, "UNAUTHORIZED", "Unknown TRMNL installation token.");
     }
 

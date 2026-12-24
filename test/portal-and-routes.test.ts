@@ -182,4 +182,30 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(screen?.c).toBe(0);
     expect(rl?.c).toBe(0);
   });
+
+  it("supports ALLOW_DEV_PREVIEW in non-production and blocks it in production", async () => {
+    const app = createApp({ nowMs: () => FIXED_NOW_MS });
+
+    const devRes = await app.request(
+      "https://wellbeing.trmnl.us/markup?mode=health",
+      {
+        method: "POST",
+        headers: { Authorization: "Bearer dev-local-token" },
+      },
+      { ...env, ENVIRONMENT: "development", ALLOW_DEV_PREVIEW: "true" },
+    );
+    expect(devRes.status).toBe(200);
+    const devJson = (await devRes.json()) as { markup: string };
+    expect(devJson.markup).toContain("8,420");
+
+    const prodRes = await app.request(
+      "https://wellbeing.trmnl.us/markup?mode=health",
+      {
+        method: "POST",
+        headers: { Authorization: "Bearer dev-local-token" },
+      },
+      { ...env, ENVIRONMENT: "production", ALLOW_DEV_PREVIEW: "true" },
+    );
+    expect(prodRes.status).toBe(401);
+  });
 });

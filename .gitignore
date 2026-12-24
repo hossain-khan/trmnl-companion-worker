@@ -10,6 +10,7 @@ node_modules/
 # Build & test outputs
 dist/
 coverage/
+report/
 *.tsbuildinfo
 
 # OS & editor
