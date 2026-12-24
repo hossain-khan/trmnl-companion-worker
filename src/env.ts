@@ -14,6 +14,11 @@ export interface Env {
   /** Local-dev only (`wrangler dev`): enables sample `/markup` preview for `trmnlp serve`. Never enabled in production. */
   ALLOW_DEV_PREVIEW?: string;
   DEV_ACCESS_TOKEN?: string;
+  /** Optional git commit SHA injected at deploy time. */
+  COMMIT_SHA?: string;
+  WORKERS_CI_COMMIT_SHA?: string;
+  /** Native Cloudflare Workers version metadata binding. */
+  CF_VERSION_METADATA?: WorkerVersionMetadata;
 }
 
 export interface AppVariables {

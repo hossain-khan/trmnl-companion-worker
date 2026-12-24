@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { getCookie } from "hono/cookie";
+import pkg from "../../package.json";
 import type { AppContextEnv, AppRuntimeDeps } from "../env.js";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "../lib/crypto.js";
 import { COMPANION_FAVICON_SVG, ICONS, TRMNL_THEME_CSS, WORKS_WITH_TRMNL_BADGE_HTML } from "../portal/theme.js";
@@ -222,7 +223,20 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
 </html>`);
   });
 
-  router.get("/healthz", (c) => c.json({ ok: true }));
+  router.get("/healthz", (c) => {
+    const rawCommit =
+      c.env.COMMIT_SHA ||
+      c.env.WORKERS_CI_COMMIT_SHA ||
+      c.env.CF_VERSION_METADATA?.tag ||
+      c.env.CF_VERSION_METADATA?.id ||
+      "dev";
+    const commit = rawCommit.length > 12 ? rawCommit.slice(0, 7) : rawCommit;
+    return c.json({
+      ok: true,
+      version: pkg.version,
+      commit,
+    });
+  });
 
   router.get("/favicon.svg", (c) => {
     c.header("Cache-Control", "public, max-age=86400");
