@@ -64,14 +64,14 @@ describe("security hardening (SA-03 to SA-06)", () => {
     });
 
     const installRes = await app.request(
-      "https://wellbeing.trmnl.us/install?code=abc&installation_callback_url=https%3A%2F%2Ftrmnl.example.test%2Fplugin%2Fcb%3Fstate%3Dxyz",
+      "https://wellbeing.trmnl.us/install?code=abc&installation_callback_url=https%3A%2F%2Ftrmnl.example.test%2Fplugin_settings%2Fnew%3Fstate%3Dxyz",
       { method: "GET", headers: { "CF-Connecting-IP": "198.51.100.10" } },
       env,
     );
     expect(installRes.status).toBe(302);
     expect(installRes.headers.get("Cache-Control")).toBe("no-store");
     expect(installRes.headers.get("Location")).toBe(
-      "https://trmnl.example.test/plugin/cb?state=xyz",
+      "https://trmnl.example.test/plugin_settings/new?state=xyz",
     );
 
     const { account, userUuid } = await seedAccount({ nowMs: FIXED_NOW_MS });
@@ -116,9 +116,10 @@ describe("security hardening (SA-03 to SA-06)", () => {
     });
 
     for (const badCallback of [
-      "https://evil.example/callback",
-      "http://trmnl.com/callback",
-      "https://user:pass@trmnl.com/callback",
+      "https://evil.example/plugin_settings/new",
+      "https://trmnl.example.test/logout",
+      "http://trmnl.example.test/plugin_settings/new",
+      "https://user:pass@trmnl.example.test/plugin_settings/new",
     ]) {
       const res = await app.request(
         `https://wellbeing.trmnl.us/install?code=abc&installation_callback_url=${encodeURIComponent(badCallback)}`,

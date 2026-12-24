@@ -329,72 +329,79 @@ export function createTrmnlRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv
 
   /**
    * 5. TRMNL Uninstallation Webhook
-   * Supports both POST /webhook/uninstalled (template standard) and POST /uninstall.
-   * Requires a matching TRMNL bearer token digest; an omitted body is permitted for
-   * legacy /uninstall compatibility, while a malformed supplied identity returns 400.
+   * Supports both POST /webhook/uninstalled (requires non-empty user_uuid) and legacy POST /uninstall
+   * (permits an omitted empty body). Both strictly require a matching TRMNL bearer token digest.
    */
-  const handleUninstall = async (c: Context<AppContextEnv>) => {
-    const route = new URL(c.req.url).pathname;
-    const token = extractBearerToken(c.req.header("Authorization"));
-    if (!token) {
-      return apiError(c, 401, "UNAUTHORIZED", "Missing Authorization Bearer token.");
-    }
-
-    const bodyResult = await readTextWithLimit(c.req.raw, WEBHOOK_UNINSTALLED_MAX_BYTES, {
-      allowEmpty: true,
-      requiredMediaType: "application/json",
-    });
-    if (!bodyResult.ok) {
-      return apiError(c, bodyResult.status, bodyResult.code, bodyResult.message);
-    }
-
-    const rawBody = bodyResult.text;
-    let userUuid: string | undefined;
-    if (rawBody.trim().length > 0) {
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(rawBody);
-      } catch {
-        return apiError(c, 400, "INVALID_JSON", "Malformed JSON body.");
+  const createUninstallHandler =
+    (options: { requireUserUuid: boolean }) => async (c: Context<AppContextEnv>) => {
+      const route = new URL(c.req.url).pathname;
+      const token = extractBearerToken(c.req.header("Authorization"));
+      if (!token) {
+        return apiError(c, 401, "UNAUTHORIZED", "Missing Authorization Bearer token.");
       }
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-        return apiError(c, 400, "VALIDATION_ERROR", "Uninstall payload must be a JSON object.");
-      }
-      const rawUuid = (parsed as { user_uuid?: unknown }).user_uuid;
-      if (rawUuid !== undefined && rawUuid !== null) {
-        if (typeof rawUuid !== "string" || rawUuid.trim().length === 0) {
-          return apiError(c, 400, "VALIDATION_ERROR", "Invalid user_uuid in uninstall payload.");
-        }
-        userUuid = rawUuid.trim();
-      }
-    }
 
-    const accessTokenHash = await sha256Hex(token);
-    const result = await deleteAccountOnUninstall(c.env.DB, {
-      accessTokenHash,
-      trmnlUserUuid: userUuid,
-    });
-
-    if (result === "identity_mismatch") {
-      logStructured({
-        event: "trmnl_uninstall_mismatch",
-        route,
-        status: 403,
+      const bodyResult = await readTextWithLimit(c.req.raw, WEBHOOK_UNINSTALLED_MAX_BYTES, {
+        allowEmpty: !options.requireUserUuid,
+        requiredMediaType: "application/json",
       });
-      return apiError(c, 403, "FORBIDDEN", "Uninstall identity does not match.");
-    }
+      if (!bodyResult.ok) {
+        return apiError(c, bodyResult.status, bodyResult.code, bodyResult.message);
+      }
 
-    logStructured({
-      event: result === "deleted" ? "trmnl_uninstall_deleted" : "trmnl_uninstall_unmatched",
-      route,
-      status: 200,
-    });
+      const rawBody = bodyResult.text;
+      let userUuid: string | undefined;
+      if (rawBody.trim().length > 0) {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(rawBody);
+        } catch {
+          return apiError(c, 400, "INVALID_JSON", "Malformed JSON body.");
+        }
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          return apiError(c, 400, "VALIDATION_ERROR", "Uninstall payload must be a JSON object.");
+        }
+        const rawUuid = (parsed as { user_uuid?: unknown }).user_uuid;
+        if (options.requireUserUuid) {
+          if (typeof rawUuid !== "string" || rawUuid.trim().length === 0) {
+            return apiError(c, 400, "VALIDATION_ERROR", "Missing or invalid user_uuid.");
+          }
+          userUuid = rawUuid.trim();
+        } else if (rawUuid !== undefined && rawUuid !== null) {
+          if (typeof rawUuid !== "string" || rawUuid.trim().length === 0) {
+            return apiError(c, 400, "VALIDATION_ERROR", "Invalid user_uuid in uninstall payload.");
+          }
+          userUuid = rawUuid.trim();
+        }
+      } else if (options.requireUserUuid) {
+        return apiError(c, 400, "VALIDATION_ERROR", "Missing or invalid user_uuid.");
+      }
 
-    return c.json({ ok: true });
-  };
+      const accessTokenHash = await sha256Hex(token);
+      const result = await deleteAccountOnUninstall(c.env.DB, {
+        accessTokenHash,
+        trmnlUserUuid: userUuid,
+      });
 
-  router.post("/webhook/uninstalled", handleUninstall);
-  router.post("/uninstall", handleUninstall);
+      if (result === "identity_mismatch") {
+        logStructured({
+          event: "trmnl_uninstall_mismatch",
+          route,
+          status: 403,
+        });
+        return apiError(c, 403, "FORBIDDEN", "Uninstall identity does not match.");
+      }
+
+      logStructured({
+        event: result === "deleted" ? "trmnl_uninstall_deleted" : "trmnl_uninstall_unmatched",
+        route,
+        status: 200,
+      });
+
+      return c.json({ ok: true });
+    };
+
+  router.post("/webhook/uninstalled", createUninstallHandler({ requireUserUuid: true }));
+  router.post("/uninstall", createUninstallHandler({ requireUserUuid: false }));
 
   return router;
 }

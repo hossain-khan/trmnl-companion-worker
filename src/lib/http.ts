@@ -27,7 +27,8 @@ export function extractBearerToken(authHeader: string | undefined): string | nul
 
 /**
  * Validates that an installation callback URL is HTTPS, has no embedded credentials,
- * and matches the configured trusted TRMNL origin when provided.
+ * matches the configured trusted TRMNL origin, and targets TRMNL's plugin settings
+ * callback path while preserving opaque query parameters untouched.
  */
 export function isSafeRedirectUrl(rawUrl: string, trustedBaseUrl?: string): boolean {
   try {
@@ -37,6 +38,10 @@ export function isSafeRedirectUrl(rawUrl: string, trustedBaseUrl?: string): bool
     if (trustedBaseUrl) {
       const trusted = new URL(trustedBaseUrl);
       if (parsed.origin !== trusted.origin) return false;
+      const validCallbackPath =
+        parsed.pathname === "/plugin_settings/new" ||
+        parsed.pathname.startsWith("/plugin_settings/");
+      if (!validCallbackPath) return false;
     }
     return true;
   } catch {

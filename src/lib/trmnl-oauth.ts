@@ -63,9 +63,9 @@ export async function exchangeInstallCode(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-  let res: Response;
+  let data: unknown;
   try {
-    res = await fetchImpl(endpoint, {
+    const res = await fetchImpl(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
@@ -74,24 +74,29 @@ export async function exchangeInstallCode(
       body,
       signal: controller.signal,
     });
+
+    if (!res.ok) {
+      throw new TokenExchangeError(`TRMNL token endpoint responded with HTTP ${res.status}`, 502);
+    }
+
+    try {
+      data = await res.json();
+    } catch (err) {
+      if (controller.signal.aborted || (err instanceof Error && err.name === "AbortError")) {
+        throw new TokenExchangeError("TRMNL token endpoint timed out", 502);
+      }
+      throw new TokenExchangeError("TRMNL token endpoint returned invalid JSON", 502);
+    }
   } catch (err) {
-    if (err instanceof Error && err.name === "AbortError") {
+    if (err instanceof TokenExchangeError) {
+      throw err;
+    }
+    if (controller.signal.aborted || (err instanceof Error && err.name === "AbortError")) {
       throw new TokenExchangeError("TRMNL token endpoint timed out", 502);
     }
     throw err;
   } finally {
     clearTimeout(timer);
-  }
-
-  if (!res.ok) {
-    throw new TokenExchangeError(`TRMNL token endpoint responded with HTTP ${res.status}`, 502);
-  }
-
-  let data: unknown;
-  try {
-    data = await res.json();
-  } catch {
-    throw new TokenExchangeError("TRMNL token endpoint returned invalid JSON", 502);
   }
 
   if (typeof data !== "object" || data === null) {
