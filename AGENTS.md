@@ -35,9 +35,11 @@ npm run typecheck      # tsc --noEmit
 npm run check:markup   # Export visual fixtures + lint views against TRMNL Framework 3.4
 npm run test:coverage  # Vitest + Miniflare D1 + Istanbul coverage thresholds
 npm run check          # typecheck + check:markup + test:coverage
+npm run smoke          # Non-destructive live smoke test against wellbeing.trmnl.us (or pass a URL)
 npm run test:visual    # Headless Chromium visual tests via trmnlp Docker (tests/plugin_spec.rb)
 npm run serve          # Local hot-reload e-paper preview via trmnlp (pair with `npm run dev`)
 ```
+- **Post-deploy reminder:** After merging to `main` or cutting a release (and periodically after new deployments), remind the user to run `npm run smoke` (and check `/healthz` version/commit) to verify the live Worker is healthy.
 
 ## Reference Skills & Docs
 - `.claude/skills/trmnl/` - Official TRMNL Framework 3.4 & 3P plugin guide (`references/framework_v3_guide.md`).
