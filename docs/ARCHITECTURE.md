@@ -93,7 +93,7 @@ sequenceDiagram
 
 ## 3. D1 Relational Data Model
 
-Schema lives in [`migrations/0001_init.sql`](../migrations/0001_init.sql). Foreign keys use `ON DELETE CASCADE` so uninstalling the plugin deletes all associated pairing codes, devices, and telemetry in a single `DELETE FROM accounts`.
+Schema lives in [`migrations/0001_init.sql`](../migrations/0001_init.sql) with additive extended telemetry columns in [`migrations/0002_extended_metrics.sql`](../migrations/0002_extended_metrics.sql). Foreign keys use `ON DELETE CASCADE` so uninstalling the plugin deletes all associated pairing codes, devices, and telemetry in a single `DELETE FROM accounts`.
 
 ```mermaid
 erDiagram
@@ -233,3 +233,41 @@ flowchart TD
 - **Portal Data Wipe vs. Plugin Uninstall:**
   - `POST /portal/data/delete` deletes `pairing_codes`, `devices`, `health_daily`, and `screen_time_daily` while keeping the `accounts` row active (the TRMNL plugin stays installed and renders the onboarding screen).
   - `POST /webhook/uninstalled` (and alias `POST /uninstall`) deletes the `accounts` row, cascading to all child tables and immediately returning `401` to all paired Android devices.
+
+---
+
+## 7. Multi-Device Sync Behavior & Future Support
+
+### Current Behavior (Last-Write-Wins)
+
+- Both `health_daily` and `screen_time_daily` use a composite primary key of `(account_id, date)` rather than `(account_id, device_id, date)`.
+- **Re-pairing the same phone** creates a new `devices` row with a new `deviceId` and `ingestToken`. The Android app overwrites its stored token in Android Keystore, so it does not double-send; however, the older `devices` row remains listed in `/portal` until the user revokes it.
+- **Multiple active devices** write into the same `(account_id, date)` row. Updates follow **last-write-wins**, using `COALESCE` so omitted/null fields from a partial update preserve previously synced non-null values.
+- When `devices.length > 1`, the Settings Portal (`/portal`) displays a notice under **Paired Devices** explaining that multi-device syncing is not supported yet and reminding users to revoke older entries after re-pairing.
+
+### Future Multi-Device Support (Design Notes)
+
+In the future, multi-device support can be added without breaking the existing Android Companion API because `bearer-auth` already resolves the authenticated `device_id` on every `/sync` request.
+
+1. **Data Model (Per-Device Fact Tables + Account Rollup)**
+   - Add per-device tables (`health_daily_by_device`, `screen_time_daily_by_device`) keyed by `(account_id, device_id, date)` with `FOREIGN KEY (device_id) REFERENCES devices(id) ON DELETE CASCADE` (or recreate `health_daily` / `screen_time_daily` with `device_id` in the primary key).
+   - Keep `health_daily` / `screen_time_daily` as the materialized daily rollup consumed by `/markup`, so rendering stays a single indexed read per account.
+   - Roll out additively: migrate new tables/columns first, backfill existing rows to the account's most recent active device, dual-write during rollout, and cut `/markup` reads over after verification.
+
+2. **Metric-Specific Aggregation Rules**
+   - **Health Connect (`steps`, `active_calories_kcal`, `total_calories_kcal`, `distance_meters`, `floors_climbed`, `sleep_*`, `hr_*`, `hrv_rmssd_ms`, `spo2_percent`, `respiratory_rate_bpm`):**
+     - Do **not** blindly sum across devices. Android Health Connect already syncs/merges records from watches and phones, so summing two devices would double-count.
+     - Use a **primary health device** (or per-metric source priority with fallback to the most recently synced device).
+     - Deduplicate `workouts_json` entries by `(type, startTime, durationMinutes)` overlap window.
+   - **Screen Time (`total_minutes`, `unlocks`, `notifications_count`, `categories_json`):**
+     - Screen time is device-local (e.g., phone + tablet).
+     - **Sum** additive counters (`total_minutes`, `unlocks`, `notifications_count`) and merge `categories_json` totals by category name.
+     - Combine daily rhythm markers with `first_unlock_at = MIN(...)` and `last_active_at = MAX(...)`.
+
+3. **Portal Settings & Device UX**
+   - Add optional account columns such as `primary_health_device_id` (nullable FK to `devices.id` with `ON DELETE SET NULL`) and `screen_time_merge_mode` (`'sum' | 'primary_only'`).
+   - Show per-device sync badges and allow renaming devices in `/portal` to distinguish phones from tablets.
+
+4. **Revocation & Retention Semantics**
+   - When a user calls `DELETE /api/v1/devices/:id`, either cascade-delete that device's per-device rows and immediately recompute the affected 7-30 day rollups, or clear `primary_health_device_id` if the revoked device was primary and fall back to the next most active device.
+   - Reuse the existing daily Cron (`0 4 * * *`) to prune per-device rows older than `RETENTION_DAYS` (`30`).
