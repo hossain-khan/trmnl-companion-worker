@@ -1,8 +1,14 @@
-import type { D1Migration } from "@cloudflare/vitest-pool-workers/config";
-import type { Env } from "../src/env.js";
+import type { Env as AppEnv } from "../src/env.js";
 
-declare module "cloudflare:test" {
-  interface ProvidedEnv extends Env {
-    TEST_MIGRATIONS: D1Migration[];
+interface TestD1Migration {
+  name: string;
+  queries: string[];
+}
+
+declare global {
+  namespace Cloudflare {
+    interface Env extends AppEnv {
+      TEST_MIGRATIONS: TestD1Migration[];
+    }
   }
 }
