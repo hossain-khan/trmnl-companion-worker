@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { getCookie } from "hono/cookie";
 import type { AppContextEnv, AppRuntimeDeps } from "../env.js";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "../lib/crypto.js";
-import { COMPANION_FAVICON_SVG, ICONS, TRMNL_THEME_CSS } from "../portal/theme.js";
+import { COMPANION_FAVICON_SVG, ICONS, TRMNL_THEME_CSS, WORKS_WITH_TRMNL_BADGE_HTML } from "../portal/theme.js";
 
 const APP_FLOW_STEPS = [
   {
@@ -41,8 +41,6 @@ const APP_FLOW_STEPS = [
     slug: "05-verify-payload",
   },
 ] as const;
-
-const TRMNL_PLUGIN_URL = "https://trmnl.com";
 
 const PAGE_CSP =
   "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'";
@@ -175,12 +173,12 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
     </main>
 
     <footer class="site-footer">
-      <span>TRMNL Companion - Private Wellbeing Sync</span>
       <nav class="footer-links" aria-label="Footer">
+        <span>TRMNL Companion - Private Wellbeing Sync</span>
         <a href="/docs">Setup &amp; Privacy Guide</a>
         <a href="/healthz">Status</a>
-        <a href="${TRMNL_PLUGIN_URL}">trmnl.com</a>
       </nav>
+      ${WORKS_WITH_TRMNL_BADGE_HTML}
     </footer>
   </div>
 </body>
@@ -312,8 +310,11 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
     </main>
 
     <footer class="site-footer">
-      <span>TRMNL Companion · Private Wellbeing Sync</span>
-      ${footerLink}
+      <nav class="footer-links" aria-label="Footer">
+        <span>TRMNL Companion · Private Wellbeing Sync</span>
+        ${footerLink}
+      </nav>
+      ${WORKS_WITH_TRMNL_BADGE_HTML}
     </footer>
   </div>
   ${lightboxesHtml}

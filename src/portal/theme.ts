@@ -1025,6 +1025,24 @@ export const TRMNL_THEME_CSS = `
     flex-wrap: wrap;
   }
 
+  .works-with-badge {
+    display: inline-flex;
+    align-items: center;
+    line-height: 0;
+    border-radius: 6px;
+    transition: opacity 160ms ease, transform 160ms ease;
+  }
+
+  .works-with-badge:hover {
+    opacity: 0.88;
+  }
+
+  .works-with-badge img {
+    display: block;
+    height: 30px;
+    width: auto;
+  }
+
   /* Canonical visually-hidden utility (keeps inputs accessible to keyboard & screen readers) */
   .visually-hidden {
     position: absolute;
@@ -1415,6 +1433,13 @@ export const COMPANION_FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" vi
     <circle class="ink" cx="338" cy="336" r="88"/>
   </g>
 </svg>`;
+
+export const WORKS_WITH_TRMNL_BADGE_HTML = `<a class="works-with-badge" href="https://trmnl.com" rel="noopener" aria-label="Works with TRMNL">
+  <picture>
+    <source srcset="/assets/trmnl-badge-works-with-light.svg" media="(prefers-color-scheme: dark)">
+    <img src="/assets/trmnl-badge-works-with-dark.svg" alt="Works with TRMNL" height="30" decoding="async">
+  </picture>
+</a>`;
 
 export const ICONS = {
   /** Official TRMNL Companion heart + glyph mark */

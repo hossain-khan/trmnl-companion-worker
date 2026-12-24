@@ -1,7 +1,7 @@
 import { escapeHtml } from "../lib/http.js";
 import type { AccountRow } from "../repositories/accounts.js";
 import type { PublicDeviceSummary } from "../repositories/devices.js";
-import { ICONS, TRMNL_THEME_CSS } from "./theme.js";
+import { ICONS, TRMNL_THEME_CSS, WORKS_WITH_TRMNL_BADGE_HTML } from "./theme.js";
 
 export interface PortalRenderModel {
   account: AccountRow;
@@ -274,8 +274,11 @@ export function renderPortalPage(model: PortalRenderModel): string {
     </main>
 
     <footer class="site-footer">
-      <span>TRMNL Companion · Private Wellbeing Sync</span>
-      <a href="/docs">Documentation</a>
+      <nav class="footer-links" aria-label="Footer">
+        <span>TRMNL Companion · Private Wellbeing Sync</span>
+        <a href="/docs">Documentation</a>
+      </nav>
+      ${WORKS_WITH_TRMNL_BADGE_HTML}
     </footer>
   </div>
 </body>
