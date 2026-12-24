@@ -181,19 +181,23 @@ describe("lib/trmnl-oauth", () => {
     ).rejects.toThrow(/timed out/);
 
     const slowBodyFetch: typeof fetch = async (_input, init) => {
-      const stalledStream = new ReadableStream<Uint8Array>({
-        start(controller) {
-          init?.signal?.addEventListener("abort", () => {
-            const err = new Error("Aborted");
-            err.name = "AbortError";
-            controller.error(err);
-          });
-        },
-      });
-      return new Response(stalledStream, {
+      const response = new Response("", {
         status: 200,
         headers: { "Content-Type": "application/json" },
       });
+      response.json = () =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener(
+            "abort",
+            () => {
+              const err = new Error("Aborted");
+              err.name = "AbortError";
+              reject(err);
+            },
+            { once: true },
+          );
+        });
+      return response;
     };
     await expect(
       exchangeInstallCode("code1", "https://trmnl.test", slowBodyFetch, 20),

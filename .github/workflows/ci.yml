@@ -19,6 +19,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Audit production dependencies
+        run: npm audit --omit=dev
+      - name: Audit development dependencies
+        run: npm audit
+        continue-on-error: true
       - run: npm run check
       - name: Verify Cloudflare Worker bundle
         run: npx wrangler deploy --dry-run
