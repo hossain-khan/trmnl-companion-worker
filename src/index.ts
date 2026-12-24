@@ -34,12 +34,13 @@ export function createApp(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> {
   });
 
   app.onError((_err, c) => {
+    const isApi = new URL(c.req.url).pathname.startsWith("/api/");
     logStructured({
       event: "unhandled_error",
-      route: new URL(c.req.url).pathname,
+      route: isApi ? "/api/*" : "web",
       status: 500,
     });
-    if (new URL(c.req.url).pathname.startsWith("/api/")) {
+    if (isApi) {
       return apiError(c, 500, "INTERNAL_ERROR", "An unexpected error occurred.");
     }
     return c.text("Internal Server Error", 500);

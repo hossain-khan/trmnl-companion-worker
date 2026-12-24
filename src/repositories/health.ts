@@ -45,11 +45,12 @@ export async function upsertHealthSync(
     cutoffDate: string;
     nowIso: string;
   },
-): Promise<void> {
+): Promise<boolean> {
   const { accountId, deviceId, payload, cutoffDate, nowIso } = params;
   const statements: D1PreparedStatement[] = [];
 
-  // Optional 7-day seed for prior days (oldest -> yesterday); does not overwrite richer existing rows
+  // Optional 7-day seed for prior days (oldest -> yesterday); does not overwrite richer existing rows.
+  // Every write checks commit-time active device ownership so a concurrent wipe/revoke leaves no rows.
   const last7 = payload.steps?.last7Days;
   if (last7 && last7.length > 1) {
     const len = last7.length;
@@ -62,18 +63,19 @@ export async function upsertHealthSync(
           db
             .prepare(
               `INSERT INTO health_daily (account_id, date, steps, updated_at)
-               VALUES (?, ?, ?, ?)
+               SELECT ?, ?, ?, ?
+               WHERE EXISTS (SELECT 1 FROM devices WHERE id = ? AND account_id = ?)
                ON CONFLICT(account_id, date) DO UPDATE SET
                  steps = COALESCE(health_daily.steps, excluded.steps),
                  updated_at = excluded.updated_at`,
             )
-            .bind(accountId, pastDate, pastSteps, nowIso),
+            .bind(accountId, pastDate, pastSteps, nowIso, deviceId, accountId),
         );
       }
     }
   }
 
-  // Upsert today's full health snapshot
+  // Upsert today's full health snapshot (guarded by active device ownership)
   const workoutsJson = payload.workouts ? JSON.stringify(payload.workouts) : null;
   statements.push(
     db
@@ -83,7 +85,9 @@ export async function upsertHealthSync(
           sleep_total_min, sleep_awake_min, sleep_light_min, sleep_deep_min, sleep_rem_min,
           hr_resting_bpm, hr_min_bpm, hr_max_bpm, hr_avg_bpm, hr_peak_bpm,
           hrv_rmssd_ms, spo2_percent, respiratory_rate_bpm, workouts_json, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        )
+        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+        WHERE EXISTS (SELECT 1 FROM devices WHERE id = ? AND account_id = ?)
         ON CONFLICT(account_id, date) DO UPDATE SET
           steps = COALESCE(excluded.steps, health_daily.steps),
           active_calories_kcal = COALESCE(excluded.active_calories_kcal, health_daily.active_calories_kcal),
@@ -129,14 +133,20 @@ export async function upsertHealthSync(
         payload.respiratoryRateBpm ?? null,
         workoutsJson,
         nowIso,
+        deviceId,
+        accountId,
       ),
   );
 
-  // Rolling retention prune
+  // Rolling retention prune (guarded by active device ownership)
   statements.push(
     db
-      .prepare("DELETE FROM health_daily WHERE account_id = ? AND date < ?")
-      .bind(accountId, cutoffDate),
+      .prepare(
+        `DELETE FROM health_daily
+         WHERE account_id = ? AND date < ?
+           AND EXISTS (SELECT 1 FROM devices WHERE id = ? AND account_id = ?)`,
+      )
+      .bind(accountId, cutoffDate, deviceId, accountId),
   );
 
   // Touch device last_sync metadata (accumulate all synced sources without duplicates)
@@ -150,12 +160,14 @@ export async function upsertHealthSync(
                WHEN instr(',' || last_sync_src || ',', ',health,') > 0 THEN last_sync_src
                ELSE last_sync_src || ',health'
              END
-         WHERE id = ?`,
+         WHERE id = ? AND account_id = ?`,
       )
-      .bind(nowIso, deviceId),
+      .bind(nowIso, deviceId, accountId),
   );
 
-  await db.batch(statements);
+  const results = await db.batch(statements);
+  const deviceTouchResult = results[results.length - 1];
+  return (deviceTouchResult?.meta.changes ?? 0) > 0;
 }
 
 /**

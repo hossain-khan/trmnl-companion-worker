@@ -37,12 +37,12 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
 
     // 1. GET /install
     const installRes = await app.request(
-      "https://companion.example/install?code=auth_code_1&installation_callback_url=https%3A%2F%2Ftrmnl.com%2Fcallback",
+      "https://companion.example/install?code=auth_code_1&installation_callback_url=https%3A%2F%2Ftrmnl.example.test%2Fcallback",
       { method: "GET" },
       env,
     );
     expect(installRes.status).toBe(302);
-    expect(installRes.headers.get("Location")).toBe("https://trmnl.com/callback");
+    expect(installRes.headers.get("Location")).toBe("https://trmnl.example.test/callback");
 
     // 2. POST /webhook/installed
     const installedRes = await app.request(
@@ -560,7 +560,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
       nowMs: () => FIXED_NOW_MS,
     });
     const pendingInstall = await pendingApp.request(
-      "https://wellbeing.trmnl.us/install?code=abc&installation_callback_url=https%3A%2F%2Ftrmnl.com%2Fcallback",
+      "https://wellbeing.trmnl.us/install?code=abc&installation_callback_url=https%3A%2F%2Ftrmnl.example.test%2Fcallback",
       { method: "GET" },
       env,
     );

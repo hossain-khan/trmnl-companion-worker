@@ -14,7 +14,10 @@ import {
   extractBearerToken,
   isSafeRedirectUrl,
   logStructured,
+  readJsonWithLimit,
+  readTextWithLimit,
 } from "../lib/http.js";
+import { createRateLimitMiddleware, getClientIpHash } from "../middleware/rate-limit.js";
 import {
   exchangeInstallCode,
   JwtVerificationError,
@@ -67,20 +70,32 @@ function renderSimpleErrorHtml(title: string, message: string): string {
 </html>`;
 }
 
+const WEBHOOK_INSTALLED_MAX_BYTES = 4096; // 4 KB
+const WEBHOOK_UNINSTALLED_MAX_BYTES = 2048; // 2 KB
+
 export function createTrmnlRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> {
   const fetchImpl = deps.fetchImpl ?? fetch;
   const nowMs = deps.nowMs ?? (() => Date.now());
   const router = new Hono<AppContextEnv>();
 
+  const installRateLimit = createRateLimitMiddleware({
+    scope: "install",
+    limit: 15,
+    windowSeconds: 60,
+    keyExtractor: (c) => getClientIpHash(c.req.raw),
+    nowMs,
+  });
+
   /**
    * 1. TRMNL Installation URL
    * GET /install?code=...&installation_callback_url=...
    */
-  router.get("/install", async (c) => {
+  router.get("/install", installRateLimit, async (c) => {
+    c.header("Cache-Control", "no-store");
     const code = c.req.query("code") ?? "";
     const callbackUrl = c.req.query("installation_callback_url") ?? "";
 
-    if (!code || !callbackUrl || !isSafeRedirectUrl(callbackUrl)) {
+    if (!code || !callbackUrl || !isSafeRedirectUrl(callbackUrl, c.env.TRMNL_BASE_URL)) {
       return c.html(
         renderSimpleErrorHtml(
           "Invalid Installation Request",
@@ -129,32 +144,41 @@ export function createTrmnlRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv
       return apiError(c, 401, "UNAUTHORIZED", "Missing Authorization Bearer token.");
     }
 
-    let body: {
+    // Authenticate against a pending or linked installation created by GET /install before reading body.
+    const accessTokenHash = await sha256Hex(token);
+    const existingAccount = await findAccountByTokenHash(c.env.DB, accessTokenHash);
+    if (!existingAccount) {
+      logStructured({
+        event: "trmnl_webhook_installed_unmatched",
+        route: "/webhook/installed",
+        status: 401,
+      });
+      return apiError(c, 401, "UNAUTHORIZED", "Unknown TRMNL installation token.");
+    }
+
+    const parsedBody = await readJsonWithLimit(c.req.raw, WEBHOOK_INSTALLED_MAX_BYTES);
+    if (!parsedBody.ok) {
+      return apiError(c, parsedBody.status, parsedBody.code, parsedBody.message);
+    }
+    const body = parsedBody.data as {
       user?: {
         uuid?: unknown;
         plugin_setting_id?: unknown;
         time_zone_iana?: unknown;
       };
     };
-    try {
-      body = await c.req.json();
-    } catch {
-      return apiError(c, 400, "INVALID_JSON", "Malformed JSON body.");
-    }
 
-    const userUuid = typeof body.user?.uuid === "string" ? body.user.uuid.trim() : "";
+    const userUuid = typeof body?.user?.uuid === "string" ? body.user.uuid.trim() : "";
     if (!userUuid) {
       return apiError(c, 400, "VALIDATION_ERROR", "Missing user.uuid in webhook payload.");
     }
 
     const pluginSettingId =
-      typeof body.user?.plugin_setting_id === "number" ? body.user.plugin_setting_id : null;
+      typeof body?.user?.plugin_setting_id === "number" ? body.user.plugin_setting_id : null;
     const timezone =
-      typeof body.user?.time_zone_iana === "string" && body.user.time_zone_iana.trim()
+      typeof body?.user?.time_zone_iana === "string" && body.user.time_zone_iana.trim()
         ? body.user.time_zone_iana.trim().slice(0, 64)
         : "UTC";
-
-    const accessTokenHash = await sha256Hex(token);
 
     const linkResult = await linkAccountOnInstalledWebhook(c.env.DB, {
       accessTokenHash,
@@ -200,6 +224,7 @@ export function createTrmnlRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv
    * Verifies RS256 JWT, sets signed HttpOnly session cookie, and redirects to /portal.
    */
   router.get("/manage", async (c) => {
+    c.header("Cache-Control", "no-store");
     const uuid = c.req.query("uuid") ?? "";
     const jwt = c.req.query("jwt") ?? "";
 
@@ -315,7 +340,15 @@ export function createTrmnlRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv
       return apiError(c, 401, "UNAUTHORIZED", "Missing Authorization Bearer token.");
     }
 
-    const rawBody = await c.req.text();
+    const bodyResult = await readTextWithLimit(c.req.raw, WEBHOOK_UNINSTALLED_MAX_BYTES, {
+      allowEmpty: true,
+      requiredMediaType: "application/json",
+    });
+    if (!bodyResult.ok) {
+      return apiError(c, bodyResult.status, bodyResult.code, bodyResult.message);
+    }
+
+    const rawBody = bodyResult.text;
     let userUuid: string | undefined;
     if (rawBody.trim().length > 0) {
       let parsed: unknown;

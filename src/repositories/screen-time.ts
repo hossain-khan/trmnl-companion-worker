@@ -32,11 +32,12 @@ export async function upsertScreenTimeSync(
     cutoffDate: string;
     nowIso: string;
   },
-): Promise<void> {
+): Promise<boolean> {
   const { accountId, deviceId, payload, cutoffDate, nowIso } = params;
   const statements: D1PreparedStatement[] = [];
 
-  // Optional 7-day seed for prior days (oldest -> yesterday)
+  // Optional 7-day seed for prior days (oldest -> yesterday).
+  // Every write checks commit-time active device ownership so a concurrent wipe/revoke leaves no rows.
   const last7 = payload.screenTime.last7DaysMinutes;
   if (last7 && last7.length > 1) {
     const len = last7.length;
@@ -49,12 +50,13 @@ export async function upsertScreenTimeSync(
           db
             .prepare(
               `INSERT INTO screen_time_daily (account_id, date, total_minutes, updated_at)
-               VALUES (?, ?, ?, ?)
+               SELECT ?, ?, ?, ?
+               WHERE EXISTS (SELECT 1 FROM devices WHERE id = ? AND account_id = ?)
                ON CONFLICT(account_id, date) DO UPDATE SET
                  total_minutes = COALESCE(screen_time_daily.total_minutes, excluded.total_minutes),
                  updated_at = excluded.updated_at`,
             )
-            .bind(accountId, pastDate, pastMinutes, nowIso),
+            .bind(accountId, pastDate, pastMinutes, nowIso, deviceId, accountId),
         );
       }
     }
@@ -73,12 +75,13 @@ export async function upsertScreenTimeSync(
           db
             .prepare(
               `INSERT INTO screen_time_daily (account_id, date, total_minutes, unlocks, updated_at)
-               VALUES (?, ?, 0, ?, ?)
+               SELECT ?, ?, 0, ?, ?
+               WHERE EXISTS (SELECT 1 FROM devices WHERE id = ? AND account_id = ?)
                ON CONFLICT(account_id, date) DO UPDATE SET
                  unlocks = COALESCE(screen_time_daily.unlocks, excluded.unlocks),
                  updated_at = excluded.updated_at`,
             )
-            .bind(accountId, pastDate, pastUnlocks, nowIso),
+            .bind(accountId, pastDate, pastUnlocks, nowIso, deviceId, accountId),
         );
       }
     }
@@ -94,7 +97,9 @@ export async function upsertScreenTimeSync(
         `INSERT INTO screen_time_daily (
           account_id, date, total_minutes, unlocks, notifications_count,
           first_unlock_at, last_active_at, categories_json, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        )
+        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
+        WHERE EXISTS (SELECT 1 FROM devices WHERE id = ? AND account_id = ?)
         ON CONFLICT(account_id, date) DO UPDATE SET
           total_minutes = excluded.total_minutes,
           unlocks = COALESCE(excluded.unlocks, screen_time_daily.unlocks),
@@ -114,14 +119,20 @@ export async function upsertScreenTimeSync(
         payload.screenTime.lastActiveAt ?? null,
         categoriesJson,
         nowIso,
+        deviceId,
+        accountId,
       ),
   );
 
-  // Rolling retention prune
+  // Rolling retention prune (guarded by active device ownership)
   statements.push(
     db
-      .prepare("DELETE FROM screen_time_daily WHERE account_id = ? AND date < ?")
-      .bind(accountId, cutoffDate),
+      .prepare(
+        `DELETE FROM screen_time_daily
+         WHERE account_id = ? AND date < ?
+           AND EXISTS (SELECT 1 FROM devices WHERE id = ? AND account_id = ?)`,
+      )
+      .bind(accountId, cutoffDate, deviceId, accountId),
   );
 
   // Touch device last_sync metadata (accumulate all synced sources without duplicates)
@@ -135,12 +146,14 @@ export async function upsertScreenTimeSync(
                WHEN instr(',' || last_sync_src || ',', ',screen_time,') > 0 THEN last_sync_src
                ELSE last_sync_src || ',screen_time'
              END
-         WHERE id = ?`,
+         WHERE id = ? AND account_id = ?`,
       )
-      .bind(nowIso, deviceId),
+      .bind(nowIso, deviceId, accountId),
   );
 
-  await db.batch(statements);
+  const results = await db.batch(statements);
+  const deviceTouchResult = results[results.length - 1];
+  return (deviceTouchResult?.meta.changes ?? 0) > 0;
 }
 
 /**
