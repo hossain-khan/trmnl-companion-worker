@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import type { AppContextEnv } from "../env.js";
+import { ICONS, TRMNL_THEME_CSS } from "../portal/theme.js";
 
 export function createHealthcheckRoutes(): Hono<AppContextEnv> {
   const router = new Hono<AppContextEnv>();
@@ -24,30 +25,64 @@ export function createHealthcheckRoutes(): Hono<AppContextEnv> {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>TRMNL Companion — Documentation</title>
-  <style>
-    :root { color-scheme: light dark; }
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 680px; margin: 2.5rem auto; padding: 0 1rem; line-height: 1.6; }
-    h1 { font-size: 1.5rem; }
-    ol { padding-left: 1.25rem; }
-    code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: .9em; }
-  </style>
+  <style>${TRMNL_THEME_CSS}</style>
 </head>
 <body>
-  <h1>TRMNL Companion Plugin</h1>
-  <p>Displays opt-in daily Health Connect and Android Screen Time summaries on your TRMNL e-ink screen.</p>
-  <h2>How to Connect</h2>
-  <ol>
-    <li>Install this plugin in your TRMNL dashboard.</li>
-    <li>Open the plugin's <strong>Settings</strong> page to generate a single-use pairing QR code.</li>
-    <li>Scan the QR code in the <strong>TRMNL Companion</strong> Android app.</li>
-  </ol>
-  <h2>Privacy</h2>
-  <ul>
-    <li>Only aggregated daily summaries are stored (rolling 30-day retention).</li>
-    <li>Pairing codes and device tokens are stored only as SHA-256 hashes.</li>
-    <li>You can revoke any device or delete all synced data at any time from the settings portal, or uninstall the plugin to permanently erase your account.</li>
-  </ul>
+  <div class="page">
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark">${ICONS.display}</div>
+        <div class="brand-text">
+          <h1>TRMNL Companion Plugin</h1>
+          <p class="subtitle">Setup &amp; Privacy Guide</p>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="banner banner-info" role="note">
+        ${ICONS.checkCircle}
+        <span>Displays opt-in daily <strong>Health Connect</strong> and <strong>Android Screen Time</strong> summaries on your TRMNL e-ink display.</span>
+      </div>
+
+      <section class="card" aria-labelledby="connect-heading">
+        <div class="card-head">
+          <div class="icon-plate plate-sand">${ICONS.qr}</div>
+          <div class="card-head-text">
+            <h2 id="connect-heading">How to Connect</h2>
+            <p>Three quick steps to pair your Android phone</p>
+          </div>
+        </div>
+        <ol class="steps">
+          <li>Install this plugin from your TRMNL dashboard.</li>
+          <li>Open the plugin's <strong>Settings</strong> page to generate a single-use pairing QR code.</li>
+          <li>Scan the QR code in the <strong>TRMNL Companion</strong> Android app to start syncing.</li>
+        </ol>
+      </section>
+
+      <section class="card" aria-labelledby="privacy-heading">
+        <div class="card-head">
+          <div class="icon-plate plate-sage">${ICONS.shield}</div>
+          <div class="card-head-text">
+            <h2 id="privacy-heading">Privacy First</h2>
+            <p>Minimal retention and full user control</p>
+          </div>
+        </div>
+        <ul class="kv-list">
+          <li>Only aggregated daily summaries are stored with a rolling <strong>30-day</strong> retention window.</li>
+          <li>Pairing codes and Android device tokens are stored exclusively as <strong>SHA-256</strong> hashes.</li>
+          <li>You can revoke any device or erase all synced data at any time from the settings portal, or uninstall the plugin to permanently delete your account.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>TRMNL Companion · Private Wellbeing Sync</span>
+      <span class="tnum">wellbeing.trmnl.us</span>
+    </footer>
+  </div>
 </body>
 </html>`);
   });

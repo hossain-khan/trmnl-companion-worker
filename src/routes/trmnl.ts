@@ -35,6 +35,7 @@ import { renderEmptyViews } from "../views/empty.js";
 import { renderHealthViews } from "../views/health.js";
 import { renderPreviewScenario, type PreviewScenarioId } from "../views/preview-sample.js";
 import { renderScreenTimeViews } from "../views/screen-time.js";
+import { ICONS, TRMNL_THEME_CSS } from "../portal/theme.js";
 
 function renderSimpleErrorHtml(title: string, message: string): string {
   return `<!doctype html>
@@ -42,14 +43,25 @@ function renderSimpleErrorHtml(title: string, message: string): string {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escapeHtml(title)}</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 560px; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
-  </style>
+  <meta name="color-scheme" content="light dark">
+  <title>${escapeHtml(title)} — TRMNL Companion</title>
+  <style>${TRMNL_THEME_CSS}</style>
 </head>
 <body>
-  <h1>${escapeHtml(title)}</h1>
-  <p>${escapeHtml(message)}</p>
+  <div class="page">
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark">${ICONS.display}</div>
+        <div class="brand-text">
+          <h1>TRMNL Companion</h1>
+          <p class="subtitle">Android Wellbeing &amp; Display Settings</p>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="banner banner-err" role="alert">${ICONS.alertCircle}<div><strong>${escapeHtml(title)}</strong><br>${escapeHtml(message)}</div></div>
+    </main>
+  </div>
 </body>
 </html>`;
 }

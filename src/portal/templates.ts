@@ -1,6 +1,7 @@
 import { escapeHtml } from "../lib/http.js";
 import type { AccountRow } from "../repositories/accounts.js";
 import type { PublicDeviceSummary } from "../repositories/devices.js";
+import { ICONS, TRMNL_THEME_CSS } from "./theme.js";
 
 export interface PortalRenderModel {
   account: AccountRow;
@@ -16,136 +17,191 @@ export interface PortalRenderModel {
   trmnlReturnUrl?: string;
 }
 
+function formatSyncTimestamp(iso: string): string {
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return iso;
+  return `${iso.slice(0, 10)} · ${iso.slice(11, 16)} UTC`;
+}
+
+function formatSyncSource(src: string | null): string {
+  if (src === "health") return "Health Connect";
+  if (src === "screen_time") return "Screen Time";
+  return src ?? "Pending";
+}
+
 export function renderPortalPage(model: PortalRenderModel): string {
   const { account, devices, notice, error, pairing, trmnlReturnUrl } = model;
 
   const deviceRows =
     devices.length === 0
-      ? `<p class="muted">No Android devices paired yet. Generate a QR code below to pair TRMNL Companion.</p>`
+      ? `<div class="empty-state">No Android devices paired yet. Generate a single-use QR code above to connect <strong>TRMNL Companion</strong>.</div>`
       : `<ul class="device-list">${devices
-          .map(
-            (d) => `<li class="device-item">
-              <div>
-                <strong>${escapeHtml(d.device_name)}</strong>
-                <div class="muted small">
-                  Last sync: ${d.last_sync_at ? `${escapeHtml(d.last_sync_at)} (${escapeHtml(d.last_sync_src ?? "unknown")})` : "Never"}
+          .map((d) => {
+            const hasSynced = Boolean(d.last_sync_at);
+            const pill = hasSynced
+              ? `<span class="status-pill"><span class="dot" aria-hidden="true"></span>Synced</span>`
+              : `<span class="status-pill status-pill-muted"><span class="dot" aria-hidden="true"></span>Awaiting sync</span>`;
+            const detail = d.last_sync_at
+              ? `Last sync <span class="tnum">${escapeHtml(formatSyncTimestamp(d.last_sync_at))}</span> · ${escapeHtml(formatSyncSource(d.last_sync_src))}`
+              : "No data received yet";
+            return `<li class="device-item">
+              <div class="device-meta">
+                <div>
+                  <strong>${escapeHtml(d.device_name)}</strong>${pill}
+                  <div class="muted small">${detail}</div>
                 </div>
               </div>
               <form method="post" action="/portal/devices/${encodeURIComponent(d.id)}/revoke">
-                <button type="submit" class="btn btn-danger">Revoke</button>
+                <button type="submit" class="btn btn-danger btn-sm">Revoke</button>
               </form>
-            </li>`,
-          )
+            </li>`;
+          })
           .join("")}</ul>`;
 
   const pairingSection = pairing
     ? `<div class="qr-card">
-        <div class="qr-svg">${pairing.qrSvg}</div>
-        <div>
-          <p class="code-display">${escapeHtml(pairing.formattedCode)}</p>
-          <p class="muted small">Scan in <strong>TRMNL Companion</strong> or enter the code manually. Expires in ${pairing.expiresInMinutes} minutes and can only be used once.</p>
+        <div class="qr-svg" role="img" aria-label="Pairing QR code for ${escapeHtml(pairing.formattedCode)}">${pairing.qrSvg}</div>
+        <div class="qr-details">
+          <div class="code-plate">
+            <p class="code-display">${escapeHtml(pairing.formattedCode)}</p>
+          </div>
+          <p class="muted small">Scan this QR code in <strong>TRMNL Companion</strong> or enter the code manually. Expires in <span class="tnum">${pairing.expiresInMinutes}</span> minutes and can only be used once.</p>
           <p class="small"><a href="${escapeHtml(pairing.pairUri)}">Open directly in Android app</a></p>
         </div>
       </div>`
-    : `<p class="muted">Generate a single-use pairing QR code to connect your Android phone.</p>`;
+    : `<p class="muted small">Generate a single-use pairing QR code to securely link your Android phone without sharing any TRMNL credentials.</p>`;
+
+  const primaryPairBtnClass = pairing ? "btn btn-outline" : "btn btn-primary";
+  const saveBtnClass = pairing ? "btn btn-primary" : "btn btn-ink";
 
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>TRMNL Companion — Settings &amp; Pairing</title>
-  <style>
-    :root { color-scheme: light dark; }
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
-    header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #8884; padding-bottom: .75rem; margin-bottom: 1.5rem; }
-    h1 { font-size: 1.4rem; margin: 0; }
-    h2 { font-size: 1.1rem; margin: 0 0 .75rem; }
-    section { border: 1px solid #8884; border-radius: 10px; padding: 1.25rem; margin-bottom: 1.25rem; }
-    label { display: block; font-weight: 600; margin-top: .75rem; font-size: .9rem; }
-    input, select { width: 100%; box-sizing: border-box; padding: .5rem .65rem; margin-top: .25rem; border-radius: 6px; border: 1px solid #8886; font: inherit; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .75rem; }
-    .btn { display: inline-block; padding: .55rem 1rem; border-radius: 6px; border: 1px solid #000; background: #111; color: #fff; font-weight: 600; cursor: pointer; text-decoration: none; font-size: .9rem; }
-    .btn-secondary { background: transparent; color: inherit; border-color: #8888; }
-    .btn-danger { background: #b91c1c; border-color: #991b1b; color: #fff; }
-    .actions { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1rem; }
-    .banner { padding: .75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: .95rem; }
-    .banner-ok { background: #16a34a22; border: 1px solid #16a34a88; }
-    .banner-err { background: #dc262622; border: 1px solid #dc262688; }
-    .muted { opacity: .75; }
-    .small { font-size: .85rem; }
-    .device-list { list-style: none; padding: 0; margin: 0; }
-    .device-item { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid #8883; }
-    .device-item:last-child { border-bottom: none; }
-    .qr-card { display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; margin-top: .75rem; }
-    .qr-svg { width: 180px; height: 180px; background: #fff; padding: 8px; border-radius: 8px; border: 1px solid #8884; }
-    .qr-svg svg { width: 100%; height: 100%; display: block; }
-    .code-display { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 1.5rem; font-weight: 700; letter-spacing: .12em; margin: 0 0 .25rem; }
-  </style>
+  <style>${TRMNL_THEME_CSS}</style>
 </head>
 <body>
-  <header>
-    <h1>TRMNL Companion</h1>
-    ${trmnlReturnUrl ? `<a class="btn btn-secondary" href="${escapeHtml(trmnlReturnUrl)}">Return to TRMNL</a>` : ""}
-  </header>
-
-  ${notice ? `<div class="banner banner-ok">${escapeHtml(notice)}</div>` : ""}
-  ${error ? `<div class="banner banner-err">${escapeHtml(error)}</div>` : ""}
-
-  <section>
-    <h2>Display Preferences &amp; Goals</h2>
-    <form method="post" action="/portal/settings">
-      <label for="display_mode">Display Mode</label>
-      <select id="display_mode" name="display_mode">
-        <option value="combined" ${account.display_mode === "combined" ? "selected" : ""}>Combined Wellness (Health + Screen Time)</option>
-        <option value="health" ${account.display_mode === "health" ? "selected" : ""}>Health Connect Only</option>
-        <option value="screen_time" ${account.display_mode === "screen_time" ? "selected" : ""}>Screen Time Only</option>
-      </select>
-
-      <div class="grid">
-        <div>
-          <label for="step_goal">Daily Step Goal</label>
-          <input id="step_goal" name="step_goal" type="number" min="500" max="100000" value="${account.step_goal}" required>
-        </div>
-        <div>
-          <label for="sleep_goal_min">Sleep Goal (minutes)</label>
-          <input id="sleep_goal_min" name="sleep_goal_min" type="number" min="180" max="960" value="${account.sleep_goal_min}" required>
-        </div>
-        <div>
-          <label for="screen_goal_min">Screen Time Budget (minutes)</label>
-          <input id="screen_goal_min" name="screen_goal_min" type="number" min="15" max="1440" value="${account.screen_goal_min}" required>
+  <div class="page">
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark">${ICONS.display}</div>
+        <div class="brand-text">
+          <h1>TRMNL Companion</h1>
+          <p class="subtitle">Android Wellbeing &amp; Display Settings</p>
         </div>
       </div>
+      ${
+        trmnlReturnUrl
+          ? `<a class="btn btn-outline btn-sm" href="${escapeHtml(trmnlReturnUrl)}">Return to TRMNL ${ICONS.arrowRight}</a>`
+          : ""
+      }
+    </header>
 
-      <label for="timezone">Timezone (IANA)</label>
-      <input id="timezone" name="timezone" type="text" maxlength="64" value="${escapeHtml(account.timezone)}" required>
+    <main>
+      ${
+        notice
+          ? `<div class="banner banner-ok" role="status">${ICONS.checkCircle}<span>${escapeHtml(notice)}</span></div>`
+          : ""
+      }
+      ${
+        error
+          ? `<div class="banner banner-err" role="alert">${ICONS.alertCircle}<span>${escapeHtml(error)}</span></div>`
+          : ""
+      }
 
-      <div class="actions">
-        <button type="submit" class="btn">Save Settings</button>
-      </div>
-    </form>
-  </section>
+      <section class="card" aria-labelledby="pair-heading">
+        <div class="card-head">
+          <div class="icon-plate plate-rose">${ICONS.qr}</div>
+          <div class="card-head-text">
+            <h2 id="pair-heading">Pair Android Device</h2>
+            <p>One-time encrypted pairing code valid for 10 minutes</p>
+          </div>
+        </div>
+        ${pairingSection}
+        <form method="post" action="/portal/pair-code" class="actions">
+          <button type="submit" class="${primaryPairBtnClass}">${pairing ? "Generate Another Code" : "Generate New Pairing QR Code"}</button>
+        </form>
+      </section>
 
-  <section>
-    <h2>Pair Android Device</h2>
-    ${pairingSection}
-    <form method="post" action="/portal/pair-code" class="actions">
-      <button type="submit" class="btn">Generate New Pairing QR Code</button>
-    </form>
-  </section>
+      <section class="card" aria-labelledby="prefs-heading">
+        <div class="card-head">
+          <div class="icon-plate plate-sand">${ICONS.sliders}</div>
+          <div class="card-head-text">
+            <h2 id="prefs-heading">Display Preferences &amp; Goals</h2>
+            <p>Customize what appears on your TRMNL e-ink display</p>
+          </div>
+        </div>
+        <form method="post" action="/portal/settings" aria-labelledby="prefs-heading">
+          <div class="field">
+            <label for="display_mode">Display Mode</label>
+            <select id="display_mode" name="display_mode">
+              <option value="combined" ${account.display_mode === "combined" ? "selected" : ""}>Combined Wellness (Health + Screen Time)</option>
+              <option value="health" ${account.display_mode === "health" ? "selected" : ""}>Health Connect Only</option>
+              <option value="screen_time" ${account.display_mode === "screen_time" ? "selected" : ""}>Screen Time Only</option>
+            </select>
+          </div>
 
-  <section>
-    <h2>Paired Devices (${devices.length})</h2>
-    ${deviceRows}
-  </section>
+          <div class="field-grid">
+            <div class="field">
+              <label for="step_goal">Daily Step Goal</label>
+              <input id="step_goal" name="step_goal" type="number" inputmode="numeric" min="500" max="100000" value="${account.step_goal}" required>
+            </div>
+            <div class="field">
+              <label for="sleep_goal_min">Sleep Goal (min)</label>
+              <input id="sleep_goal_min" name="sleep_goal_min" type="number" inputmode="numeric" min="180" max="960" value="${account.sleep_goal_min}" required>
+            </div>
+            <div class="field">
+              <label for="screen_goal_min">Screen Budget (min)</label>
+              <input id="screen_goal_min" name="screen_goal_min" type="number" inputmode="numeric" min="15" max="1440" value="${account.screen_goal_min}" required>
+            </div>
+          </div>
 
-  <section>
-    <h2>Privacy &amp; Data Control</h2>
-    <p class="muted small">Synced daily summaries are automatically pruned after 30 days. You can immediately erase all synced metrics and revoke all paired devices below without uninstalling the TRMNL plugin.</p>
-    <form method="post" action="/portal/data/delete" class="actions">
-      <button type="submit" class="btn btn-danger">Delete All Synced Data &amp; Unpair Devices</button>
-    </form>
-  </section>
+          <div class="field">
+            <label for="timezone">Timezone (IANA)</label>
+            <input id="timezone" name="timezone" type="text" maxlength="64" autocorrect="off" autocapitalize="none" spellcheck="false" value="${escapeHtml(account.timezone)}" aria-describedby="tz-hint" required>
+            <span id="tz-hint" class="hint">Example: America/New_York, Europe/London, UTC</span>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="${saveBtnClass}">Save Settings</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="devices-heading">
+        <div class="card-head">
+          <div class="icon-plate plate-lavender">${ICONS.phone}</div>
+          <div class="card-head-text">
+            <h2 id="devices-heading">Paired Devices (<span class="tnum">${devices.length}</span>)</h2>
+            <p>Revoking a device immediately invalidates its sync token</p>
+          </div>
+        </div>
+        ${deviceRows}
+      </section>
+
+      <section class="card" aria-labelledby="privacy-heading">
+        <div class="card-head">
+          <div class="icon-plate plate-sage">${ICONS.shield}</div>
+          <div class="card-head-text">
+            <h2 id="privacy-heading">Privacy &amp; Data Control</h2>
+            <p>Rolling 30-day retention · hashed tokens · zero telemetry logs</p>
+          </div>
+        </div>
+        <p class="muted small">Synced daily summaries are automatically pruned after 30 days. You can immediately erase all synced metrics and revoke all paired devices below without uninstalling the TRMNL plugin.</p>
+        <form method="post" action="/portal/data/delete" class="actions">
+          <button type="submit" class="btn btn-danger">Delete All Synced Data &amp; Unpair Devices</button>
+        </form>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>TRMNL Companion · Private Wellbeing Sync</span>
+      <a href="/docs">Documentation</a>
+    </footer>
+  </div>
 </body>
 </html>`;
 }

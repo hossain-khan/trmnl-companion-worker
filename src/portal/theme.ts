@@ -1,0 +1,728 @@
+/**
+ * Shared TRMNL Companion web design system (zero client JS, strict CSP compatible).
+ * Palette, typography, shapes, and "Line-and-Stop" status banners align with
+ * the Android companion app's docs/DESIGN.md (Warm Paper light / Obsidian dark).
+ */
+export const TRMNL_THEME_CSS = `
+  :root {
+    /* Raw light tokens (Warm Paper & Charcoal Ink) */
+    --bg-light: #F2EFE9;
+    --surface-light: #F6F4F0;
+    --surface-inset-light: #EBE7DF;
+    --surface-bone-light: #E3E1DC;
+    --ink-heading-light: #22201E;
+    --ink-body-light: #3D3D3E;
+    --ink-muted-light: #5E5D5B;
+    --hairline-light: rgba(72, 68, 62, 0.18);
+    --hairline-strong-light: rgba(72, 68, 62, 0.34);
+    --primary-light: #E05B44;
+    --primary-hover-light: #CE4B35;
+    --on-primary-light: #FFFFFF;
+    --link-light: #B23A26;
+    --secondary-btn-light: #22201E;
+    --on-secondary-btn-light: #F6F1EA;
+    --code-plate-light: #DCE3D2;
+    --code-ink-light: #1C261B;
+    --ok-bg-light: #D8EDCE;
+    --ok-ink-light: #215513;
+    --err-bg-light: #F7DFDB;
+    --err-ink-light: #7A272B;
+    --info-bg-light: #DFE6F3;
+    --info-ink-light: #113CA1;
+    --danger-bg-light: transparent;
+    --danger-border-light: rgba(178, 58, 38, 0.45);
+    --danger-ink-light: #9E262A;
+    --danger-hover-light: #F7DFDB;
+    --focus-light: #E05B44;
+    --scroll-track-light: #EBE7DF;
+    --scroll-thumb-light: #8A867E;
+
+    /* Raw dark tokens (Obsidian & Warm Cream) */
+    --bg-dark: #161615;
+    --surface-dark: #1E1D1C;
+    --surface-inset-dark: #282726;
+    --surface-bone-dark: #322D28;
+    --ink-heading-dark: #EFEBE4;
+    --ink-body-dark: #DEDAD2;
+    --ink-muted-dark: #B0AAA0;
+    --hairline-dark: rgba(239, 235, 228, 0.14);
+    --hairline-strong-dark: rgba(239, 235, 228, 0.28);
+    --primary-dark: #FF8A75;
+    --primary-hover-dark: #FF9E8C;
+    --on-primary-dark: #3D0E06;
+    --link-dark: #FF9E8C;
+    --secondary-btn-dark: #EFEBE4;
+    --on-secondary-btn-dark: #22201E;
+    --code-plate-dark: #232C26;
+    --code-ink-dark: #DCE3D2;
+    --ok-bg-dark: #1F2E1B;
+    --ok-ink-dark: #A7E095;
+    --err-bg-dark: #381E20;
+    --err-ink-dark: #FFB4AB;
+    --info-bg-dark: #1C263B;
+    --info-ink-dark: #A9C4FF;
+    --danger-bg-dark: transparent;
+    --danger-border-dark: rgba(255, 180, 171, 0.42);
+    --danger-ink-dark: #FFB4AB;
+    --danger-hover-dark: #381E20;
+    --focus-dark: #FF8A75;
+    --scroll-track-dark: #1E1D1C;
+    --scroll-thumb-dark: #6E6A63;
+
+    /* Locked section accent plates */
+    --sec-sand: #D9C3A0;
+    --sec-lavender: #CDC6DD;
+    --sec-rose: #D4B5A8;
+    --sec-sage: #B8B7A2;
+    --sec-icon-ink: #22201E;
+
+    /* Semantic status rails */
+    --rail-ok: #469633;
+    --rail-err: #CF5054;
+    --rail-info: #3674FF;
+
+    /* Active semantic tokens (fallback defaults to light) */
+    --bg: var(--bg-light);
+    --surface: var(--surface-light);
+    --surface-inset: var(--surface-inset-light);
+    --surface-bone: var(--surface-bone-light);
+    --ink-heading: var(--ink-heading-light);
+    --ink-body: var(--ink-body-light);
+    --ink-muted: var(--ink-muted-light);
+    --hairline: var(--hairline-light);
+    --hairline-strong: var(--hairline-strong-light);
+    --primary: var(--primary-light);
+    --primary-hover: var(--primary-hover-light);
+    --on-primary: var(--on-primary-light);
+    --link: var(--link-light);
+    --secondary-btn: var(--secondary-btn-light);
+    --on-secondary-btn: var(--on-secondary-btn-light);
+    --code-plate: var(--code-plate-light);
+    --code-ink: var(--code-ink-light);
+    --ok-bg: var(--ok-bg-light);
+    --ok-ink: var(--ok-ink-light);
+    --err-bg: var(--err-bg-light);
+    --err-ink: var(--err-ink-light);
+    --info-bg: var(--info-bg-light);
+    --info-ink: var(--info-ink-light);
+    --danger-bg: var(--danger-bg-light);
+    --danger-border: var(--danger-border-light);
+    --danger-ink: var(--danger-ink-light);
+    --danger-hover: var(--danger-hover-light);
+    --focus: var(--focus-light);
+    --scroll-track: var(--scroll-track-light);
+    --scroll-thumb: var(--scroll-thumb-light);
+
+    --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    color-scheme: light dark;
+    accent-color: var(--primary);
+    scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: var(--bg-dark);
+      --surface: var(--surface-dark);
+      --surface-inset: var(--surface-inset-dark);
+      --surface-bone: var(--surface-bone-dark);
+      --ink-heading: var(--ink-heading-dark);
+      --ink-body: var(--ink-body-dark);
+      --ink-muted: var(--ink-muted-dark);
+      --hairline: var(--hairline-dark);
+      --hairline-strong: var(--hairline-strong-dark);
+      --primary: var(--primary-dark);
+      --primary-hover: var(--primary-hover-dark);
+      --on-primary: var(--on-primary-dark);
+      --link: var(--link-dark);
+      --secondary-btn: var(--secondary-btn-dark);
+      --on-secondary-btn: var(--on-secondary-btn-dark);
+      --code-plate: var(--code-plate-dark);
+      --code-ink: var(--code-ink-dark);
+      --ok-bg: var(--ok-bg-dark);
+      --ok-ink: var(--ok-ink-dark);
+      --err-bg: var(--err-bg-dark);
+      --err-ink: var(--err-ink-dark);
+      --info-bg: var(--info-bg-dark);
+      --info-ink: var(--info-ink-dark);
+      --danger-bg: var(--danger-bg-dark);
+      --danger-border: var(--danger-border-dark);
+      --danger-ink: var(--danger-ink-dark);
+      --danger-hover: var(--danger-hover-dark);
+      --focus: var(--focus-dark);
+      --scroll-track: var(--scroll-track-dark);
+      --scroll-thumb: var(--scroll-thumb-dark);
+    }
+  }
+
+  @supports (color: light-dark(white, black)) {
+    :root {
+      --bg: light-dark(var(--bg-light), var(--bg-dark));
+      --surface: light-dark(var(--surface-light), var(--surface-dark));
+      --surface-inset: light-dark(var(--surface-inset-light), var(--surface-inset-dark));
+      --surface-bone: light-dark(var(--surface-bone-light), var(--surface-bone-dark));
+      --ink-heading: light-dark(var(--ink-heading-light), var(--ink-heading-dark));
+      --ink-body: light-dark(var(--ink-body-light), var(--ink-body-dark));
+      --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+      --hairline: light-dark(var(--hairline-light), var(--hairline-dark));
+      --hairline-strong: light-dark(var(--hairline-strong-light), var(--hairline-strong-dark));
+      --primary: light-dark(var(--primary-light), var(--primary-dark));
+      --primary-hover: light-dark(var(--primary-hover-light), var(--primary-hover-dark));
+      --on-primary: light-dark(var(--on-primary-light), var(--on-primary-dark));
+      --link: light-dark(var(--link-light), var(--link-dark));
+      --secondary-btn: light-dark(var(--secondary-btn-light), var(--secondary-btn-dark));
+      --on-secondary-btn: light-dark(var(--on-secondary-btn-light), var(--on-secondary-btn-dark));
+      --code-plate: light-dark(var(--code-plate-light), var(--code-plate-dark));
+      --code-ink: light-dark(var(--code-ink-light), var(--code-ink-dark));
+      --ok-bg: light-dark(var(--ok-bg-light), var(--ok-bg-dark));
+      --ok-ink: light-dark(var(--ok-ink-light), var(--ok-ink-dark));
+      --err-bg: light-dark(var(--err-bg-light), var(--err-bg-dark));
+      --err-ink: light-dark(var(--err-ink-light), var(--err-ink-dark));
+      --info-bg: light-dark(var(--info-bg-light), var(--info-bg-dark));
+      --info-ink: light-dark(var(--info-ink-light), var(--info-ink-dark));
+      --danger-bg: light-dark(var(--danger-bg-light), var(--danger-bg-dark));
+      --danger-border: light-dark(var(--danger-border-light), var(--danger-border-dark));
+      --danger-ink: light-dark(var(--danger-ink-light), var(--danger-ink-dark));
+      --danger-hover: light-dark(var(--danger-hover-light), var(--danger-hover-dark));
+      --focus: light-dark(var(--focus-light), var(--focus-dark));
+      --scroll-track: light-dark(var(--scroll-track-light), var(--scroll-track-dark));
+      --scroll-thumb: light-dark(var(--scroll-thumb-light), var(--scroll-thumb-dark));
+    }
+  }
+
+  @media (forced-colors: active) {
+    :root {
+      --bg: Canvas;
+      --surface: Canvas;
+      --surface-inset: Canvas;
+      --surface-bone: Canvas;
+      --ink-heading: CanvasText;
+      --ink-body: CanvasText;
+      --ink-muted: GrayText;
+      --hairline: ButtonBorder;
+      --hairline-strong: CanvasText;
+      --primary: Highlight;
+      --on-primary: HighlightText;
+      --link: LinkText;
+      --secondary-btn: ButtonFace;
+      --on-secondary-btn: ButtonText;
+      --focus: Highlight;
+    }
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--ink-body);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 2rem 1rem 3.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .page {
+      padding: 2.75rem 1.5rem 4rem;
+    }
+  }
+
+  /* Header */
+  .site-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--hairline);
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    display: grid;
+    place-items: center;
+    color: var(--ink-heading);
+    flex-shrink: 0;
+  }
+
+  .brand-text h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--ink-heading);
+  }
+
+  .brand-text .subtitle {
+    margin: 0.1rem 0 0;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+
+  /* Paper Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .card {
+      padding: 1.5rem;
+    }
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .card-head-text h2 {
+    margin: 0;
+    font-size: 1.075rem;
+    font-weight: 550;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    color: var(--ink-heading);
+  }
+
+  .card-head-text p {
+    margin: 0.15rem 0 0;
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+  }
+
+  .icon-plate {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    color: var(--sec-icon-ink);
+    flex-shrink: 0;
+  }
+
+  .plate-sand { background: var(--sec-sand); }
+  .plate-rose { background: var(--sec-rose); }
+  .plate-lavender { background: var(--sec-lavender); }
+  .plate-sage { background: var(--sec-sage); }
+
+  /* Typography helpers */
+  p { margin: 0 0 0.75rem; }
+  p:last-child { margin-bottom: 0; }
+  .muted { color: var(--ink-muted); }
+  .small { font-size: 0.875rem; }
+  .tnum { font-variant-numeric: tabular-nums lining-nums; }
+
+  a {
+    color: var(--link);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background: var(--code-plate);
+    color: var(--code-ink);
+    padding: 0.12rem 0.38rem;
+    border-radius: 6px;
+  }
+
+  /* "Line-and-Stop" Status Banners */
+  .banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    margin-bottom: 1.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .banner svg {
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .banner-ok {
+    background: var(--ok-bg);
+    color: var(--ok-ink);
+    border-inline-start: 3px solid var(--rail-ok);
+  }
+
+  .banner-err {
+    background: var(--err-bg);
+    color: var(--err-ink);
+    border-inline-start: 3px solid var(--rail-err);
+  }
+
+  .banner-info {
+    background: var(--info-bg);
+    color: var(--info-ink);
+    border-inline-start: 3px solid var(--rail-info);
+  }
+
+  /* Forms & Controls */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 1rem;
+  }
+
+  .field-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+  }
+
+  .field-grid .field {
+    margin-bottom: 0;
+  }
+
+  label {
+    font-size: 0.875rem;
+    font-weight: 550;
+    color: var(--ink-heading);
+  }
+
+  .hint {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  input, select {
+    width: 100%;
+    min-height: 46px;
+    padding: 0.6rem 0.85rem;
+    border-radius: 12px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface-inset);
+    color: var(--ink-heading);
+    font: inherit;
+    font-size: max(1rem, 1em);
+    font-variant-numeric: tabular-nums lining-nums;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  input:hover, select:hover {
+    border-color: var(--ink-muted);
+  }
+
+  input:user-invalid, select:user-invalid {
+    border-color: var(--rail-err);
+  }
+
+  select, select::picker(select) {
+    appearance: base-select;
+  }
+
+  select::picker(select) {
+    background: var(--surface);
+    color: var(--ink-heading);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 12px;
+    padding: 0.35rem;
+  }
+
+  select option {
+    padding: 0.5rem 0.65rem;
+    border-radius: 8px;
+    color: var(--ink-heading);
+  }
+
+  select option:hover {
+    background: var(--surface-inset);
+  }
+
+  /* Focus ring */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Pill Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0.55rem 1.25rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font: inherit;
+    font-size: 0.925rem;
+    font-weight: 550;
+    letter-spacing: -0.005em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+    white-space: nowrap;
+  }
+
+  .btn:active {
+    transform: scale(0.985);
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-hover);
+  }
+
+  .btn-ink {
+    background: var(--secondary-btn);
+    color: var(--on-secondary-btn);
+  }
+
+  .btn-ink:hover {
+    opacity: 0.92;
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--ink-heading);
+    border-color: var(--hairline-strong);
+  }
+
+  .btn-outline:hover {
+    background: var(--surface-inset);
+  }
+
+  .btn-danger {
+    background: var(--danger-bg);
+    color: var(--danger-ink);
+    border-color: var(--danger-border);
+  }
+
+  .btn-danger:hover {
+    background: var(--danger-hover);
+    border-color: var(--rail-err);
+  }
+
+  .btn-sm {
+    min-height: 38px;
+    padding: 0.35rem 0.95rem;
+    font-size: 0.85rem;
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 1.15rem;
+  }
+
+  /* Pairing QR & Sage Code Plate */
+  .qr-card {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 1rem;
+    border-radius: 14px;
+    background: var(--surface-inset);
+    border: 1px solid var(--hairline);
+  }
+
+  .qr-svg {
+    width: 172px;
+    height: 172px;
+    background: #FFFFFF;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(72, 68, 62, 0.14);
+    flex-shrink: 0;
+  }
+
+  .qr-svg svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .qr-details {
+    flex: 1;
+    min-width: 210px;
+  }
+
+  .code-plate {
+    display: inline-block;
+    background: var(--code-plate);
+    color: var(--code-ink);
+    padding: 0.45rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--hairline);
+    margin: 0 0 0.65rem;
+  }
+
+  .code-display {
+    font-family: var(--font-mono);
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    font-variant-numeric: tabular-nums lining-nums;
+    margin: 0;
+  }
+
+  /* Device List */
+  .device-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .device-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--hairline);
+    flex-wrap: wrap;
+  }
+
+  .device-item:first-child {
+    padding-top: 0.15rem;
+  }
+
+  .device-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0.15rem;
+  }
+
+  .device-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 550;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: var(--ok-bg);
+    color: var(--ok-ink);
+    margin-inline-start: 0.4rem;
+    vertical-align: middle;
+  }
+
+  .status-pill-muted {
+    background: var(--surface-inset);
+    color: var(--ink-muted);
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  .empty-state {
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: var(--surface-inset);
+    border: 1px dashed var(--hairline-strong);
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+  }
+
+  /* Footer */
+  .site-footer {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    font-size: 0.825rem;
+    color: var(--ink-muted);
+  }
+
+  /* Steps list for /docs */
+  .steps {
+    padding-inline-start: 1.25rem;
+    margin: 0.5rem 0 0;
+  }
+
+  .steps li {
+    margin-bottom: 0.55rem;
+    padding-inline-start: 0.25rem;
+  }
+
+  .steps li:last-child {
+    margin-bottom: 0;
+  }
+
+  .kv-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .kv-list li {
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .kv-list li:first-child { padding-top: 0; }
+  .kv-list li:last-child { border-bottom: none; padding-bottom: 0; }
+`;
+
+export const ICONS = {
+  /** Minimalist TRMNL e-ink display frame */
+  display: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2.5"/><path d="M8 21h8M12 18v3"/><path d="M7 9h5M7 13h10"/></svg>`,
+  sliders: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg>`,
+  qr: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><path d="M14 14h3v3h-3zM18 18h3v3M14 20h2"/></svg>`,
+  phone: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><line x1="10.5" y1="18" x2="13.5" y2="18"/></svg>`,
+  shield: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>`,
+  checkCircle: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/></svg>`,
+  alertCircle: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12.5"/><circle cx="12" cy="16" r="0.6" fill="currentColor"/></svg>`,
+  arrowRight: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
+} as const;

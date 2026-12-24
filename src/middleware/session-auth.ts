@@ -4,6 +4,36 @@ import type { AppContextEnv } from "../env.js";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "../lib/crypto.js";
 import { apiError } from "../lib/http.js";
 import { findAccountByUuid } from "../repositories/accounts.js";
+import { ICONS, TRMNL_THEME_CSS } from "../portal/theme.js";
+
+function renderStatusHtml(title: string, message: string): string {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>${title} — TRMNL Companion</title>
+  <style>${TRMNL_THEME_CSS}</style>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark">${ICONS.display}</div>
+        <div class="brand-text">
+          <h1>TRMNL Companion</h1>
+          <p class="subtitle">Android Wellbeing &amp; Display Settings</p>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="banner banner-err" role="alert">${ICONS.alertCircle}<div><strong>${title}</strong><br>${message}</div></div>
+    </main>
+  </div>
+</body>
+</html>`;
+}
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
@@ -68,7 +98,10 @@ export function createSessionAuthMiddleware(
         return apiError(c, 401, "SESSION_EXPIRED", "Portal session is missing or expired.");
       }
       return c.html(
-        `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Session Expired</title></head><body style="font-family:system-ui,sans-serif;max-width:560px;margin:3rem auto;padding:0 1rem"><h1>Session Expired</h1><p>Please reopen plugin settings from your TRMNL dashboard.</p></body></html>`,
+        renderStatusHtml(
+          "Session Expired",
+          "Please reopen plugin settings from your TRMNL dashboard.",
+        ),
         401,
       );
     }
@@ -80,7 +113,10 @@ export function createSessionAuthMiddleware(
         return apiError(c, 404, "ACCOUNT_NOT_FOUND", "Plugin installation not found.");
       }
       return c.html(
-        `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Not Found</title></head><body style="font-family:system-ui,sans-serif;max-width:560px;margin:3rem auto;padding:0 1rem"><h1>Installation Not Found</h1><p>This plugin instance is no longer installed.</p></body></html>`,
+        renderStatusHtml(
+          "Installation Not Found",
+          "This plugin instance is no longer installed.",
+        ),
         404,
       );
     }
