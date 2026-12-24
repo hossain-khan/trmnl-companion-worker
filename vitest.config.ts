@@ -8,6 +8,17 @@ export default defineWorkersConfig(async () => {
   return {
     test: {
       setupFiles: ["./test/apply-migrations.ts"],
+      coverage: {
+        provider: "istanbul" as const,
+        reporter: ["text", "html", "lcov"],
+        include: ["src/**/*.ts"],
+        thresholds: {
+          lines: 80,
+          functions: 80,
+          branches: 70,
+          statements: 80,
+        },
+      },
       poolOptions: {
         workers: {
           wrangler: { configPath: "./wrangler.jsonc" },

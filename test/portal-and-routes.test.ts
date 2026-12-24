@@ -1,0 +1,185 @@
+import { env } from "cloudflare:test";
+import { beforeEach, describe, expect, it } from "vitest";
+import { createApp, runScheduledCleanup } from "../src/index.js";
+import { resetDatabase, seedAccount, seedPairingCode } from "./helpers.js";
+
+const FIXED_NOW_MS = Date.parse("2026-12-23T18:00:00Z");
+
+describe("routes, portal edge cases, and scheduled cleanup", () => {
+  beforeEach(async () => {
+    await resetDatabase();
+  });
+
+  it("serves /, /healthz, /docs, and clean 404 responses for API vs web paths", async () => {
+    const app = createApp({ nowMs: () => FIXED_NOW_MS });
+
+    const rootRes = await app.request("https://wellbeing.trmnl.us/", {}, env);
+    expect(rootRes.status).toBe(200);
+    expect((await rootRes.json()) as { service: string }).toMatchObject({
+      service: "trmnl-companion-worker",
+    });
+
+    const docsRes = await app.request("https://wellbeing.trmnl.us/docs", {}, env);
+    expect(docsRes.status).toBe(200);
+    expect(await docsRes.text()).toContain("TRMNL Companion Plugin");
+    expect(docsRes.headers.get("Referrer-Policy")).toBe("same-origin");
+
+    const api404 = await app.request("https://wellbeing.trmnl.us/api/v1/nope", {}, env);
+    expect(api404.status).toBe(404);
+    expect(await api404.json()).toMatchObject({ error: { code: "NOT_FOUND" } });
+
+    const web404 = await app.request("https://wellbeing.trmnl.us/nope", {}, env);
+    expect(web404.status).toBe(404);
+  });
+
+  it("handles GET /portal, invalid settings (400), device revoke via portal, and expired session (401)", async () => {
+    const app = createApp({ nowMs: () => FIXED_NOW_MS });
+    const { account, sessionCookie } = await seedAccount({ nowMs: FIXED_NOW_MS });
+
+    // Unauthenticated -> 401 HTML
+    const noCookie = await app.request("https://wellbeing.trmnl.us/portal", {}, env);
+    expect(noCookie.status).toBe(401);
+
+    // Authenticated GET /portal
+    const portalRes = await app.request(
+      "https://wellbeing.trmnl.us/portal",
+      { headers: { Cookie: sessionCookie } },
+      env,
+    );
+    expect(portalRes.status).toBe(200);
+    expect(await portalRes.text()).toContain("Display Preferences");
+
+    // Invalid portal settings -> 400 with error banner
+    const badSettings = await app.request(
+      "https://wellbeing.trmnl.us/portal/settings",
+      {
+        method: "POST",
+        headers: {
+          Cookie: sessionCookie,
+          Origin: "https://wellbeing.trmnl.us",
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({
+          display_mode: "invalid_mode",
+          step_goal: "10",
+          sleep_goal_min: "10",
+          screen_goal_min: "10",
+          timezone: "UTC",
+        }).toString(),
+      },
+      env,
+    );
+    expect(badSettings.status).toBe(400);
+    expect(await badSettings.text()).toContain("banner-err");
+
+    // Pair a device, then revoke via portal form POST
+    const { formatted } = await seedPairingCode(account.id, Math.floor(FIXED_NOW_MS / 1000) + 600);
+    const pairRes = await app.request(
+      "https://wellbeing.trmnl.us/api/v1/pair",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.50" },
+        body: JSON.stringify({ code: formatted, deviceName: "Pixel 9" }),
+      },
+      env,
+    );
+    const { deviceId } = (await pairRes.json()) as { deviceId: string };
+
+    const revokeForm = await app.request(
+      `https://wellbeing.trmnl.us/portal/devices/${deviceId}/revoke`,
+      {
+        method: "POST",
+        headers: { Cookie: sessionCookie, Origin: "https://wellbeing.trmnl.us" },
+      },
+      env,
+    );
+    expect(revokeForm.status).toBe(200);
+    expect(await revokeForm.text()).toContain("Device revoked");
+
+    // Revoking again reports not found
+    const revokeAgain = await app.request(
+      `https://wellbeing.trmnl.us/portal/devices/${deviceId}/revoke`,
+      {
+        method: "POST",
+        headers: { Cookie: sessionCookie, Origin: "https://wellbeing.trmnl.us" },
+      },
+      env,
+    );
+    expect(revokeAgain.status).toBe(200);
+    expect(await revokeAgain.text()).toContain("Device not found");
+  });
+
+  it("handles TRMNL /install error params, /markup missing token, and /uninstall alias", async () => {
+    const app = createApp({ nowMs: () => FIXED_NOW_MS });
+    const { trmnlToken } = await seedAccount({ nowMs: FIXED_NOW_MS });
+
+    const badInstall = await app.request("https://wellbeing.trmnl.us/install", {}, env);
+    expect(badInstall.status).toBe(400);
+
+    const noMarkupAuth = await app.request(
+      "https://wellbeing.trmnl.us/markup",
+      { method: "POST" },
+      env,
+    );
+    expect(noMarkupAuth.status).toBe(401);
+
+    const badWebhookAuth = await app.request(
+      "https://wellbeing.trmnl.us/webhook/installed",
+      { method: "POST" },
+      env,
+    );
+    expect(badWebhookAuth.status).toBe(401);
+
+    // /uninstall alias deletes account
+    const uninstallRes = await app.request(
+      "https://wellbeing.trmnl.us/uninstall",
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${trmnlToken}` },
+      },
+      env,
+    );
+    expect(uninstallRes.status).toBe(200);
+
+    const afterUninstall = await app.request(
+      "https://wellbeing.trmnl.us/markup",
+      { method: "POST", headers: { Authorization: `Bearer ${trmnlToken}` } },
+      env,
+    );
+    expect(afterUninstall.status).toBe(401);
+  });
+
+  it("actually deletes expired pairing codes, stale metrics, and expired rate limits in scheduled cleanup", async () => {
+    const { account } = await seedAccount({ nowMs: FIXED_NOW_MS });
+    const nowSec = Math.floor(FIXED_NOW_MS / 1000);
+
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO pairing_codes (code_hash, account_id, expires_at, used_at) VALUES (?, ?, ?, NULL)",
+      ).bind("expired_hash", account.id, nowSec - 100),
+      env.DB.prepare(
+        "INSERT INTO health_daily (account_id, date, steps, updated_at) VALUES (?, ?, ?, ?)",
+      ).bind(account.id, "2026-10-01", 5000, "2026-10-01T00:00:00Z"),
+      env.DB.prepare(
+        "INSERT INTO screen_time_daily (account_id, date, total_minutes, updated_at) VALUES (?, ?, ?, ?)",
+      ).bind(account.id, "2026-10-01", 120, "2026-10-01T00:00:00Z"),
+      env.DB.prepare(
+        "INSERT INTO rate_limits (bucket_key, count, reset_at) VALUES (?, ?, ?)",
+      ).bind("old:bucket:1", 5, nowSec - 60),
+    ]);
+
+    await runScheduledCleanup(env, FIXED_NOW_MS);
+
+    const [codes, health, screen, rl] = await Promise.all([
+      env.DB.prepare("SELECT COUNT(*) as c FROM pairing_codes").first<{ c: number }>(),
+      env.DB.prepare("SELECT COUNT(*) as c FROM health_daily").first<{ c: number }>(),
+      env.DB.prepare("SELECT COUNT(*) as c FROM screen_time_daily").first<{ c: number }>(),
+      env.DB.prepare("SELECT COUNT(*) as c FROM rate_limits").first<{ c: number }>(),
+    ]);
+
+    expect(codes?.c).toBe(0);
+    expect(health?.c).toBe(0);
+    expect(screen?.c).toBe(0);
+    expect(rl?.c).toBe(0);
+  });
+});

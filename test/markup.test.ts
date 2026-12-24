@@ -318,4 +318,76 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
     expect(healthRes.status).toBe(200);
     expect(await healthRes.json()).toEqual({ ok: true });
   });
+
+  it("renders sparse/partial telemetry and over-budget screen time cleanly without crashing", async () => {
+    const app = createApp({ nowMs: () => FIXED_NOW_MS });
+    const acc = await (await import("./helpers.js")).seedAccount({ nowMs: FIXED_NOW_MS });
+    const { formatted } = await (await import("./helpers.js")).seedPairingCode(
+      acc.account.id,
+      Math.floor(FIXED_NOW_MS / 1000) + 600,
+    );
+    const pairRes = await app.request(
+      "https://wellbeing.trmnl.us/api/v1/pair",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.77" },
+        body: JSON.stringify({ code: formatted, deviceName: "Sparse Phone" }),
+      },
+      env,
+    );
+    const { ingestToken } = (await pairRes.json()) as { ingestToken: string };
+
+    // Sparse health sync (no sleep stages, no HR, no workouts, 10k+ steps for goal streak)
+    await app.request(
+      "https://wellbeing.trmnl.us/api/v1/health/sync",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
+        body: JSON.stringify({
+          schemaVersion: 1,
+          date: "2026-12-23",
+          steps: { today: 12000 },
+          workouts: [{ type: "walking", durationMinutes: 25 }],
+        }),
+      },
+      env,
+    );
+
+    // Over-budget screen time with no categories and no unlocks
+    await app.request(
+      "https://wellbeing.trmnl.us/api/v1/screen-time/sync",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
+        body: JSON.stringify({
+          schemaVersion: 1,
+          date: "2026-12-23",
+          screenTime: { todayMinutes: 240 },
+        }),
+      },
+      env,
+    );
+
+    for (const mode of ["health", "screen_time", "combined"] as const) {
+      await env.DB.prepare("UPDATE accounts SET display_mode = ? WHERE id = ?")
+        .bind(mode, acc.account.id)
+        .run();
+      const res = await app.request(
+        "https://wellbeing.trmnl.us/markup",
+        { method: "POST", headers: { Authorization: `Bearer ${acc.trmnlToken}` } },
+        env,
+      );
+      expect(res.status).toBe(200);
+      const bundle = (await res.json()) as Record<string, string>;
+      if (mode === "health") {
+        expect(bundle.markup).toContain("1d goal streak");
+        expect(bundle.markup).toContain("walking");
+      } else if (mode === "screen_time") {
+        expect(bundle.markup).toContain("Over");
+        expect(bundle.markup).toContain("No category breakdown synced");
+      } else {
+        expect(bundle.markup).toContain("No categories yet");
+      }
+    }
+  });
 });
