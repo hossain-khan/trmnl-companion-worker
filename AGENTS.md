@@ -37,3 +37,8 @@ npm run check          # typecheck + check:markup + test:coverage
 npm run test:visual    # Headless Chromium visual tests via trmnlp Docker (tests/plugin_spec.rb)
 npm run serve          # Local hot-reload e-ink preview via trmnlp (pair with `npm run dev`)
 ```
+
+## Reference Skills & Docs
+- `.claude/skills/trmnl/` — Official TRMNL Framework 3.4 & 3P plugin guide (`references/framework_v3_guide.md`).
+- `.claude/skills/trmnl-layout-audit/` — Visual layout auditing checklist.
+- `docs/ARCHITECTURE.md`, `docs/DEPLOYMENT.md`, `docs/ANDROID_API.md`.
