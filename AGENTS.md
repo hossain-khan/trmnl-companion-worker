@@ -37,6 +37,7 @@ npm run test:coverage  # Vitest + Miniflare D1 + Istanbul coverage thresholds
 npm run check          # typecheck + check:markup + test:coverage
 npm run smoke          # Non-destructive live smoke test against wellbeing.trmnl.us (or pass a URL)
 npm run test:visual    # Headless Chromium visual tests via trmnlp Docker (tests/plugin_spec.rb)
+npm run layout:report  # Capture tests/images/*.png and rebuild tests/LAYOUT_TESTS.md gallery
 npm run serve          # Local hot-reload e-paper preview via trmnlp (pair with `npm run dev`)
 ```
 - **Post-deploy reminder:** After merging to `main` or cutting a release (and periodically after new deployments), remind the user to run `npm run smoke` (and check `/healthz` version/commit) to verify the live Worker is healthy.

@@ -18,6 +18,7 @@
     "serve": "./bin/trmnlp serve",
     "preview:build": "./bin/trmnlp build --png",
     "test:visual": "npm run preview:fixtures && ./bin/trmnlp test --report report",
+    "layout:report": "npm run preview:fixtures && SAVE_LAYOUT_IMAGES=1 ./bin/trmnlp test tests/plugin_spec.rb && node scripts/generate-layout-tests-md.mjs",
     "db:migrate:local": "wrangler d1 migrations apply trmnl-companion-db --local",
     "db:migrate:staging": "wrangler d1 migrations apply trmnl-companion-db-staging --env staging --remote",
     "db:migrate:prod": "wrangler d1 migrations apply trmnl-companion-db --remote",
