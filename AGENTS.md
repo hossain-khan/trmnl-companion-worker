@@ -1,0 +1,35 @@
+# AGENTS.md — `trmnl-companion-worker`
+
+## Production Identity
+- **Production Custom Domain:** `https://wellbeing.trmnl.us`
+- **Cloudflare Worker Name:** `trmnl-companion-plugin-worker` (staging: `trmnl-companion-plugin-worker-staging`)
+- **D1 Databases:** `trmnl-companion-db` (prod), `trmnl-companion-db-staging` (staging)
+- **Android Deep-Link Scheme:** `trmnlcompanion://pair?code=XXXX-XXXX&api=https%3A%2F%2Fwellbeing.trmnl.us`
+- **Auto-Deploy:** Connected to GitHub (`main`) via Cloudflare Workers Builds.
+
+## Architecture & Conventions
+- **Stack:** Cloudflare Workers (ESM) + Hono + TypeScript + Zod + `jose` + `qrcode-generator` + Cloudflare D1.
+- **Entrypoint:** `src/index.ts` exports `{ fetch, scheduled }` (daily Cron `0 4 * * *` prunes expired pairing codes, stale metrics > `RETENTION_DAYS`, and expired rate-limit buckets).
+- **TRMNL 3P Lifecycle:**
+  - `GET /install` → `POST /webhook/installed` → `GET /manage` (RS256 JWKS JWT) → `/portal` (signed HttpOnly cookie + same-origin CSRF) → `POST /markup` (4 responsive layouts) → `POST /webhook/uninstalled` (`POST /uninstall` alias).
+- **Android Companion API (`/api/v1/*`):**
+  - `POST /api/v1/pair` (unauthenticated, 10/min per IP, <= 1 KB)
+  - `POST /api/v1/health/sync` (`Bearer <ingestToken>`, 20/hr per device, <= 4 KB)
+  - `POST /api/v1/screen-time/sync` (`Bearer <ingestToken>`, 20/hr per device, <= 2 KB)
+  - `DELETE /api/v1/devices/:id` (portal session + CSRF, strictly scoped to `accountId`)
+
+## Security & Privacy Invariants (Do Not Violate)
+1. **Never store plaintext secrets/tokens in D1:**
+   - TRMNL OAuth `access_token`: store `access_token_hash` (SHA-256 hex for O(1) lookup) + `access_token_enc` (AES-256-GCM `v1:<iv>:<ct>`).
+   - Pairing codes & Android Bearer tokens: store SHA-256 hex digests only.
+2. **Never log PII or telemetry:** Structured JSON logs must never include request bodies, health/screen metrics, pairing codes, Bearer tokens, or raw `trmnl_user_uuid`.
+3. **Strict validation & body caps:** All `/api/v1/*` schemas use `.strict()` and stream-capped JSON reading (`readJsonWithLimit`).
+4. **Portal data wipe vs. uninstall:** `POST /portal/data/delete` wipes `devices`, `pairing_codes`, `health_daily`, and `screen_time_daily` while keeping `accounts` active; only `/webhook/uninstalled` deletes `accounts`.
+5. **CSRF + Referrer-Policy:** Keep `Referrer-Policy: same-origin` (not `no-referrer`, which causes browsers to send `Origin: null` on form POSTs).
+
+## Verification Commands
+```bash
+npm run typecheck   # tsc --noEmit
+npm test            # Vitest + @cloudflare/vitest-pool-workers (Miniflare D1)
+npm run check       # typecheck + test
+```
