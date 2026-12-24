@@ -1,7 +1,7 @@
-# Architecture — `trmnl-companion-worker`
+# Architecture - `trmnl-companion-worker`
 
 Standalone, isolated Cloudflare Worker (`Hono` + `TypeScript` + `D1`) deployed at **`https://wellbeing.trmnl.us`**.
-It serves both the **TRMNL 3P Native Plugin** (OAuth2 lifecycle, settings portal, 4-layout e-ink renderer) and the **TRMNL Companion Android API** (QR pairing and daily telemetry ingest).
+It serves both the **TRMNL 3P Native Plugin** (OAuth2 lifecycle, settings portal, 4-layout e-paper renderer) and the **TRMNL Companion Android API** (QR pairing and daily telemetry ingest).
 
 ---
 
@@ -22,7 +22,7 @@ flowchart LR
         D1[("Cloudflare D1 (trmnl-companion-db)")]
     end
 
-    subgraph TRMNL["TRMNL Cloud & E-Ink Display"]
+    subgraph TRMNL["TRMNL Cloud & E-Paper Display"]
         CLOUD["TRMNL Platform (OAuth2 + JWKS)"]
         SCREEN["TRMNL OG / X Display"]
     end
@@ -81,7 +81,7 @@ sequenceDiagram
     Worker->>D1: Batch: upsert daily + 7d seed + prune >30d + touch device
     Worker-->>App: 200 { ok: true, date, nextRecommendedSyncMinutes: 60 }
 
-    Note over TRMNL,D1: 4. E-Ink Render & Teardown
+    Note over TRMNL,D1: 4. E-Paper Render & Teardown
     TRMNL->>Worker: POST /markup (Bearer access_token)
     Worker->>D1: Lookup account by SHA-256(access_token) + load 7d metrics
     Worker-->>TRMNL: 200 { markup, markup_half_horizontal, markup_half_vertical, markup_quadrant }
@@ -196,15 +196,15 @@ flowchart TD
 ```
 
 ### Folder Responsibilities
-- `src/index.ts` — App factory (`createApp(deps)` for dependency-injected tests), global security headers, safe error handler, and `{ fetch, scheduled }` Worker export.
-- `src/env.ts` — Typed Cloudflare bindings (`Env`), Hono variables, and runtime dependency hooks.
-- `src/lib/` — Pure Web Crypto (`crypto.ts`), timezone-safe ISO date helpers (`date.ts`), stream-capped JSON reader & structured logger (`http.ts`), inline SVG QR builder (`qr.ts`), and TRMNL OAuth/JWKS helpers (`trmnl-oauth.ts`).
-- `src/middleware/` — Device Bearer auth (`bearer-auth.ts`), portal HMAC cookie + CSRF guard (`session-auth.ts`), and atomic D1 fixed-window throttling (`rate-limit.ts`).
-- `src/schemas/` — Strict Zod (`.strict()`) schemas for pairing, health sync, screen time sync, and portal settings.
-- `src/repositories/` — Parameterized D1 SQL queries and atomic `db.batch([...])` upserts.
-- `src/routes/` — Thin HTTP controllers (`healthcheck.ts`, `trmnl.ts`, `portal.ts`, `api.ts`).
-- `src/portal/` — Zero-JS server-rendered HTML settings & QR pairing portal.
-- `src/views/` — Responsive TRMNL e-ink markup renderers (`health`, `screen-time`, `combined`, `empty`) with inline 1-bit SVG progress bars, 7-day charts, and sleep-stage bars.
+- `src/index.ts` - App factory (`createApp(deps)` for dependency-injected tests), global security headers, safe error handler, and `{ fetch, scheduled }` Worker export.
+- `src/env.ts` - Typed Cloudflare bindings (`Env`), Hono variables, and runtime dependency hooks.
+- `src/lib/` - Pure Web Crypto (`crypto.ts`), timezone-safe ISO date helpers (`date.ts`), stream-capped JSON reader & structured logger (`http.ts`), inline SVG QR builder (`qr.ts`), and TRMNL OAuth/JWKS helpers (`trmnl-oauth.ts`).
+- `src/middleware/` - Device Bearer auth (`bearer-auth.ts`), portal HMAC cookie + CSRF guard (`session-auth.ts`), and atomic D1 fixed-window throttling (`rate-limit.ts`).
+- `src/schemas/` - Strict Zod (`.strict()`) schemas for pairing, health sync, screen time sync, and portal settings.
+- `src/repositories/` - Parameterized D1 SQL queries and atomic `db.batch([...])` upserts.
+- `src/routes/` - Thin HTTP controllers (`healthcheck.ts`, `trmnl.ts`, `portal.ts`, `api.ts`).
+- `src/portal/` - Zero-JS server-rendered HTML settings & QR pairing portal.
+- `src/views/` - Responsive TRMNL e-paper markup renderers (`health`, `screen-time`, `combined`, `empty`) with inline 1-bit SVG progress bars, 7-day charts, and sleep-stage bars.
 
 ---
 
@@ -222,7 +222,7 @@ flowchart TD
    - `readJsonWithLimit` validates `Content-Type: application/json`, checks `Content-Length`, and enforces a hard byte cap while streaming chunks (`413 Payload Too Large`, immune to chunked-transfer bypass).
    - D1-backed fixed-window rate limits enforce `10/min` per hashed IP on `/api/v1/pair` and `20/hr` per `deviceId` on `/sync` (`429` + `Retry-After`).
 5. **Privacy-Safe Logging:**
-   - Structured JSON logs emit only `{ event, route, status, deviceIdHash, source, durationMs }`—never request bodies, telemetry values, tokens, codes, or raw `trmnl_user_uuid`.
+   - Structured JSON logs emit only `{ event, route, status, deviceIdHash, source, durationMs }` - never request bodies, telemetry values, tokens, codes, or raw `trmnl_user_uuid`.
 
 ---
 

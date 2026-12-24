@@ -61,8 +61,8 @@ Atomically exchanges a single-use, 10-minute pairing code for a long-lived opaqu
 ```
 
 **Common Errors:**
-- `400 INVALID_PAIR_CODE` — Code is wrong, expired (> 10 min), or already consumed.
-- `429 RATE_LIMITED` — Exceeded 10 attempts/min; inspect `Retry-After` header (seconds).
+- `400 INVALID_PAIR_CODE` - Code is wrong, expired (> 10 min), or already consumed.
+- `429 RATE_LIMITED` - Exceeded 10 attempts/min; inspect `Retry-After` header (seconds).
 
 ---
 

@@ -35,8 +35,8 @@ describe("lib/date", () => {
       "2026-12-22",
       "2026-12-23",
     ]);
-    expect(formatDurationMinutes(null)).toBe("—");
-    expect(formatDurationMinutes(-5)).toBe("—");
+    expect(formatDurationMinutes(null)).toBe("-");
+    expect(formatDurationMinutes(-5)).toBe("-");
     expect(formatDurationMinutes(45)).toBe("45m");
     expect(formatDurationMinutes(120)).toBe("2h");
     expect(formatDurationMinutes(135)).toBe("2h 15m");

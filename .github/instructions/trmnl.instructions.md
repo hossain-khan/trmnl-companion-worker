@@ -2,9 +2,9 @@
 applyTo: "**"
 ---
 
-# TRMNL Companion Worker — Copilot & Agent Instructions
+# TRMNL Companion Worker - Copilot & Agent Instructions
 
-Before modifying e-ink views in `src/views/` or routes in `src/routes/`, read `AGENTS.md`, `docs/ARCHITECTURE.md`, and `.claude/skills/trmnl/references/framework_v3_guide.md`.
+Before modifying e-paper views in `src/views/` or routes in `src/routes/`, read `AGENTS.md`, `docs/ARCHITECTURE.md`, and `.claude/skills/trmnl/references/framework_v3_guide.md`.
 
 Key rules:
 - **Views (`src/views/*.ts`) & Framework 3.4**: No `<style>` blocks, no inline `style="..."` attributes (except `.fill` width on `.progress-bar`), no emojis, and no `<div class="view">` wrapper. Every rendered layout must start with `<div class="layout ...">`.

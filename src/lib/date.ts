@@ -56,7 +56,7 @@ export function buildDateRangeEndingAt(endDate: string, count: number): string[]
 
 export function formatDurationMinutes(totalMinutes: number | null | undefined): string {
   if (totalMinutes == null || !Number.isFinite(totalMinutes) || totalMinutes < 0) {
-    return "—";
+    return "-";
   }
   const rounded = Math.round(totalMinutes);
   const hours = Math.floor(rounded / 60);

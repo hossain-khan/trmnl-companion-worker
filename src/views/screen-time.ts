@@ -53,7 +53,7 @@ export function renderScreenTimeViews(
           <span class="label">Screen Time (${overBudget ? "Over" : "Within"} ${escapeHtml(budgetStr)} budget)</span>
           <span class="value value--xlarge">${escapeHtml(totalStr)}</span>
           <div class="mt--1">${renderProgressBarSvg(budgetPct, 280, 12)}</div>
-          <span class="description">${budgetPct}% of daily budget · Unlocks: ${latest.unlocks ?? "—"}</span>
+          <span class="description">${budgetPct}% of daily budget · Unlocks: ${latest.unlocks ?? "-"}</span>
         </div>
       </div>
       <div class="flex flex--col gap--xsmall">
@@ -74,7 +74,7 @@ export function renderScreenTimeViews(
       <span class="label">Screen Time (${budgetPct}% budget)</span>
       <span class="value value--large">${escapeHtml(totalStr)}</span>
       ${renderProgressBarSvg(budgetPct, 180, 10)}
-      <span class="description">Unlocks: ${latest.unlocks ?? "—"} · Goal: ${escapeHtml(budgetStr)}</span>
+      <span class="description">Unlocks: ${latest.unlocks ?? "-"} · Goal: ${escapeHtml(budgetStr)}</span>
     </div>
     <div class="flex flex--col gap--xsmall">
       <span class="label">7-Day Trend</span>
@@ -88,7 +88,7 @@ export function renderScreenTimeViews(
       <span class="label">Screen Time (${budgetPct}% budget)</span>
       <span class="value value--large">${escapeHtml(totalStr)}</span>
       ${renderProgressBarSvg(budgetPct, 240, 10)}
-      <span class="description">Unlocks: ${latest.unlocks ?? "—"}</span>
+      <span class="description">Unlocks: ${latest.unlocks ?? "-"}</span>
     </div>
     ${renderBarChartSvg({ data: chartData, goal: account.screen_goal_min, width: 240, height: 86 })}
   </div>
@@ -98,7 +98,7 @@ export function renderScreenTimeViews(
     <span class="label">Screen Time</span>
     <span class="value value--large">${escapeHtml(totalStr)}</span>
     ${renderProgressBarSvg(budgetPct, 160, 8)}
-    <span class="description">${budgetPct}% budget · ${latest.unlocks ?? "—"} unlocks</span>
+    <span class="description">${budgetPct}% budget · ${latest.unlocks ?? "-"} unlocks</span>
   </div>
   ${renderTitleBar("Screen Time", latest.date)}`;
 

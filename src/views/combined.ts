@@ -45,13 +45,13 @@ export function renderCombinedViews(
           <div class="meta"></div>
           <div class="content">
             <span class="label">Steps (${stepPct}% of ${formatNumber(account.step_goal)})</span>
-            <span class="value value--xlarge">${health ? formatNumber(steps) : "—"}</span>
+            <span class="value value--xlarge">${health ? formatNumber(steps) : "-"}</span>
             ${renderProgressBarSvg(stepPct, 260, 10)}
           </div>
         </div>
         <div class="grid grid--cols-2 gap--small">
           <div><span class="label">Sleep</span><div class="value value--medium">${escapeHtml(sleepStr)}</div></div>
-          <div><span class="label">Resting HR</span><div class="value value--medium">${health?.hr_resting_bpm ?? "—"} <span class="label">bpm</span></div></div>
+          <div><span class="label">Resting HR</span><div class="value value--medium">${health?.hr_resting_bpm ?? "-"} <span class="label">bpm</span></div></div>
         </div>
       </div>
 
@@ -66,7 +66,7 @@ export function renderCombinedViews(
           </div>
         </div>
         <div class="flex flex--col gap--xsmall">
-          <span class="label">Unlocks: ${screen?.unlocks ?? "—"}</span>
+          <span class="label">Unlocks: ${screen?.unlocks ?? "-"}</span>
           <div class="flex flex--wrap gap--xsmall">${topCatsHtml}</div>
         </div>
       </div>
@@ -76,30 +76,30 @@ export function renderCombinedViews(
 
   const halfHorizontal = `<div class="layout layout--row gap--medium flex--center-y">
     <div class="grid grid--cols-4 gap--small w--full">
-      <div><span class="label">Steps</span><div class="value value--medium">${health ? formatNumber(steps) : "—"}</div><span class="description">${stepPct}% goal</span></div>
-      <div><span class="label">Sleep</span><div class="value value--medium">${escapeHtml(sleepStr)}</div><span class="description">RHR ${health?.hr_resting_bpm ?? "—"}</span></div>
+      <div><span class="label">Steps</span><div class="value value--medium">${health ? formatNumber(steps) : "-"}</div><span class="description">${stepPct}% goal</span></div>
+      <div><span class="label">Sleep</span><div class="value value--medium">${escapeHtml(sleepStr)}</div><span class="description">RHR ${health?.hr_resting_bpm ?? "-"}</span></div>
       <div><span class="label">Screen</span><div class="value value--medium">${escapeHtml(screenStr)}</div><span class="description">${screenPct}% budget</span></div>
-      <div><span class="label">Unlocks</span><div class="value value--medium">${screen?.unlocks ?? "—"}</div><span class="description">Today</span></div>
+      <div><span class="label">Unlocks</span><div class="value value--medium">${screen?.unlocks ?? "-"}</div><span class="description">Today</span></div>
     </div>
   </div>
   ${renderTitleBar("Android Wellness", displayDate)}`;
 
   const halfVertical = `<div class="layout layout--col gap--small">
     <div class="grid grid--cols-2 gap--small">
-      <div><span class="label">Steps</span><div class="value value--medium">${health ? formatNumber(steps) : "—"}</div><span class="description">${stepPct}%</span></div>
-      <div><span class="label">Sleep</span><div class="value value--medium">${escapeHtml(sleepStr)}</div><span class="description">RHR ${health?.hr_resting_bpm ?? "—"}</span></div>
+      <div><span class="label">Steps</span><div class="value value--medium">${health ? formatNumber(steps) : "-"}</div><span class="description">${stepPct}%</span></div>
+      <div><span class="label">Sleep</span><div class="value value--medium">${escapeHtml(sleepStr)}</div><span class="description">RHR ${health?.hr_resting_bpm ?? "-"}</span></div>
       <div><span class="label">Screen</span><div class="value value--medium">${escapeHtml(screenStr)}</div><span class="description">${screenPct}%</span></div>
-      <div><span class="label">Unlocks</span><div class="value value--medium">${screen?.unlocks ?? "—"}</div><span class="description">Today</span></div>
+      <div><span class="label">Unlocks</span><div class="value value--medium">${screen?.unlocks ?? "-"}</div><span class="description">Today</span></div>
     </div>
   </div>
   ${renderTitleBar("Android Wellness", displayDate)}`;
 
   const quadrant = `<div class="layout layout--col gap--xsmall">
     <div class="grid grid--cols-2 gap--xsmall">
-      <div><span class="label">Steps</span><div class="value value--small">${health ? formatNumber(steps) : "—"}</div></div>
+      <div><span class="label">Steps</span><div class="value value--small">${health ? formatNumber(steps) : "-"}</div></div>
       <div><span class="label">Sleep</span><div class="value value--small">${escapeHtml(sleepStr)}</div></div>
       <div><span class="label">Screen</span><div class="value value--small">${escapeHtml(screenStr)}</div></div>
-      <div><span class="label">Unlocks</span><div class="value value--small">${screen?.unlocks ?? "—"}</div></div>
+      <div><span class="label">Unlocks</span><div class="value value--small">${screen?.unlocks ?? "-"}</div></div>
     </div>
   </div>
   ${renderTitleBar("Wellness", displayDate)}`;

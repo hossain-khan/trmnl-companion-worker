@@ -16,7 +16,7 @@ export function buildPairUri(params: {
 
 /**
  * Renders a crisp, zero-dependency inline 1-bit SVG QR code suitable for both
- * the HTML settings portal and e-ink screens.
+ * the HTML settings portal and e-paper screens.
  */
 export function renderQrSvg(content: string, cellSize = 5, margin = 2): string {
   const qr = qrcode(0, "M");

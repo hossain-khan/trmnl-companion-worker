@@ -96,8 +96,8 @@ export function renderHealthViews(
         <div class="meta"></div>
         <div class="content">
           <span class="label">Heart &amp; Recovery</span>
-          <span class="value value--large">${latest.hr_resting_bpm ?? "—"} <span class="label">bpm rest</span></span>
-          <span class="description">Peak: ${latest.hr_peak_bpm ?? "—"} bpm · HRV: ${latest.hrv_rmssd_ms != null ? `${Math.round(latest.hrv_rmssd_ms)} ms` : "—"}</span>
+          <span class="value value--large">${latest.hr_resting_bpm ?? "-"} <span class="label">bpm rest</span></span>
+          <span class="description">Peak: ${latest.hr_peak_bpm ?? "-"} bpm · HRV: ${latest.hrv_rmssd_ms != null ? `${Math.round(latest.hrv_rmssd_ms)} ms` : "-"}</span>
         </div>
       </div>
     </div>
@@ -120,7 +120,7 @@ export function renderHealthViews(
       <span class="label">Steps (${stepPct}%)</span>
       <span class="value value--large">${formatNumber(steps)}</span>
       ${renderProgressBarSvg(stepPct, 180, 10)}
-      <span class="description">Sleep: ${escapeHtml(sleepStr)} · RHR: ${latest.hr_resting_bpm ?? "—"} bpm</span>
+      <span class="description">Sleep: ${escapeHtml(sleepStr)} · RHR: ${latest.hr_resting_bpm ?? "-"} bpm</span>
     </div>
     <div class="flex flex--col gap--xsmall">
       <span class="label">7-Day Steps</span>
@@ -138,7 +138,7 @@ export function renderHealthViews(
     ${renderBarChartSvg({ data: chartData, goal: account.step_goal, width: 240, height: 86 })}
     <div class="grid grid--cols-2 gap--small">
       <div><span class="label">Sleep</span><div class="value value--small">${escapeHtml(sleepStr)}</div></div>
-      <div><span class="label">Resting HR</span><div class="value value--small">${latest.hr_resting_bpm ?? "—"} bpm</div></div>
+      <div><span class="label">Resting HR</span><div class="value value--small">${latest.hr_resting_bpm ?? "-"} bpm</div></div>
     </div>
   </div>
   ${renderTitleBar("Health Connect", latest.date)}`;
@@ -147,7 +147,7 @@ export function renderHealthViews(
     <span class="label">Steps (${stepPct}%)</span>
     <span class="value value--large">${formatNumber(steps)}</span>
     ${renderProgressBarSvg(stepPct, 160, 8)}
-    <span class="description">Sleep: ${escapeHtml(sleepStr)} · RHR: ${latest.hr_resting_bpm ?? "—"}</span>
+    <span class="description">Sleep: ${escapeHtml(sleepStr)} · RHR: ${latest.hr_resting_bpm ?? "-"}</span>
   </div>
   ${renderTitleBar("Health", latest.date)}`;
 

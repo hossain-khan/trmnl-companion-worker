@@ -8,7 +8,7 @@ export interface TrmnlMarkupBundle {
 }
 
 export function formatNumber(n: number | null | undefined): string {
-  if (n == null || !Number.isFinite(n)) return "—";
+  if (n == null || !Number.isFinite(n)) return "-";
   return Math.round(n).toLocaleString("en-US");
 }
 

@@ -84,7 +84,7 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <title>TRMNL Companion - Daily Wellbeing on E-Ink</title>
+  <title>TRMNL Companion - Daily Wellbeing on E-Paper</title>
   <style>${TRMNL_THEME_CSS}</style>
 </head>
 <body>
@@ -94,7 +94,7 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
         <div class="brand-mark">${ICONS.display}</div>
         <div class="brand-text">
           <h1>TRMNL Companion</h1>
-          <p class="subtitle">Private Wellbeing Sync for E-Ink</p>
+          <p class="subtitle">Private Wellbeing Sync for E-Paper</p>
         </div>
       </div>
       ${headerAction}
@@ -106,7 +106,7 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
           <span class="dot" aria-hidden="true"></span>
           <span>Android App - Coming Soon on Google Play</span>
         </div>
-        <h2 id="hero-heading">Your daily wellbeing, calmly on e-ink.</h2>
+        <h2 id="hero-heading">Your daily wellbeing, calmly on e-paper.</h2>
         <p class="hero-lead">
           Sync opt-in <strong>Health Connect</strong> and <strong>Android Screen Time</strong> summaries from your phone to your TRMNL display. Zero ads, zero tracking, rolling 30-day retention.
         </p>
@@ -264,7 +264,7 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
     <main>
       <div class="banner banner-info" role="note">
         ${ICONS.checkCircle}
-        <span>Displays opt-in daily <strong>Health Connect</strong> and <strong>Android Screen Time</strong> summaries on your TRMNL e-ink display.</span>
+        <span>Displays opt-in daily <strong>Health Connect</strong> and <strong>Android Screen Time</strong> summaries on your TRMNL e-paper display.</span>
       </div>
 
       <section class="card" aria-labelledby="connect-heading">

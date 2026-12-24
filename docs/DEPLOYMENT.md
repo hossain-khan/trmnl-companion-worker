@@ -33,7 +33,7 @@ In the **Cloudflare Dashboard → Workers & Pages → Create → Import a reposi
 | **Deploy command** | `npx wrangler d1 migrations apply trmnl-companion-db --remote && npx wrangler deploy` |
 
 > [!TIP]
-> `wrangler d1 migrations apply` is idempotent—it is a fast no-op when there are no new migration files, and automatically applies new `migrations/*.sql` files on push before deploying the Worker.
+> `wrangler d1 migrations apply` is idempotent - it is a fast no-op when there are no new migration files, and automatically applies new `migrations/*.sql` files on push before deploying the Worker.
 
 ### Optional Staging Branch Deploy
 If you want a separate auto-deploying staging Worker, connect a second Worker to the same repo using a `staging` branch with:

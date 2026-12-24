@@ -198,7 +198,7 @@ export function renderPortalPage(model: PortalRenderModel): string {
           <div class="icon-plate plate-sand">${ICONS.sliders}</div>
           <div class="card-head-text">
             <h2 id="prefs-heading">Display Preferences &amp; Goals</h2>
-            <p>Customize what appears on your TRMNL e-ink display</p>
+            <p>Customize what appears on your TRMNL e-paper display</p>
           </div>
         </div>
         <form method="post" action="/portal/settings" aria-labelledby="prefs-heading">

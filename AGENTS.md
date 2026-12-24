@@ -1,4 +1,4 @@
-# AGENTS.md — `trmnl-companion-worker`
+# AGENTS.md - `trmnl-companion-worker`
 
 ## Production Identity
 - **Production Custom Domain:** `https://wellbeing.trmnl.us`
@@ -27,6 +27,7 @@
 4. **Portal data wipe vs. uninstall:** `POST /portal/data/delete` wipes `devices`, `pairing_codes`, `health_daily`, and `screen_time_daily` while keeping `accounts` active; only `/webhook/uninstalled` deletes `accounts`.
 5. **CSRF + Referrer-Policy:** Keep `Referrer-Policy: same-origin` (not `no-referrer`, which causes browsers to send `Origin: null` on form POSTs).
 6. **TRMNL Framework 3.4 Views:** Do not use `<style>` blocks, inline `style="..."` attributes (except `.fill` width on progress bars), emojis, or `<div class="view">` wrappers in `src/views/*.ts`. Keep `ALLOW_DEV_PREVIEW` strictly gated to `ENVIRONMENT !== "production"`.
+7. **Copy & Terminology:** Use `e-paper` (never `e-ink` / `E-Ink`) and normal ASCII hyphens `-` (never em-dashes) across UI copy, docs, comments, and code.
 
 ## Verification Commands
 ```bash
@@ -35,10 +36,10 @@ npm run check:markup   # Export visual fixtures + lint views against TRMNL Frame
 npm run test:coverage  # Vitest + Miniflare D1 + Istanbul coverage thresholds
 npm run check          # typecheck + check:markup + test:coverage
 npm run test:visual    # Headless Chromium visual tests via trmnlp Docker (tests/plugin_spec.rb)
-npm run serve          # Local hot-reload e-ink preview via trmnlp (pair with `npm run dev`)
+npm run serve          # Local hot-reload e-paper preview via trmnlp (pair with `npm run dev`)
 ```
 
 ## Reference Skills & Docs
-- `.claude/skills/trmnl/` — Official TRMNL Framework 3.4 & 3P plugin guide (`references/framework_v3_guide.md`).
-- `.claude/skills/trmnl-layout-audit/` — Visual layout auditing checklist.
+- `.claude/skills/trmnl/` - Official TRMNL Framework 3.4 & 3P plugin guide (`references/framework_v3_guide.md`).
+- `.claude/skills/trmnl-layout-audit/` - Visual layout auditing checklist.
 - `docs/ARCHITECTURE.md`, `docs/DEPLOYMENT.md`, `docs/ANDROID_API.md`.

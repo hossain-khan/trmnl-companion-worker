@@ -11,7 +11,7 @@ const REQUIRED_LAYOUT_KEYS = [
   "markup_quadrant",
 ];
 
-// Matches common Unicode emoji ranges (render as tofu boxes on e-ink)
+// Matches common Unicode emoji ranges (render as tofu boxes on e-paper)
 const EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 
 const failures = [];
@@ -49,7 +49,7 @@ function checkMarkupString(label, html, requireLayoutStart = true) {
     failures.push({
       target: label,
       rule: "no-emojis",
-      detail: "Found emoji character; emojis render as tofu boxes on e-ink hardware",
+      detail: "Found emoji character; emojis render as tofu boxes on e-paper hardware",
     });
   }
 
