@@ -5,6 +5,7 @@ import { parseCategoriesJson, type ScreenTimeDailyRow } from "../repositories/sc
 import {
   clampPct,
   formatShortTime,
+  rawPct,
   renderAreaChartInit,
   renderChartsScript,
   renderColumnChartInit,
@@ -24,13 +25,14 @@ export function renderScreenTimeViews(
   const totalStr = formatDurationMinutes(totalMin);
   const budgetStr = formatDurationMinutes(account.screen_goal_min);
   const budgetPct = clampPct(totalMin, account.screen_goal_min);
+  const budgetLabelPct = rawPct(totalMin, account.screen_goal_min);
   const overBudget = totalMin > account.screen_goal_min;
   const badgeClass = overBudget ? "label--error" : "label--success";
 
   const categories = parseCategoriesJson(latest.categories_json).slice(0, 5);
   const dayLabels = rows.map((r) => shortDayLabel(r.date));
   const minuteValues = rows.map((r) => r.total_minutes);
-  const minuteMax = Math.max(account.screen_goal_min * 1.25, ...minuteValues, 60);
+  const minuteMax = Math.ceil(Math.max(account.screen_goal_min * 1.15, ...minuteValues, 60) / 60) * 60;
   const unlockValues = rows.map((r) => r.unlocks ?? 0);
   const hasUnlocksTrend = unlockValues.some((v) => v > 0);
 
@@ -49,6 +51,7 @@ export function renderScreenTimeViews(
           goal: account.screen_goal_min,
           min: 0,
           max: minuteMax,
+          tickInterval: 60,
         })
       : "";
 
@@ -98,7 +101,7 @@ export function renderScreenTimeViews(
     <div class="flex flex--col gap--xsmall">
       <div class="flex flex--between flex--center-y">
         <span class="label">Screen Time</span>
-        <span class="label ${badgeClass}">${overBudget ? "Over" : "Within"} ${budgetPct}%</span>
+        <span class="label ${badgeClass}">${overBudget ? "Over" : "Within"} ${budgetLabelPct}%</span>
       </div>
       <span class="value value--large" data-fit-value="true">${escapeHtml(totalStr)}</span>
       <span class="description">Daily budget: ${escapeHtml(budgetStr)}</span>
@@ -125,7 +128,7 @@ export function renderScreenTimeViews(
             <div class="mt--1">${renderProgressBarSvg(budgetPct, 360, 12)}</div>`
       }
     </div>
-    <div class="flex flex--col gap--xsmall flex--center-x w--60">
+    <div class="flex flex--col gap--xsmall flex--center-x w--72">
       ${rightPanelHtml}
     </div>
   </div>
@@ -145,6 +148,7 @@ ${fullScripts}`;
             goal: account.screen_goal_min,
             min: 0,
             max: minuteMax,
+            tickInterval: 60,
             showMarkers: false,
           }),
         )
@@ -152,7 +156,7 @@ ${fullScripts}`;
 
   const halfHorizontal = `<div class="layout layout--row gap--medium flex--center-y">
   <div class="flex flex--col gap--xsmall stretch">
-    <span class="label">Screen Time (${budgetPct}% budget)</span>
+    <span class="label">Screen Time (${budgetLabelPct}% budget)</span>
     <span class="value value--large">${escapeHtml(totalStr)}</span>
     ${renderProgressBarSvg(budgetPct, 180, 10)}
     <span class="description">Unlocks: ${latest.unlocks ?? "-"} · Goal: ${escapeHtml(budgetStr)}</span>
@@ -181,6 +185,7 @@ ${halfHorizontalScripts}`;
             goal: account.screen_goal_min,
             min: 0,
             max: minuteMax,
+            tickInterval: 60,
             showMarkers: false,
           }),
         )
@@ -188,7 +193,7 @@ ${halfHorizontalScripts}`;
 
   const halfVertical = `<div class="layout layout--col gap--small">
   <div class="flex flex--col gap--xsmall w--full">
-    <span class="label">Screen Time (${budgetPct}% budget)</span>
+    <span class="label">Screen Time (${budgetLabelPct}% budget)</span>
     <span class="value value--large">${escapeHtml(totalStr)}</span>
     ${renderProgressBarSvg(budgetPct, 240, 10)}
     <span class="description">Unlocks: ${latest.unlocks ?? "-"}</span>
@@ -202,7 +207,7 @@ ${halfVerticalScripts}`;
   <span class="label">Screen Time</span>
   <span class="value value--large">${escapeHtml(totalStr)}</span>
   ${renderProgressBarSvg(budgetPct, 160, 8)}
-  <span class="description">${budgetPct}% budget · ${latest.unlocks ?? "-"} unlocks</span>
+  <span class="description">${budgetLabelPct}% budget · ${latest.unlocks ?? "-"} unlocks</span>
 </div>
 ${renderTitleBar("Screen Time", latest.date)}`;
 
