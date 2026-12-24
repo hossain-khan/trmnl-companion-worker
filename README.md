@@ -1,6 +1,6 @@
 # trmnl-companion-worker
 
-Standalone Cloudflare Worker (Hono + TypeScript + D1) deployed at **`https://wellbeing.trmnl.us`**, powering:
+Standalone Cloudflare Worker (Hono + TypeScript + D1) deployed at **`https://companion.trmnl.us`**, powering:
 - The **TRMNL Companion** Android app QR pairing & telemetry ingest API (`/api/v1/*`)
 - The **TRMNL 3P Native Plugin** OAuth2 lifecycle (`/install`, `/webhook/installed`, `/manage`, `/markup`, `/webhook/uninstalled`) and settings portal (`/portal`)
 

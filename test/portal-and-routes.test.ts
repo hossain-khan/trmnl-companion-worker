@@ -13,7 +13,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
   it("serves /, /healthz, /docs, and clean 404 responses for API vs web paths", async () => {
     const app = createApp({ nowMs: () => FIXED_NOW_MS });
 
-    const rootRes = await app.request("https://wellbeing.trmnl.us/", {}, env);
+    const rootRes = await app.request("https://companion.trmnl.us/", {}, env);
     expect(rootRes.status).toBe(200);
     expect(rootRes.headers.get("Content-Type")).toContain("text/html");
     const homeHtml = await rootRes.text();
@@ -24,12 +24,12 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(homeHtml).toContain("/assets/google-play.svg");
     expect(homeHtml).toContain("Coming Soon on Google Play");
     expect(homeHtml).toContain('property="og:image"');
-    expect(homeHtml).toContain("https://wellbeing.trmnl.us/assets/og-banner.jpg");
+    expect(homeHtml).toContain("https://companion.trmnl.us/assets/og-banner.jpg");
     expect(homeHtml).toContain('name="twitter:card" content="summary_large_image"');
-    expect(homeHtml).toContain('rel="canonical" href="https://wellbeing.trmnl.us/"');
+    expect(homeHtml).toContain('rel="canonical" href="https://companion.trmnl.us/"');
     expect(homeHtml).not.toContain("—");
 
-    const docsRes = await app.request("https://wellbeing.trmnl.us/docs", {}, env);
+    const docsRes = await app.request("https://companion.trmnl.us/docs", {}, env);
     expect(docsRes.status).toBe(200);
     const publicDocsHtml = await docsRes.text();
     expect(publicDocsHtml).toContain("TRMNL Companion Plugin");
@@ -46,25 +46,25 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(publicDocsHtml).not.toContain("—");
     expect(docsRes.headers.get("Referrer-Policy")).toBe("same-origin");
 
-    const faviconRes = await app.request("https://wellbeing.trmnl.us/favicon.svg", {}, env);
+    const faviconRes = await app.request("https://companion.trmnl.us/favicon.svg", {}, env);
     expect(faviconRes.status).toBe(200);
     expect(faviconRes.headers.get("Content-Type")).toContain("image/svg+xml");
     expect(await faviconRes.text()).toContain("tc-fav-cutout");
 
     const { sessionCookie } = await seedAccount({ nowMs: FIXED_NOW_MS });
     const authedDocsRes = await app.request(
-      "https://wellbeing.trmnl.us/docs",
+      "https://companion.trmnl.us/docs",
       { headers: { Cookie: sessionCookie } },
       env,
     );
     expect(authedDocsRes.status).toBe(200);
     expect(await authedDocsRes.text()).toContain("Back to Settings");
 
-    const api404 = await app.request("https://wellbeing.trmnl.us/api/v1/nope", {}, env);
+    const api404 = await app.request("https://companion.trmnl.us/api/v1/nope", {}, env);
     expect(api404.status).toBe(404);
     expect(await api404.json()).toMatchObject({ error: { code: "NOT_FOUND" } });
 
-    const web404 = await app.request("https://wellbeing.trmnl.us/nope", {}, env);
+    const web404 = await app.request("https://companion.trmnl.us/nope", {}, env);
     expect(web404.status).toBe(404);
   });
 
@@ -73,12 +73,12 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     const { account, sessionCookie } = await seedAccount({ nowMs: FIXED_NOW_MS });
 
     // Unauthenticated -> 401 HTML
-    const noCookie = await app.request("https://wellbeing.trmnl.us/portal", {}, env);
+    const noCookie = await app.request("https://companion.trmnl.us/portal", {}, env);
     expect(noCookie.status).toBe(401);
 
     // Authenticated GET /portal
     const portalRes = await app.request(
-      "https://wellbeing.trmnl.us/portal",
+      "https://companion.trmnl.us/portal",
       { headers: { Cookie: sessionCookie } },
       env,
     );
@@ -87,12 +87,12 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
 
     // Invalid portal settings -> 400 with error banner
     const badSettings = await app.request(
-      "https://wellbeing.trmnl.us/portal/settings",
+      "https://companion.trmnl.us/portal/settings",
       {
         method: "POST",
         headers: {
           Cookie: sessionCookie,
-          Origin: "https://wellbeing.trmnl.us",
+          Origin: "https://companion.trmnl.us",
           "Content-Type": "application/x-www-form-urlencoded",
         },
         body: new URLSearchParams({
@@ -111,7 +111,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     // Pair a device, then revoke via portal form POST
     const { formatted } = await seedPairingCode(account.id, Math.floor(FIXED_NOW_MS / 1000) + 600);
     const pairRes = await app.request(
-      "https://wellbeing.trmnl.us/api/v1/pair",
+      "https://companion.trmnl.us/api/v1/pair",
       {
         method: "POST",
         headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.50" },
@@ -122,10 +122,10 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     const { deviceId } = (await pairRes.json()) as { deviceId: string };
 
     const revokeForm = await app.request(
-      `https://wellbeing.trmnl.us/portal/devices/${deviceId}/revoke`,
+      `https://companion.trmnl.us/portal/devices/${deviceId}/revoke`,
       {
         method: "POST",
-        headers: { Cookie: sessionCookie, Origin: "https://wellbeing.trmnl.us" },
+        headers: { Cookie: sessionCookie, Origin: "https://companion.trmnl.us" },
       },
       env,
     );
@@ -134,10 +134,10 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
 
     // Revoking again reports not found
     const revokeAgain = await app.request(
-      `https://wellbeing.trmnl.us/portal/devices/${deviceId}/revoke`,
+      `https://companion.trmnl.us/portal/devices/${deviceId}/revoke`,
       {
         method: "POST",
-        headers: { Cookie: sessionCookie, Origin: "https://wellbeing.trmnl.us" },
+        headers: { Cookie: sessionCookie, Origin: "https://companion.trmnl.us" },
       },
       env,
     );
@@ -149,18 +149,18 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     const app = createApp({ nowMs: () => FIXED_NOW_MS });
     const { trmnlToken } = await seedAccount({ nowMs: FIXED_NOW_MS });
 
-    const badInstall = await app.request("https://wellbeing.trmnl.us/install", {}, env);
+    const badInstall = await app.request("https://companion.trmnl.us/install", {}, env);
     expect(badInstall.status).toBe(400);
 
     const noMarkupAuth = await app.request(
-      "https://wellbeing.trmnl.us/markup",
+      "https://companion.trmnl.us/markup",
       { method: "POST" },
       env,
     );
     expect(noMarkupAuth.status).toBe(401);
 
     const badWebhookAuth = await app.request(
-      "https://wellbeing.trmnl.us/webhook/installed",
+      "https://companion.trmnl.us/webhook/installed",
       { method: "POST" },
       env,
     );
@@ -168,7 +168,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
 
     // Legacy /uninstall alias is removed
     const removedAlias = await app.request(
-      "https://wellbeing.trmnl.us/uninstall",
+      "https://companion.trmnl.us/uninstall",
       {
         method: "POST",
         headers: { Authorization: `Bearer ${trmnlToken}` },
@@ -216,7 +216,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     const app = createApp({ nowMs: () => FIXED_NOW_MS });
 
     const devRes = await app.request(
-      "https://wellbeing.trmnl.us/markup?mode=health",
+      "https://companion.trmnl.us/markup?mode=health",
       {
         method: "POST",
         headers: { Authorization: "Bearer dev-local-token" },
@@ -228,7 +228,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(devJson.markup).toContain("8,420");
 
     const prodRes = await app.request(
-      "https://wellbeing.trmnl.us/markup?mode=health",
+      "https://companion.trmnl.us/markup?mode=health",
       {
         method: "POST",
         headers: { Authorization: "Bearer dev-local-token" },
@@ -249,7 +249,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
       "/portal/data/delete",
     ]) {
       const res = await app.request(
-        `https://wellbeing.trmnl.us${path}`,
+        `https://companion.trmnl.us${path}`,
         { method: "GET", headers: { Cookie: sessionCookie } },
         env,
       );
@@ -264,7 +264,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     const { formatted } = await seedPairingCode(account.id, Math.floor(FIXED_NOW_MS / 1000) + 600);
 
     const pairRes = await app.request(
-      "https://wellbeing.trmnl.us/api/v1/pair",
+      "https://companion.trmnl.us/api/v1/pair",
       {
         method: "POST",
         headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.88" },
@@ -279,7 +279,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
 
     // Sync health, then screen_time, then health again (must not duplicate "health")
     await app.request(
-      "https://wellbeing.trmnl.us/api/v1/health/sync",
+      "https://companion.trmnl.us/api/v1/health/sync",
       {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
@@ -288,7 +288,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
       env,
     );
     await app.request(
-      "https://wellbeing.trmnl.us/api/v1/screen-time/sync",
+      "https://companion.trmnl.us/api/v1/screen-time/sync",
       {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
@@ -301,7 +301,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
       env,
     );
     await app.request(
-      "https://wellbeing.trmnl.us/api/v1/health/sync",
+      "https://companion.trmnl.us/api/v1/health/sync",
       {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
@@ -311,7 +311,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     );
 
     const portalRes = await app.request(
-      "https://wellbeing.trmnl.us/portal",
+      "https://companion.trmnl.us/portal",
       { headers: { Cookie: sessionCookie } },
       env,
     );
@@ -336,7 +336,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
       Math.floor(FIXED_NOW_MS / 1000) + 600,
     );
     await app.request(
-      "https://wellbeing.trmnl.us/api/v1/pair",
+      "https://companion.trmnl.us/api/v1/pair",
       {
         method: "POST",
         headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.89" },
@@ -345,7 +345,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
       env,
     );
     const multiPortalRes = await app.request(
-      "https://wellbeing.trmnl.us/portal",
+      "https://companion.trmnl.us/portal",
       { headers: { Cookie: sessionCookie } },
       env,
     );

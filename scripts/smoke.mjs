@@ -7,7 +7,7 @@
  *   node scripts/smoke.mjs https://your-staging-url.example
  */
 
-const baseUrl = (process.argv[2] ?? process.env.SMOKE_BASE_URL ?? "https://wellbeing.trmnl.us").replace(
+const baseUrl = (process.argv[2] ?? process.env.SMOKE_BASE_URL ?? "https://companion.trmnl.us").replace(
   /\/+$/,
   "",
 );

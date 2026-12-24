@@ -43,7 +43,7 @@ const APP_FLOW_STEPS = [
   },
 ] as const;
 
-const SITE_ORIGIN = "https://wellbeing.trmnl.us";
+const SITE_ORIGIN = "https://companion.trmnl.us";
 const OG_IMAGE_URL = `${SITE_ORIGIN}/assets/og-banner.jpg`;
 
 function renderSeoHead(params: {

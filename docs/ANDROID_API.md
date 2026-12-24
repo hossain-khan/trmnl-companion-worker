@@ -1,23 +1,23 @@
-# Android Companion API Contract (`wellbeing.trmnl.us`)
+# Android Companion API Contract (`companion.trmnl.us`)
 
 Authoritative backend API specification for the **TRMNL Companion** Android app (`trmnl-companion`).
-All endpoints are served by this Cloudflare Worker at **`https://wellbeing.trmnl.us`**.
+All endpoints are served by this Cloudflare Worker at **`https://companion.trmnl.us`**.
 
 ---
 
 ## 1. Base URL & QR Pairing Deep Link
 
-- **Default Production Base URL:** `https://wellbeing.trmnl.us`
+- **Default Production Base URL:** `https://companion.trmnl.us`
 - **QR / Deep-Link URI Format:**
   ```text
-  trmnlcompanion://pair?code=XXXX-XXXX&api=https%3A%2F%2Fwellbeing.trmnl.us
+  trmnlcompanion://pair?code=XXXX-XXXX&api=https%3A%2F%2Fcompanion.trmnl.us
   ```
 - **Android Parsing Rules:**
   - `scheme`: `trmnlcompanion`
   - `host`: `pair`
   - `code` query param: 8-character Crockford-style code (e.g., `K7M9-P2QR`, unambiguous alphabet `23456789ABCDEFGHJKMNPQRSTUVWXYZ`). Hyphens/spaces/lowercase are normalized server-side.
-  - `api` query param: URL-encoded API origin (e.g., `https://wellbeing.trmnl.us`). Validate scheme is `https` (allow `http` only for local emulator/debug builds) and persist it alongside the credentials so staging/self-hosted Workers also work.
-  - Support manual 8-char code entry in case the user cannot scan a QR code (default `api` to `https://wellbeing.trmnl.us`).
+  - `api` query param: URL-encoded API origin (e.g., `https://companion.trmnl.us`). Validate scheme is `https` (allow `http` only for local emulator/debug builds) and persist it alongside the credentials so staging/self-hosted Workers also work.
+  - Support manual 8-char code entry in case the user cannot scan a QR code (default `api` to `https://companion.trmnl.us`).
 
 ---
 

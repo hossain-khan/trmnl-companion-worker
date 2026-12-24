@@ -64,7 +64,7 @@ describe("security hardening (SA-03 to SA-06)", () => {
     });
 
     const installRes = await app.request(
-      "https://wellbeing.trmnl.us/install?code=abc&installation_callback_url=https%3A%2F%2Ftrmnl.example.test%2Fplugin_settings%2Fnew%3Fstate%3Dxyz",
+      "https://companion.trmnl.us/install?code=abc&installation_callback_url=https%3A%2F%2Ftrmnl.example.test%2Fplugin_settings%2Fnew%3Fstate%3Dxyz",
       { method: "GET", headers: { "CF-Connecting-IP": "198.51.100.10" } },
       env,
     );
@@ -84,7 +84,7 @@ describe("security hardening (SA-03 to SA-06)", () => {
       .sign(privateKey);
 
     const manageRes = await app.request(
-      `https://wellbeing.trmnl.us/manage?uuid=${userUuid}&jwt=${jwt}`,
+      `https://companion.trmnl.us/manage?uuid=${userUuid}&jwt=${jwt}`,
       { method: "GET" },
       env,
     );
@@ -93,7 +93,7 @@ describe("security hardening (SA-03 to SA-06)", () => {
 
     const { formatted } = await seedPairingCode(account.id, Math.floor(FIXED_NOW_MS / 1000) + 600);
     const pairRes = await app.request(
-      "https://wellbeing.trmnl.us/api/v1/pair",
+      "https://companion.trmnl.us/api/v1/pair",
       {
         method: "POST",
         headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.11" },
@@ -122,7 +122,7 @@ describe("security hardening (SA-03 to SA-06)", () => {
       "https://user:pass@trmnl.example.test/plugin_settings/new",
     ]) {
       const res = await app.request(
-        `https://wellbeing.trmnl.us/install?code=abc&installation_callback_url=${encodeURIComponent(badCallback)}`,
+        `https://companion.trmnl.us/install?code=abc&installation_callback_url=${encodeURIComponent(badCallback)}`,
         { method: "GET", headers: { "CF-Connecting-IP": "198.51.100.12" } },
         env,
       );
@@ -138,7 +138,7 @@ describe("security hardening (SA-03 to SA-06)", () => {
 
     // Oversized /webhook/installed (authenticated token) -> 413
     const hugeInstalled = await app.request(
-      "https://wellbeing.trmnl.us/webhook/installed",
+      "https://companion.trmnl.us/webhook/installed",
       {
         method: "POST",
         headers: {
@@ -153,7 +153,7 @@ describe("security hardening (SA-03 to SA-06)", () => {
 
     // Oversized /webhook/uninstalled -> 413
     const hugeUninstall = await app.request(
-      "https://wellbeing.trmnl.us/webhook/uninstalled",
+      "https://companion.trmnl.us/webhook/uninstalled",
       {
         method: "POST",
         headers: {
@@ -168,12 +168,12 @@ describe("security hardening (SA-03 to SA-06)", () => {
 
     // Wrong media type on /portal/settings -> 415
     const wrongTypeSettings = await app.request(
-      "https://wellbeing.trmnl.us/portal/settings",
+      "https://companion.trmnl.us/portal/settings",
       {
         method: "POST",
         headers: {
           Cookie: sessionCookie,
-          Origin: "https://wellbeing.trmnl.us",
+          Origin: "https://companion.trmnl.us",
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ display_mode: "health" }),
@@ -184,12 +184,12 @@ describe("security hardening (SA-03 to SA-06)", () => {
 
     // Oversized /portal/settings -> 413
     const hugeSettings = await app.request(
-      "https://wellbeing.trmnl.us/portal/settings",
+      "https://companion.trmnl.us/portal/settings",
       {
         method: "POST",
         headers: {
           Cookie: sessionCookie,
-          Origin: "https://wellbeing.trmnl.us",
+          Origin: "https://companion.trmnl.us",
           "Content-Type": "application/x-www-form-urlencoded",
         },
         body: `timezone=${"a".repeat(5000)}`,
@@ -199,10 +199,10 @@ describe("security hardening (SA-03 to SA-06)", () => {
     expect(hugeSettings.status).toBe(413);
 
     // Rate-limit IP hash ignores X-Forwarded-For when CF-Connecting-IP is absent
-    const req1 = new Request("https://wellbeing.trmnl.us/api/v1/pair", {
+    const req1 = new Request("https://companion.trmnl.us/api/v1/pair", {
       headers: { "X-Forwarded-For": "1.2.3.4" },
     });
-    const req2 = new Request("https://wellbeing.trmnl.us/api/v1/pair", {
+    const req2 = new Request("https://companion.trmnl.us/api/v1/pair", {
       headers: { "X-Forwarded-For": "5.6.7.8" },
     });
     expect(await getClientIpHash(req1)).toBe(await getClientIpHash(req2));

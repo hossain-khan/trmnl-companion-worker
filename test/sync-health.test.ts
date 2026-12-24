@@ -172,7 +172,7 @@ describe("POST /api/v1/health/sync", () => {
     const { ingestToken } = await pairNewDevice(app, account.id);
 
     const fullRes = await app.request(
-      "https://wellbeing.trmnl.us/api/v1/health/sync",
+      "https://companion.trmnl.us/api/v1/health/sync",
       {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
@@ -194,7 +194,7 @@ describe("POST /api/v1/health/sync", () => {
 
     // Partial update (only steps) must preserve all extended fields via COALESCE
     const partialRes = await app.request(
-      "https://wellbeing.trmnl.us/api/v1/health/sync",
+      "https://companion.trmnl.us/api/v1/health/sync",
       {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
@@ -223,7 +223,7 @@ describe("POST /api/v1/health/sync", () => {
 
     // Privacy invariant: workout title/notes must be rejected by .strict()
     const badWorkout = await app.request(
-      "https://wellbeing.trmnl.us/api/v1/health/sync",
+      "https://companion.trmnl.us/api/v1/health/sync",
       {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },

@@ -122,7 +122,7 @@ describe("POST /api/v1/screen-time/sync", () => {
     const { ingestToken } = await pairNewDevice(app, account.id);
 
     const res = await app.request(
-      "https://wellbeing.trmnl.us/api/v1/screen-time/sync",
+      "https://companion.trmnl.us/api/v1/screen-time/sync",
       {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
@@ -146,7 +146,7 @@ describe("POST /api/v1/screen-time/sync", () => {
 
     // Partial update preserves extended fields via COALESCE
     const partialRes = await app.request(
-      "https://wellbeing.trmnl.us/api/v1/screen-time/sync",
+      "https://companion.trmnl.us/api/v1/screen-time/sync",
       {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },

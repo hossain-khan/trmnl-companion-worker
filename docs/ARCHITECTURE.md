@@ -1,6 +1,6 @@
 # Architecture - `trmnl-companion-worker`
 
-Standalone, isolated Cloudflare Worker (`Hono` + `TypeScript` + `D1`) deployed at **`https://wellbeing.trmnl.us`**.
+Standalone, isolated Cloudflare Worker (`Hono` + `TypeScript` + `D1`) deployed at **`https://companion.trmnl.us`**.
 It serves both the **TRMNL 3P Native Plugin** (OAuth2 lifecycle, settings portal, 4-layout e-paper renderer) and the **TRMNL Companion Android API** (QR pairing and daily telemetry ingest).
 
 ---
@@ -16,7 +16,7 @@ flowchart LR
         KS["Android Keystore (ingestToken)"]
     end
 
-    subgraph Edge["Cloudflare Edge (wellbeing.trmnl.us)"]
+    subgraph Edge["Cloudflare Edge (companion.trmnl.us)"]
         WORKER["trmnl-companion-plugin-worker (Hono + ESM)"]
         CRON["Daily Cron Trigger (0 4 * * *)"]
         D1[("Cloudflare D1 (trmnl-companion-db)")]
@@ -48,7 +48,7 @@ sequenceDiagram
     autonumber
     actor User as User (Browser)
     participant TRMNL as TRMNL Platform
-    participant Worker as Worker (wellbeing.trmnl.us)
+    participant Worker as Worker (companion.trmnl.us)
     participant D1 as Cloudflare D1
     participant App as Android Companion App
 

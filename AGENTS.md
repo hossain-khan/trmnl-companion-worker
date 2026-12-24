@@ -1,10 +1,10 @@
 # AGENTS.md - `trmnl-companion-worker`
 
 ## Production Identity
-- **Production Custom Domain:** `https://wellbeing.trmnl.us`
+- **Production Custom Domain:** `https://companion.trmnl.us`
 - **Cloudflare Worker Name:** `trmnl-companion-plugin-worker` (staging: `trmnl-companion-plugin-worker-staging`)
 - **D1 Databases:** `trmnl-companion-db` (prod), `trmnl-companion-db-staging` (staging)
-- **Android Deep-Link Scheme:** `trmnlcompanion://pair?code=XXXX-XXXX&api=https%3A%2F%2Fwellbeing.trmnl.us`
+- **Android Deep-Link Scheme:** `trmnlcompanion://pair?code=XXXX-XXXX&api=https%3A%2F%2Fcompanion.trmnl.us`
 - **Auto-Deploy:** Connected to GitHub (`main`) via Cloudflare Workers Builds.
 
 ## Architecture & Conventions
@@ -35,7 +35,7 @@ npm run typecheck      # tsc --noEmit
 npm run check:markup   # Export visual fixtures + lint views against TRMNL Framework 3.4
 npm run test:coverage  # Vitest + Miniflare D1 + Istanbul coverage thresholds
 npm run check          # typecheck + check:markup + test:coverage
-npm run smoke          # Non-destructive live smoke test against wellbeing.trmnl.us (or pass a URL)
+npm run smoke          # Non-destructive live smoke test against companion.trmnl.us (or pass a URL)
 npm run test:visual    # Headless Chromium visual tests via trmnlp Docker (tests/plugin_spec.rb)
 npm run layout:report  # Capture tests/images/*.png and rebuild tests/LAYOUT_TESTS.md gallery
 npm run serve          # Local hot-reload e-paper preview via trmnlp (pair with `npm run dev`)

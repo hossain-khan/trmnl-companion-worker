@@ -74,24 +74,24 @@ Never commit any secret to Git (only store in Cloudflare Secrets; use `.dev.vars
 
 ## 4. TRMNL Developer Portal URLs
 
-Production custom domain: **`https://wellbeing.trmnl.us`**
+Production custom domain: **`https://companion.trmnl.us`**
 
 Register these endpoints in your TRMNL 3P Plugin configuration:
 
 | TRMNL Setting | Endpoint |
 | :--- | :--- |
-| **Installation URL** | `https://wellbeing.trmnl.us/install` |
-| **Installation Success Webhook** | `https://wellbeing.trmnl.us/webhook/installed` |
-| **Plugin Management URL** | `https://wellbeing.trmnl.us/manage` *(no query string)* |
-| **Plugin Markup URL** | `https://wellbeing.trmnl.us/markup` |
-| **Uninstallation Webhook** | `https://wellbeing.trmnl.us/webhook/uninstalled` |
-| **Knowledge Base / Docs URL** | `https://wellbeing.trmnl.us/docs` |
+| **Installation URL** | `https://companion.trmnl.us/install` |
+| **Installation Success Webhook** | `https://companion.trmnl.us/webhook/installed` |
+| **Plugin Management URL** | `https://companion.trmnl.us/manage` *(no query string)* |
+| **Plugin Markup URL** | `https://companion.trmnl.us/markup` |
+| **Uninstallation Webhook** | `https://companion.trmnl.us/webhook/uninstalled` |
+| **Knowledge Base / Docs URL** | `https://companion.trmnl.us/docs` |
 
 ---
 
 ## 5. Smoke-Test After Deploy
 
 ```bash
-curl -s https://wellbeing.trmnl.us/healthz
+curl -s https://companion.trmnl.us/healthz
 # Expected: {"ok":true}
 ```

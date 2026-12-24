@@ -327,7 +327,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
       Math.floor(FIXED_NOW_MS / 1000) + 600,
     );
     const pairRes = await app.request(
-      "https://wellbeing.trmnl.us/api/v1/pair",
+      "https://companion.trmnl.us/api/v1/pair",
       {
         method: "POST",
         headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.77" },
@@ -339,7 +339,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
 
     // Sparse health sync (no sleep stages, no HR, no workouts, 10k+ steps for goal streak)
     await app.request(
-      "https://wellbeing.trmnl.us/api/v1/health/sync",
+      "https://companion.trmnl.us/api/v1/health/sync",
       {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
@@ -355,7 +355,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
 
     // Over-budget screen time with no categories and no unlocks
     await app.request(
-      "https://wellbeing.trmnl.us/api/v1/screen-time/sync",
+      "https://companion.trmnl.us/api/v1/screen-time/sync",
       {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${ingestToken}` },
@@ -373,7 +373,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
         .bind(mode, acc.account.id)
         .run();
       const res = await app.request(
-        "https://wellbeing.trmnl.us/markup",
+        "https://companion.trmnl.us/markup",
         { method: "POST", headers: { Authorization: `Bearer ${acc.trmnlToken}` } },
         env,
       );
@@ -413,7 +413,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
       Math.floor(FIXED_NOW_MS / 1000) + 600,
     );
     const pairRes = await app.request(
-      "https://wellbeing.trmnl.us/api/v1/pair",
+      "https://companion.trmnl.us/api/v1/pair",
       {
         method: "POST",
         headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.91" },
@@ -425,7 +425,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
 
     // SA-01: unknown token + victim UUID must NOT delete Tenant A
     const spoofRes = await app.request(
-      "https://wellbeing.trmnl.us/webhook/uninstalled",
+      "https://companion.trmnl.us/webhook/uninstalled",
       {
         method: "POST",
         headers: {
@@ -444,7 +444,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
 
     // SA-01: valid token for Tenant B + Tenant A UUID -> 403, neither deleted
     const mismatchRes = await app.request(
-      "https://wellbeing.trmnl.us/webhook/uninstalled",
+      "https://companion.trmnl.us/webhook/uninstalled",
       {
         method: "POST",
         headers: {
@@ -463,7 +463,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
 
     // SA-01: malformed JSON / invalid user_uuid -> 400
     const badJsonRes = await app.request(
-      "https://wellbeing.trmnl.us/webhook/uninstalled",
+      "https://companion.trmnl.us/webhook/uninstalled",
       {
         method: "POST",
         headers: {
@@ -477,7 +477,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
     expect(badJsonRes.status).toBe(400);
 
     const badUuidRes = await app.request(
-      "https://wellbeing.trmnl.us/webhook/uninstalled",
+      "https://companion.trmnl.us/webhook/uninstalled",
       {
         method: "POST",
         headers: {
@@ -491,7 +491,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
     expect(badUuidRes.status).toBe(400);
 
     const nullUuidRes = await app.request(
-      "https://wellbeing.trmnl.us/webhook/uninstalled",
+      "https://companion.trmnl.us/webhook/uninstalled",
       {
         method: "POST",
         headers: {
@@ -505,7 +505,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
     expect(nullUuidRes.status).toBe(400);
 
     const omittedBodyRes = await app.request(
-      "https://wellbeing.trmnl.us/webhook/uninstalled",
+      "https://companion.trmnl.us/webhook/uninstalled",
       {
         method: "POST",
         headers: {
@@ -518,7 +518,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
 
     // SA-02: unknown bearer token on /webhook/installed -> 401 and no account created
     const forgedInstallRes = await app.request(
-      "https://wellbeing.trmnl.us/webhook/installed",
+      "https://companion.trmnl.us/webhook/installed",
       {
         method: "POST",
         headers: {
@@ -539,7 +539,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
 
     // SA-02: exact repeat notification for Tenant A is idempotent (200)
     const repeatRes = await app.request(
-      "https://wellbeing.trmnl.us/webhook/installed",
+      "https://companion.trmnl.us/webhook/installed",
       {
         method: "POST",
         headers: {
@@ -556,7 +556,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
 
     // SA-02: conflicting UUID for already-linked Tenant A -> 409, UUID unchanged
     const hijackRes = await app.request(
-      "https://wellbeing.trmnl.us/webhook/installed",
+      "https://companion.trmnl.us/webhook/installed",
       {
         method: "POST",
         headers: {
@@ -586,14 +586,14 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
       nowMs: () => FIXED_NOW_MS,
     });
     const pendingInstall = await pendingApp.request(
-      "https://wellbeing.trmnl.us/install?code=abc&installation_callback_url=https%3A%2F%2Ftrmnl.example.test%2Fplugin_settings%2Fnew",
+      "https://companion.trmnl.us/install?code=abc&installation_callback_url=https%3A%2F%2Ftrmnl.example.test%2Fplugin_settings%2Fnew",
       { method: "GET" },
       env,
     );
     expect(pendingInstall.status).toBe(302);
 
     const uuidTakenRes = await pendingApp.request(
-      "https://wellbeing.trmnl.us/webhook/installed",
+      "https://companion.trmnl.us/webhook/installed",
       {
         method: "POST",
         headers: {
@@ -608,7 +608,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
 
     // Valid uninstall for Tenant A cascades its devices, replay returns 200, Tenant B intact
     const deleteARes = await app.request(
-      "https://wellbeing.trmnl.us/webhook/uninstalled",
+      "https://companion.trmnl.us/webhook/uninstalled",
       {
         method: "POST",
         headers: {
@@ -622,7 +622,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
     expect(deleteARes.status).toBe(200);
 
     const replayARes = await app.request(
-      "https://wellbeing.trmnl.us/webhook/uninstalled",
+      "https://companion.trmnl.us/webhook/uninstalled",
       {
         method: "POST",
         headers: {

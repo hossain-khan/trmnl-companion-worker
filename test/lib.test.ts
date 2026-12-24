@@ -130,9 +130,9 @@ describe("lib/qr", () => {
     const uri = buildPairUri({
       scheme: "trmnlcompanion",
       formattedCode: "ABCD-EFGH",
-      apiBaseUrl: "https://wellbeing.trmnl.us/",
+      apiBaseUrl: "https://companion.trmnl.us/",
     });
-    expect(uri).toBe("trmnlcompanion://pair?code=ABCD-EFGH&api=https%3A%2F%2Fwellbeing.trmnl.us");
+    expect(uri).toBe("trmnlcompanion://pair?code=ABCD-EFGH&api=https%3A%2F%2Fcompanion.trmnl.us");
 
     const svg = renderQrSvg(uri);
     expect(svg).toContain("<svg");
