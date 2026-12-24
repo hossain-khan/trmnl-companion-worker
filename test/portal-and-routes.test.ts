@@ -19,7 +19,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     const homeHtml = await rootRes.text();
     expect(homeHtml).toContain("TRMNL Companion");
     expect(homeHtml).toContain("Install on TRMNL");
-    expect(homeHtml).toContain('href="#coming-soon"');
+    expect(homeHtml).toContain('id="coming-soon-toggle"');
     expect(homeHtml).toContain("Almost here!");
     expect(homeHtml).toContain("/assets/google-play.svg");
     expect(homeHtml).toContain("Coming Soon on Google Play");

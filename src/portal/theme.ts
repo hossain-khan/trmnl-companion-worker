@@ -1025,13 +1025,40 @@ export const TRMNL_THEME_CSS = `
     flex-wrap: wrap;
   }
 
-  /* Pure-CSS :target Coming Soon banner + sparkle/confetti burst */
+  /* Canonical visually-hidden utility (keeps inputs accessible to keyboard & screen readers) */
+  .visually-hidden {
+    position: absolute;
+    clip-path: inset(50%);
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    white-space: nowrap;
+  }
+
+  /* Pure-CSS checkbox toggle Coming Soon banner + smooth slide-down + sparkle/confetti burst */
+  .soon-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin: 0 auto;
+    max-width: 580px;
+    pointer-events: none;
+    transition:
+      grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 260ms ease,
+      margin-top 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .soon-collapse > .soon-inner {
+    overflow: hidden;
+  }
+
   .soon-banner {
-    display: none;
     position: relative;
     overflow: hidden;
-    margin: 1.35rem auto 0;
-    max-width: 580px;
     padding: 0.95rem 1.1rem;
     border-radius: 14px;
     background: var(--code-plate);
@@ -1039,14 +1066,23 @@ export const TRMNL_THEME_CSS = `
     border: 1px solid var(--hairline-strong);
     border-inline-start: 3px solid var(--primary);
     text-align: left;
+    display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.85rem;
     flex-wrap: wrap;
   }
 
-  .soon-banner:target {
-    display: flex;
+  #coming-soon-toggle:checked ~ .soon-collapse {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-top: 1.35rem;
+    pointer-events: auto;
+  }
+
+  #coming-soon-toggle:focus-visible ~ .hero-actions label[for="coming-soon-toggle"] {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
   }
 
   .soon-body {
@@ -1082,6 +1118,7 @@ export const TRMNL_THEME_CSS = `
     font-size: 0.8rem;
     font-weight: 550;
     background: transparent;
+    cursor: pointer;
   }
 
   .soon-dismiss:hover {
@@ -1302,24 +1339,20 @@ export const TRMNL_THEME_CSS = `
       animation: tc-qr-reveal 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
     }
 
-    .soon-banner:target {
-      animation: tc-banner-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    #coming-soon-toggle:checked ~ .soon-collapse .soon-sparkle {
+      animation: tc-sparkle-twinkle 900ms ease-in-out 180ms 1;
     }
 
-    .soon-banner:target .soon-sparkle {
-      animation: tc-sparkle-twinkle 900ms ease-in-out 1;
+    #coming-soon-toggle:checked ~ .soon-collapse .confetti-burst i {
+      animation: tc-confetti-pop 950ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
     }
 
-    .soon-banner:target .confetti-burst i {
-      animation: tc-confetti-pop 950ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    #coming-soon-toggle:checked ~ .soon-collapse .confetti-burst i:nth-child(2n) {
+      animation-delay: 200ms;
     }
 
-    .soon-banner:target .confetti-burst i:nth-child(2n) {
-      animation-delay: 60ms;
-    }
-
-    .soon-banner:target .confetti-burst i:nth-child(3n) {
-      animation-delay: 110ms;
+    #coming-soon-toggle:checked ~ .soon-collapse .confetti-burst i:nth-child(3n) {
+      animation-delay: 250ms;
     }
   }
 `;

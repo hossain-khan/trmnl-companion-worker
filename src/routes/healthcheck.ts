@@ -110,17 +110,22 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
         <p class="hero-lead">
           Sync opt-in <strong>Health Connect</strong> and <strong>Android Screen Time</strong> summaries from your phone to your TRMNL display. Zero ads, zero tracking, rolling 30-day retention.
         </p>
+        <input type="checkbox" id="coming-soon-toggle" class="visually-hidden">
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#coming-soon">Install on TRMNL ${ICONS.arrowRight}</a>
+          <label for="coming-soon-toggle" class="btn btn-primary" role="button">Install on TRMNL ${ICONS.arrowRight}</label>
           <a class="btn btn-outline" href="/docs">Setup &amp; Privacy Guide</a>
         </div>
-        <div id="coming-soon" class="soon-banner" role="status" aria-live="polite">
-          <div class="confetti-burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="soon-body">
-            ${ICONS.sparkles}
-            <span><strong>Almost here!</strong> The TRMNL Companion plugin isn't publicly available yet and is coming soon. Thanks for checking it out.</span>
+        <div class="soon-collapse" role="status" aria-live="polite">
+          <div class="soon-inner">
+            <div class="soon-banner">
+              <div class="confetti-burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="soon-body">
+                ${ICONS.sparkles}
+                <span><strong>Almost here!</strong> The TRMNL Companion plugin isn't publicly available yet and is coming soon. Thanks for checking it out.</span>
+              </div>
+              <label for="coming-soon-toggle" class="soon-dismiss" role="button">Dismiss</label>
+            </div>
           </div>
-          <a class="soon-dismiss" href="#hero-heading">Dismiss</a>
         </div>
       </section>
 
