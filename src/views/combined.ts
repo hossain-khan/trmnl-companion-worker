@@ -3,6 +3,7 @@ import { escapeHtml } from "../lib/http.js";
 import type { AccountRow } from "../repositories/accounts.js";
 import { parseWorkoutsJson, type HealthDailyRow } from "../repositories/health.js";
 import { parseCategoriesJson, type ScreenTimeDailyRow } from "../repositories/screen-time.js";
+import { renderHealthViews } from "./health.js";
 import {
   clampPct,
   formatNumber,
@@ -17,6 +18,7 @@ import {
   shortDayLabel,
   type TrmnlMarkupBundle,
 } from "./layout.js";
+import { renderScreenTimeViews } from "./screen-time.js";
 
 function renderRhythmSummary(screen: ScreenTimeDailyRow | undefined): string {
   if (!screen) return "No sync yet";
@@ -58,6 +60,14 @@ export function renderCombinedViews(
   healthRows: HealthDailyRow[],
   screenRows: ScreenTimeDailyRow[],
 ): TrmnlMarkupBundle {
+  // Adaptively expand to the full single-source layout when only one dataset is synced.
+  if (healthRows.length === 0 && screenRows.length > 0) {
+    return renderScreenTimeViews(account, screenRows);
+  }
+  if (screenRows.length === 0 && healthRows.length > 0) {
+    return renderHealthViews(account, healthRows);
+  }
+
   const health = healthRows[healthRows.length - 1];
   const screen = screenRows[screenRows.length - 1];
   const displayDate = health?.date ?? screen?.date ?? "Today";

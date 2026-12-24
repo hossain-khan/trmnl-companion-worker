@@ -18,7 +18,15 @@ async function main() {
   const modUrl = `data:text/javascript;base64,${Buffer.from(code, "utf-8").toString("base64")}`;
   const { renderPreviewScenario } = await import(modUrl);
 
-  const scenarios = ["empty", "health", "screen_time", "combined", "sparse"];
+  const scenarios = [
+    "empty",
+    "health",
+    "screen_time",
+    "combined",
+    "combined_screen_only",
+    "combined_health_only",
+    "sparse",
+  ];
   const output = {};
   for (const id of scenarios) {
     output[id] = renderPreviewScenario(id);

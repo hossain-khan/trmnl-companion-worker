@@ -36,6 +36,8 @@ RSpec.describe 'TRMNL Companion 3P Plugin' do
       'health' => '8,420',
       'screen_time' => '2h 22m',
       'combined' => '8,420',
+      'combined_screen_only' => '2h 22m',
+      'combined_health_only' => '8,420',
       'sparse' => '11,250'
     }.each do |scenario_id, expected_text|
       %w[full half_horizontal half_vertical quadrant].each do |view|
