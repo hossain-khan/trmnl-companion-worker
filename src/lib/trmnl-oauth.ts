@@ -39,6 +39,8 @@ function getRemoteJwks(trmnlBaseUrl: string): JWTVerifyGetKey {
   return resolver;
 }
 
+const DEFAULT_OAUTH_TIMEOUT_MS = 8000;
+
 /**
  * Exchanges a TRMNL installation `code` for an `access_token`.
  * TRMNL responds with HTTP 200 + `{ error: true, message }` on invalid codes,
@@ -48,6 +50,7 @@ export async function exchangeInstallCode(
   code: string,
   trmnlBaseUrl: string,
   fetchImpl: typeof fetch = fetch,
+  timeoutMs: number = DEFAULT_OAUTH_TIMEOUT_MS,
 ): Promise<string> {
   const trimmedCode = code.trim();
   if (!trimmedCode) {
@@ -57,24 +60,43 @@ export async function exchangeInstallCode(
   const endpoint = `${trmnlBaseUrl.replace(/\/+$/, "")}/oauth/token`;
   const body = new URLSearchParams({ code: trimmedCode }).toString();
 
-  const res = await fetchImpl(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      Accept: "application/json",
-    },
-    body,
-  });
-
-  if (!res.ok) {
-    throw new TokenExchangeError(`TRMNL token endpoint responded with HTTP ${res.status}`, 502);
-  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   let data: unknown;
   try {
-    data = await res.json();
-  } catch {
-    throw new TokenExchangeError("TRMNL token endpoint returned invalid JSON", 502);
+    const res = await fetchImpl(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        Accept: "application/json",
+      },
+      body,
+      signal: controller.signal,
+    });
+
+    if (!res.ok) {
+      throw new TokenExchangeError(`TRMNL token endpoint responded with HTTP ${res.status}`, 502);
+    }
+
+    try {
+      data = await res.json();
+    } catch (err) {
+      if (controller.signal.aborted || (err instanceof Error && err.name === "AbortError")) {
+        throw new TokenExchangeError("TRMNL token endpoint timed out", 502);
+      }
+      throw new TokenExchangeError("TRMNL token endpoint returned invalid JSON", 502);
+    }
+  } catch (err) {
+    if (err instanceof TokenExchangeError) {
+      throw err;
+    }
+    if (controller.signal.aborted || (err instanceof Error && err.name === "AbortError")) {
+      throw new TokenExchangeError("TRMNL token endpoint timed out", 502);
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
   }
 
   if (typeof data !== "object" || data === null) {

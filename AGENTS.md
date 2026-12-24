@@ -11,7 +11,7 @@
 - **Stack:** Cloudflare Workers (ESM) + Hono + TypeScript + Zod + `jose` + `qrcode-generator` + Cloudflare D1.
 - **Entrypoint:** `src/index.ts` exports `{ fetch, scheduled }` (daily Cron `0 4 * * *` prunes expired pairing codes, stale metrics > `RETENTION_DAYS`, and expired rate-limit buckets).
 - **TRMNL 3P Lifecycle:**
-  - `GET /install` → `POST /webhook/installed` → `GET /manage` (RS256 JWKS JWT) → `/portal` (signed HttpOnly cookie + same-origin CSRF) → `POST /markup` (4 responsive layouts) → `POST /webhook/uninstalled` (`POST /uninstall` alias).
+  - `GET /install` → `POST /webhook/installed` → `GET /manage` (RS256 JWKS JWT) → `/portal` (signed HttpOnly cookie + same-origin CSRF) → `POST /markup` (4 responsive layouts) → `POST /webhook/uninstalled`.
 - **Android Companion API (`/api/v1/*`):**
   - `POST /api/v1/pair` (unauthenticated, 10/min per IP, <= 1 KB)
   - `POST /api/v1/health/sync` (`Bearer <ingestToken>`, 20/hr per device, <= 4 KB)

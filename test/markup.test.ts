@@ -37,12 +37,12 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
 
     // 1. GET /install
     const installRes = await app.request(
-      "https://companion.example/install?code=auth_code_1&installation_callback_url=https%3A%2F%2Ftrmnl.com%2Fcallback",
+      "https://companion.example/install?code=auth_code_1&installation_callback_url=https%3A%2F%2Ftrmnl.example.test%2Fplugin_settings%2Fnew",
       { method: "GET" },
       env,
     );
     expect(installRes.status).toBe(302);
-    expect(installRes.headers.get("Location")).toBe("https://trmnl.com/callback");
+    expect(installRes.headers.get("Location")).toBe("https://trmnl.example.test/plugin_settings/new");
 
     // 2. POST /webhook/installed
     const installedRes = await app.request(
@@ -463,7 +463,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
 
     // SA-01: malformed JSON / invalid user_uuid -> 400
     const badJsonRes = await app.request(
-      "https://wellbeing.trmnl.us/uninstall",
+      "https://wellbeing.trmnl.us/webhook/uninstalled",
       {
         method: "POST",
         headers: {
@@ -489,6 +489,32 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
       env,
     );
     expect(badUuidRes.status).toBe(400);
+
+    const nullUuidRes = await app.request(
+      "https://wellbeing.trmnl.us/webhook/uninstalled",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${tenantA.trmnlToken}`,
+        },
+        body: JSON.stringify({ user_uuid: null }),
+      },
+      env,
+    );
+    expect(nullUuidRes.status).toBe(400);
+
+    const omittedBodyRes = await app.request(
+      "https://wellbeing.trmnl.us/webhook/uninstalled",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${tenantA.trmnlToken}`,
+        },
+      },
+      env,
+    );
+    expect(omittedBodyRes.status).toBe(400);
 
     // SA-02: unknown bearer token on /webhook/installed -> 401 and no account created
     const forgedInstallRes = await app.request(
@@ -560,7 +586,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
       nowMs: () => FIXED_NOW_MS,
     });
     const pendingInstall = await pendingApp.request(
-      "https://wellbeing.trmnl.us/install?code=abc&installation_callback_url=https%3A%2F%2Ftrmnl.com%2Fcallback",
+      "https://wellbeing.trmnl.us/install?code=abc&installation_callback_url=https%3A%2F%2Ftrmnl.example.test%2Fplugin_settings%2Fnew",
       { method: "GET" },
       env,
     );

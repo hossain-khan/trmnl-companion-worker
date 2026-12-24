@@ -225,5 +225,14 @@ export async function deleteAccountOnUninstall(
           .bind(params.accessTokenHash)
           .run();
 
-  return (result.meta.changes ?? 0) > 0 ? "deleted" : "identity_mismatch";
+  if ((result.meta.changes ?? 0) > 0) {
+    return "deleted";
+  }
+
+  // Concurrent duplicate uninstall may have deleted the row between our initial read and DELETE.
+  const latest = await findAccountByTokenHash(db, params.accessTokenHash);
+  if (!latest) {
+    return "not_found";
+  }
+  return "identity_mismatch";
 }

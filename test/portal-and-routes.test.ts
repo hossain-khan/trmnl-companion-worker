@@ -145,7 +145,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(await revokeAgain.text()).toContain("Device not found");
   });
 
-  it("handles TRMNL /install error params, /markup missing token, and /uninstall alias", async () => {
+  it("handles TRMNL /install error params, /markup missing token, and rejects removed /uninstall alias", async () => {
     const app = createApp({ nowMs: () => FIXED_NOW_MS });
     const { trmnlToken } = await seedAccount({ nowMs: FIXED_NOW_MS });
 
@@ -166,8 +166,8 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     );
     expect(badWebhookAuth.status).toBe(401);
 
-    // /uninstall alias deletes account
-    const uninstallRes = await app.request(
+    // Legacy /uninstall alias is removed
+    const removedAlias = await app.request(
       "https://wellbeing.trmnl.us/uninstall",
       {
         method: "POST",
@@ -175,14 +175,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
       },
       env,
     );
-    expect(uninstallRes.status).toBe(200);
-
-    const afterUninstall = await app.request(
-      "https://wellbeing.trmnl.us/markup",
-      { method: "POST", headers: { Authorization: `Bearer ${trmnlToken}` } },
-      env,
-    );
-    expect(afterUninstall.status).toBe(401);
+    expect(removedAlias.status).toBe(404);
   });
 
   it("actually deletes expired pairing codes, stale metrics, and expired rate limits in scheduled cleanup", async () => {

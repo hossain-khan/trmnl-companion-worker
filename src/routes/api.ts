@@ -6,9 +6,9 @@ import { apiError, logStructured, readJsonWithLimit } from "../lib/http.js";
 import { bearerAuthMiddleware } from "../middleware/bearer-auth.js";
 import { createRateLimitMiddleware, getClientIpHash } from "../middleware/rate-limit.js";
 import { createSessionAuthMiddleware } from "../middleware/session-auth.js";
-import { createDevice, revokeDevice } from "../repositories/devices.js";
+import { revokeDevice } from "../repositories/devices.js";
 import { upsertHealthSync } from "../repositories/health.js";
-import { consumePairingCodeAtomically } from "../repositories/pairing.js";
+import { redeemPairingCodeAndCreateDevice } from "../repositories/pairing.js";
 import { upsertScreenTimeSync } from "../repositories/screen-time.js";
 import { healthSyncSchema } from "../schemas/health.js";
 import { pairRequestSchema } from "../schemas/pair.js";
@@ -46,6 +46,7 @@ export function createApiRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> 
    */
   router.post("/pair", pairRateLimit, async (c) => {
     const start = nowMs();
+    c.header("Cache-Control", "no-store");
     const parsedBody = await readJsonWithLimit(c.req.raw, PAIR_MAX_BYTES);
     if (!parsedBody.ok) {
       return apiError(c, parsedBody.status, parsedBody.code, parsedBody.message);
@@ -64,10 +65,18 @@ export function createApiRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> 
     const normalizedCode = normalizePairCode(validated.data.code);
     const codeHash = await sha256Hex(normalizedCode);
     const nowSec = Math.floor(nowMs() / 1000);
+    const deviceId = crypto.randomUUID();
+    const ingestToken = generateIngestToken();
+    const tokenHash = await sha256Hex(ingestToken);
+    const nowIso = new Date(nowMs()).toISOString();
 
-    const accountId = await consumePairingCodeAtomically(c.env.DB, {
+    const accountId = await redeemPairingCodeAndCreateDevice(c.env.DB, {
       codeHash,
       nowSeconds: nowSec,
+      deviceId,
+      deviceName: validated.data.deviceName,
+      tokenHash,
+      nowIso,
     });
 
     if (!accountId) {
@@ -79,19 +88,6 @@ export function createApiRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> 
       });
       return apiError(c, 400, "INVALID_PAIR_CODE", "Pairing code is invalid or expired.");
     }
-
-    const deviceId = crypto.randomUUID();
-    const ingestToken = generateIngestToken();
-    const tokenHash = await sha256Hex(ingestToken);
-    const nowIso = new Date(nowMs()).toISOString();
-
-    await createDevice(c.env.DB, {
-      id: deviceId,
-      accountId,
-      deviceName: validated.data.deviceName,
-      tokenHash,
-      nowIso,
-    });
 
     logStructured({
       event: "pair_succeeded",
@@ -141,13 +137,25 @@ export function createApiRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> 
     const cutoffDate = getRetentionCutoffDate(currentMs, retentionDays);
     const nowIso = new Date(currentMs).toISOString();
 
-    await upsertHealthSync(c.env.DB, {
+    const committed = await upsertHealthSync(c.env.DB, {
       accountId,
       deviceId,
       payload: validated.data,
       cutoffDate,
       nowIso,
     });
+
+    if (!committed) {
+      logStructured({
+        event: "sync_device_revoked",
+        route: "/api/v1/health/sync",
+        status: 401,
+        source: "health",
+        deviceIdHash: (await sha256Hex(deviceId)).slice(0, 16),
+        durationMs: nowMs() - start,
+      });
+      return apiError(c, 401, "UNAUTHORIZED", "Device token is no longer active.");
+    }
 
     logStructured({
       event: "sync_succeeded",
@@ -202,13 +210,25 @@ export function createApiRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> 
     const cutoffDate = getRetentionCutoffDate(currentMs, retentionDays);
     const nowIso = new Date(currentMs).toISOString();
 
-    await upsertScreenTimeSync(c.env.DB, {
+    const committed = await upsertScreenTimeSync(c.env.DB, {
       accountId,
       deviceId,
       payload: validated.data,
       cutoffDate,
       nowIso,
     });
+
+    if (!committed) {
+      logStructured({
+        event: "sync_device_revoked",
+        route: "/api/v1/screen-time/sync",
+        status: 401,
+        source: "screen_time",
+        deviceIdHash: (await sha256Hex(deviceId)).slice(0, 16),
+        durationMs: nowMs() - start,
+      });
+      return apiError(c, 401, "UNAUTHORIZED", "Device token is no longer active.");
+    }
 
     logStructured({
       event: "sync_succeeded",

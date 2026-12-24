@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { getPairCodeTtlSeconds, type AppContextEnv, type AppRuntimeDeps } from "../env.js";
 import { generatePairCode, sha256Hex } from "../lib/crypto.js";
+import { readTextWithLimit } from "../lib/http.js";
 import { buildPairUri, renderQrSvg } from "../lib/qr.js";
 import { createSessionAuthMiddleware } from "../middleware/session-auth.js";
 import { renderPortalPage } from "../portal/templates.js";
@@ -21,6 +22,8 @@ function getTrmnlReturnUrl(trmnlBaseUrl: string, account: AccountRow): string | 
   if (!account.plugin_setting_id) return undefined;
   return `${trmnlBaseUrl.replace(/\/+$/, "")}/plugin_settings/${account.plugin_setting_id}/edit?force_refresh=true`;
 }
+
+const PORTAL_SETTINGS_MAX_BYTES = 4096; // 4 KB
 
 export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> {
   const nowMs = deps.nowMs ?? (() => Date.now());
@@ -54,14 +57,34 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
 
   router.post("/settings", async (c) => {
     const accountId = c.get("accountId")!;
-    const form = await c.req.parseBody();
+    const bodyResult = await readTextWithLimit(c.req.raw, PORTAL_SETTINGS_MAX_BYTES, {
+      allowEmpty: false,
+      requiredMediaType: "application/x-www-form-urlencoded",
+    });
+    if (!bodyResult.ok) {
+      const [account, devices] = await Promise.all([
+        findAccountById(c.env.DB, accountId),
+        listDevicesByAccount(c.env.DB, accountId),
+      ]);
+      if (!account) return c.text("Account not found", 404);
+      return c.html(
+        renderPortalPage({
+          account,
+          devices,
+          error: bodyResult.message,
+          trmnlReturnUrl: getTrmnlReturnUrl(c.env.TRMNL_BASE_URL, account),
+        }),
+        bodyResult.status,
+      );
+    }
+    const params = new URLSearchParams(bodyResult.text);
 
     const parsed = portalSettingsSchema.safeParse({
-      display_mode: form.display_mode,
-      step_goal: form.step_goal,
-      sleep_goal_min: form.sleep_goal_min,
-      screen_goal_min: form.screen_goal_min,
-      timezone: form.timezone,
+      display_mode: params.get("display_mode") ?? undefined,
+      step_goal: params.get("step_goal") ?? undefined,
+      sleep_goal_min: params.get("sleep_goal_min") ?? undefined,
+      screen_goal_min: params.get("screen_goal_min") ?? undefined,
+      timezone: params.get("timezone") ?? undefined,
     });
 
     if (!parsed.success) {

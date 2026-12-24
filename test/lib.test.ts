@@ -59,8 +59,29 @@ describe("lib/http", () => {
     expect(extractBearerToken("Basic abc")).toBeNull();
     expect(extractBearerToken(undefined)).toBeNull();
 
-    expect(isSafeRedirectUrl("https://trmnl.com/cb")).toBe(true);
-    expect(isSafeRedirectUrl("http://localhost:8787/cb")).toBe(true);
+    expect(
+      isSafeRedirectUrl("https://trmnl.com/plugin_settings/new", "https://trmnl.com"),
+    ).toBe(true);
+    expect(
+      isSafeRedirectUrl(
+        "https://trmnl.com/plugin_settings/new?keyname=companion&code=abc",
+        "https://trmnl.com",
+      ),
+    ).toBe(true);
+    expect(isSafeRedirectUrl("https://trmnl.com/logout", "https://trmnl.com")).toBe(false);
+    expect(isSafeRedirectUrl("https://trmnl.com/plugin_settings/123/edit", "https://trmnl.com")).toBe(
+      false,
+    );
+    expect(isSafeRedirectUrl("https://evil.example/plugin_settings/new", "https://trmnl.com")).toBe(
+      false,
+    );
+    expect(
+      isSafeRedirectUrl("https://user:pass@trmnl.com/plugin_settings/new", "https://trmnl.com"),
+    ).toBe(false);
+    expect(
+      isSafeRedirectUrl("http://trmnl.com/plugin_settings/new", "https://trmnl.com"),
+    ).toBe(false);
+    expect(isSafeRedirectUrl("http://localhost:8787/plugin_settings/new")).toBe(false);
     expect(isSafeRedirectUrl("javascript:alert(1)")).toBe(false);
     expect(isSafeRedirectUrl("not a url")).toBe(false);
 
@@ -146,6 +167,37 @@ describe("lib/trmnl-oauth", () => {
     await expect(
       exchangeInstallCode("code1", "https://trmnl.test", missingTokFetch),
     ).rejects.toThrow(/missing access_token/);
+
+    const slowFetch: typeof fetch = async (_input, init) =>
+      new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => {
+          const err = new Error("Aborted");
+          err.name = "AbortError";
+          reject(err);
+        });
+      });
+    await expect(
+      exchangeInstallCode("code1", "https://trmnl.test", slowFetch, 20),
+    ).rejects.toThrow(/timed out/);
+
+    const slowBodyFetch: typeof fetch = async (_input, init) => {
+      const stalledStream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          init?.signal?.addEventListener("abort", () => {
+            const err = new Error("Aborted");
+            err.name = "AbortError";
+            controller.error(err);
+          });
+        },
+      });
+      return new Response(stalledStream, {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    };
+    await expect(
+      exchangeInstallCode("code1", "https://trmnl.test", slowBodyFetch, 20),
+    ).rejects.toThrow(/timed out/);
   });
 
   it("rejects invalid management JWT parameters, wrong audience, and expired tokens", async () => {

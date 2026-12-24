@@ -232,7 +232,7 @@ flowchart TD
 - **Daily Cron safety net (`0 4 * * *`):** `runScheduledCleanup` prunes expired/used `pairing_codes`, stale `health_daily` / `screen_time_daily` rows for inactive accounts, and expired `rate_limits` buckets.
 - **Portal Data Wipe vs. Plugin Uninstall:**
   - `POST /portal/data/delete` deletes `pairing_codes`, `devices`, `health_daily`, and `screen_time_daily` while keeping the `accounts` row active (the TRMNL plugin stays installed and renders the onboarding screen).
-  - `POST /webhook/uninstalled` (and alias `POST /uninstall`) deletes the `accounts` row, cascading to all child tables and immediately returning `401` to all paired Android devices.
+  - `POST /webhook/uninstalled` deletes the `accounts` row, cascading to all child tables and immediately returning `401` to all paired Android devices.
 
 ---
 

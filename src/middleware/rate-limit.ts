@@ -11,11 +11,12 @@ export interface RateLimitOptions {
   nowMs?: () => number;
 }
 
+/**
+ * Returns a truncated SHA-256 hash of the trusted Cloudflare platform client IP header.
+ * Ignores caller-controlled X-Forwarded-For to prevent rate-limit spoofing.
+ */
 export async function getClientIpHash(req: Request): Promise<string> {
-  const ip =
-    req.headers.get("cf-connecting-ip") ??
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "unknown";
+  const ip = req.headers.get("cf-connecting-ip")?.trim() || "unknown";
   return (await sha256Hex(ip)).slice(0, 24);
 }
 
