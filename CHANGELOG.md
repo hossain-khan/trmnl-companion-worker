@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Refreshed `/docs` Android setup screenshots with Pixel 11 Pro v0.3.0 light/dark captures, added theme-aware lightboxes, and linked to the latest Android app GitHub release.
+
 ### Added
 - Added a homepage badge linking to the latest Android app release on GitHub.
 

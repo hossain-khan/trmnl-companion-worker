@@ -4,6 +4,7 @@ import { ICONS, TRMNL_THEME_CSS, WORKS_WITH_TRMNL_BADGE_HTML } from "../portal/t
 import { SITE_CSS } from "./styles.js";
 
 const REPO = "https://github.com/hossain-khan/trmnl-companion-worker";
+const ANDROID_RELEASES = "https://github.com/hossain-khan/trmnl-android-companion/releases/latest";
 const HOSTING = `${REPO}/blob/main/docs/SELF_HOSTING.md`;
 const DASHBOARDS = [
   { id: "combined", label: "Combined", desc: "Health and screen time goals together." },
@@ -42,6 +43,12 @@ function layout(origin: string, path: string, title: string, description: string
 function dashboardCards(): string {
   return DASHBOARDS.map((d,i)=>`<article class="dashboard-card"><a href="#preview-${d.id}" aria-label="Enlarge ${d.label} dashboard"><picture><source srcset="/assets/dashboards/${i===0?"combined":d.id==="screen-time"?"screen_time":d.id}-dark.webp" media="(prefers-color-scheme: dark)"><img src="/assets/dashboards/${i===0?"combined":d.id==="screen-time"?"screen_time":d.id}-og_png.webp" alt="Sample ${d.label} dashboard on a TRMNL display" ${i===0?'fetchpriority="high"':'loading="lazy"'}></picture></a><h3>${d.label}</h3><p>${d.desc}</p><a class="preview-expand" href="#preview-${d.id}">View larger</a></article>`).join("");
 }
+function appFlowLightboxes(): string {
+  return APP_FLOW_STEPS.map(
+    (s) =>
+      `<div class="lightbox" id="flow-${s[0]}" role="dialog" aria-modal="true" aria-label="${s[1]} screen preview"><a class="lightbox-backdrop" href="#app-flow" aria-label="Close preview"></a><div class="lightbox-frame"><picture><source srcset="/assets/app-flow/${s[0]}-dark.webp" media="(prefers-color-scheme: dark)"><img src="/assets/app-flow/${s[0]}-light.webp" alt="${s[1]} screen in the TRMNL Companion Android app" width="560" height="1250"></picture><a class="lightbox-close" href="#app-flow">Close preview</a></div></div>`,
+  ).join("");
+}
 function lightboxes(): string {
   return DASHBOARDS.map((d,i)=>`<div class="lightbox" id="preview-${d.id}" role="dialog" aria-modal="true" aria-label="${d.label} dashboard preview"><a class="lightbox-backdrop" href="#" aria-label="Close preview"></a><div class="lightbox-frame"><picture><source srcset="/assets/dashboards/${i===0?"combined":d.id==="screen-time"?"screen_time":d.id}-dark.webp" media="(prefers-color-scheme: dark)"><img src="/assets/dashboards/${i===0?"combined":d.id==="screen-time"?"screen_time":d.id}-og_png.webp" alt="Sample ${d.label} dashboard. Values are illustrative."></picture><a class="lightbox-close" href="#">Close preview</a></div></div>`).join("");
 }
@@ -58,7 +65,7 @@ function home(origin: string, signedIn: boolean): string {
 <div class="banner banner-info banner-split">
   <div class="banner-content">${ICONS.phone}<span><strong>Coming soon on TRMNL &amp; Google Play.</strong> Find the latest Android app release on GitHub.</span></div>
   <div class="download-badges">
-    <a class="github-release-badge" href="https://github.com/hossain-khan/trmnl-android-companion/releases/latest">
+    <a class="github-release-badge" href="${ANDROID_RELEASES}">
       <img src="/assets/github-logo.svg" alt="" width="24" height="24">
       <span><small>Get the Android app on</small><strong>GitHub Releases</strong></span>
     </a>
@@ -72,8 +79,21 @@ ${lightboxes()}`;
   return layout(origin,"/","TRMNL Companion - Daily wellbeing on e-paper","Bring opt-in Health Connect and aggregated screen time summaries to your TRMNL display. Open-source Worker, Apache 2.0, self-hostable.",signedIn,content);
 }
 function docs(origin: string, signedIn: boolean, retention: number, ttl: number): string {
-  const steps=APP_FLOW_STEPS.map((s,i)=>`<li><strong>${s[1]}.</strong> ${["Install the plugin from your TRMNL dashboard.","Generate a single-use code in plugin Settings.","Scan the QR code in the Companion Android app.","Choose the categories you want to sync.","Review permissions and verify the connection."][i]}</li>`).join("");
-  const flow=APP_FLOW_STEPS.map(s=>`<figure class="flow-step"><a class="flow-shot-link" href="/assets/app-flow/${s[0]}-light.webp"><picture><source srcset="/assets/app-flow/${s[0]}-dark.webp" media="(prefers-color-scheme: dark)"><img loading="lazy" src="/assets/app-flow/${s[0]}-light.webp" alt="${s[1]} screen in the Android app"></picture></a><figcaption><strong>${s[1]}</strong><span>${s[2]}</span></figcaption></figure>`).join("");
+  const gatewayUrl = escapeHtml(`${origin}/`);
+  const steps = APP_FLOW_STEPS.map(
+    (s, i) =>
+      `<li><strong>${s[1]}.</strong> ${[
+        "Install the plugin from your TRMNL dashboard.",
+        "Generate a single-use code in plugin Settings.",
+        `Install the <a href="${ANDROID_RELEASES}">Companion Android app</a> and scan the QR code to connect to <code>${gatewayUrl}</code>.`,
+        "Choose the health and screen time categories you want to sync.",
+        "Review permissions and inspect the compact JSON payload before syncing.",
+      ][i]}</li>`,
+  ).join("");
+  const flow = APP_FLOW_STEPS.map(
+    (s) =>
+      `<figure class="flow-step"><a class="flow-shot-link" href="#flow-${s[0]}" aria-label="Enlarge ${s[1]} screen"><picture><source srcset="/assets/app-flow/${s[0]}-dark.webp" media="(prefers-color-scheme: dark)"><img loading="lazy" src="/assets/app-flow/${s[0]}-light.webp" alt="${s[1]} screen in the Android app" width="560" height="1250" decoding="async"></picture></a><figcaption><strong>${s[1]}</strong><span>${s[2]}</span></figcaption></figure>`,
+  ).join("");
   const content=`<section class="docs-intro"><p class="eyebrow">Setup and privacy guide</p><h1>Connect your phone and display.</h1><p>Pair once, choose what to share and check your daily summaries on e-paper.</p><nav class="docs-nav" aria-label="On this page"><a href="#connect">Getting started</a><a href="#privacy">Privacy and data</a><a href="#faq">FAQ</a><a href="#support">Support</a></nav></section>
 <section class="card" id="connect"><div class="card-head"><div class="icon-plate plate-sand">${ICONS.qr}</div><div class="card-head-text"><h2>Get started</h2><p>Three minutes to pair, then Android sync runs in the background.</p></div></div><ol class="steps">${steps}</ol></section>
 <section class="card" id="app-flow"><div class="card-head"><div class="icon-plate plate-lavender">${ICONS.phone}</div><div class="card-head-text"><h2>Android setup</h2><p>Choose permissions and review sharing in the app.</p></div></div><div class="flow-grid">${flow}</div></section>
@@ -81,7 +101,7 @@ function docs(origin: string, signedIn: boolean, retention: number, ttl: number)
 <section class="card" id="privacy"><div class="card-head"><div class="icon-plate plate-sage">${ICONS.shield}</div><div class="card-head-text"><h2>Privacy and data</h2><p>Understand what leaves your phone and what the service retains.</p></div></div><dl class="data-list"><div><dt>Data sent</dt><dd>Daily summaries selected in Android, including health categories and aggregated screen time. No raw app titles are needed by the Worker.</dd></div><div><dt>Stored summaries</dt><dd>Synced metrics are pruned after ${retention} days by default. Operators can configure retention. Dashboard settings and the account installation remain until changed or uninstalled.</dd></div><div><dt>Pairing</dt><dd>Codes are single-use and expire after ${Math.max(1,Math.round(ttl/60))} minutes. Device tokens are stored as SHA-256 digests.</dd></div><div><dt>Stop sharing</dt><dd>Disabling a category stops future uploads. Previously synced values may remain until automatic cleanup or data deletion.</dd></div><div><dt>Delete data</dt><dd>The portal can erase summaries and revoke all paired devices while keeping the plugin installed. Uninstalling deletes the account.</dd></div></dl></section>
 <section class="card" id="faq"><div class="card-head"><div class="icon-plate plate-sand">${ICONS.helpCircle}</div><div class="card-head-text"><h2>Frequently asked</h2><p>Quick answers on pairing, syncing, and self-hosting.</p></div></div><details><summary>Pairing code invalid or expired?</summary><p>Generate a fresh code from plugin Settings. Codes expire after ${Math.max(1,Math.round(ttl/60))} minutes and can be used once.</p></details><details><summary>Why is the dashboard empty?</summary><p>Check pairing, Android permissions, selected sharing categories and whether a sync succeeded.</p></details><details><summary>Why is an update delayed?</summary><p>Android background scheduling and the TRMNL display refresh are separate. Check network access, WorkManager status and the last successful sync.</p></details><details><summary>Can I connect more than one phone?</summary><p>Pair each phone from the plugin Settings page. You can review and revoke paired devices from Settings.</p></details><details><summary>Can I use a self-hosted server?</summary><p>Yes, when the Android build supports custom server origins. Review and approve the exact HTTPS origin before pairing.</p></details></section>
 <section class="card" id="support"><div class="card-head"><div class="icon-plate plate-lavender">${ICONS.messageCircle}</div><div class="card-head-text"><h2>Community and support</h2><p>Report product issues publicly. Send security concerns privately.</p></div></div><div class="source-actions"><a href="${REPO}/issues">Report an issue</a><a href="${REPO}/issues/new/choose">Suggest a feature</a><a href="${REPO}/security/policy">Security policy</a><a href="${REPO}/releases">Release history</a></div></section>`;
-  return layout(origin,"/docs","TRMNL Companion - Setup and privacy guide","Pair your Android phone, configure dashboards and understand privacy, retention and self-hosting.",signedIn,content+lightboxes());
+  return layout(origin,"/docs","TRMNL Companion - Setup and privacy guide","Pair your Android phone, configure dashboards and understand privacy, retention and self-hosting.",signedIn,content+lightboxes()+appFlowLightboxes());
 }
 export function renderSitePage(params:{path:"/"|"/docs";origin:string;signedIn:boolean;retentionDays:number;codeSeconds:number}):string {
  return params.path==="/docs"?docs(params.origin,params.signedIn,params.retentionDays,params.codeSeconds):home(params.origin,params.signedIn);
