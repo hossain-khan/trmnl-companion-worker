@@ -1,6 +1,6 @@
 ## Summary
 
-What changes for users or operators? Link the related issue if applicable.
+Link the issue where the change was discussed. What changes for users or operators?
 
 ## Verification
 
