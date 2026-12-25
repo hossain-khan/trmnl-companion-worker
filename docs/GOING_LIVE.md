@@ -12,8 +12,8 @@ Production domain: **`https://companion.trmnl.us`** (Cloudflare Worker `trmnl-co
 
 | Field | Value | Status |
 |---|---|---|
-| **Name** | `Companion` *(or `Android Companion`)* | Configured |
-| **Description** | <= 35 characters | Confirm in dashboard |
+| **Name** | `Android Companion` | Configured |
+| **Description** | `Data sync for health and wellness` (33 chars) | Configured |
 | **Icon** | Heart + TRMNL glyph (vermilion mark) | Uploaded |
 | **Featured Image** | Live rendered Area + Donut screen | Pending (set from installed instance) |
 | **No Screen Padding** | Unchecked | Configured |
