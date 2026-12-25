@@ -9,9 +9,57 @@ import { resetDatabase, seedAccount, seedPairingCode } from "./helpers.js";
 
 const FIXED_NOW_MS = Date.parse("2026-12-23T18:00:00Z");
 
-describe("security hardening (SA-03 to SA-06)", () => {
+describe("security hardening", () => {
   beforeEach(async () => {
     await resetDatabase();
+  });
+
+  describe("management sessions", () => {
+    const now = FIXED_NOW_MS / 1000;
+
+    async function managementRequest(exp?: number) {
+      const { userUuid } = await seedAccount({ nowMs: FIXED_NOW_MS });
+      const { publicKey, privateKey } = await generateKeyPair("RS256");
+      const app = createApp({ jwks: publicKey, nowMs: () => FIXED_NOW_MS });
+      const token = new SignJWT({})
+        .setProtectedHeader({ alg: "RS256" })
+        .setSubject(userUuid)
+        .setAudience(env.TRMNL_CLIENT_ID)
+        .setIssuedAt(now - 60);
+      if (exp !== undefined) token.setExpirationTime(exp);
+      const jwt = await token.sign(privateKey);
+      return (scheme: string, environment: string) =>
+        app.request(
+          `${scheme}://companion.example/manage?uuid=${userUuid}&jwt=${jwt}`,
+          {},
+          { ...env, ENVIRONMENT: environment },
+        );
+    }
+
+    it.each([
+      { reason: "missing", exp: undefined },
+      { reason: "expired", exp: now - 1 },
+    ])("SA-09: rejects a signed JWT with a $reason expiration without setting a cookie", async ({ exp }) => {
+      const request = await managementRequest(exp);
+      const res = await request("https", "production");
+      expect(res.status).toBe(403);
+      expect(res.headers.has("Set-Cookie")).toBe(false);
+    });
+
+    it.each([
+      { environment: "production", scheme: "http", secure: true },
+      { environment: "production", scheme: "https", secure: true },
+      { environment: "development", scheme: "https", secure: true },
+      { environment: "development", scheme: "http", secure: false },
+    ])("SA-11: protects the $environment session over $scheme", async ({ environment, scheme, secure }) => {
+      const request = await managementRequest(now + 60);
+      const res = await request(scheme, environment);
+      expect(res.status).toBe(302);
+      expect(res.headers.get("Location")).toBe("/portal");
+      const attributes = res.headers.get("Set-Cookie")?.split("; ").slice(1);
+      expect(attributes).toEqual(expect.arrayContaining(["HttpOnly", "SameSite=Lax", "Path=/", "Max-Age=1800"]));
+      expect(attributes?.includes("Secure")).toBe(secure);
+    });
   });
 
   it("SA-03: refuses telemetry commits when device is revoked or wiped before commit", async () => {

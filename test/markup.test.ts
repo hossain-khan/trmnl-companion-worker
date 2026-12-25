@@ -1,6 +1,6 @@
 import { env } from "cloudflare:test";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp, runScheduledCleanup } from "../src/index.js";
 import { resetDatabase } from "./helpers.js";
 
@@ -11,7 +11,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
     await resetDatabase();
   });
 
-  it("runs install -> webhook/installed -> manage JWT -> portal -> pair -> sync -> markup (3 modes x 4 layouts) -> data wipe -> uninstall", async () => {
+  it("runs install -> webhook/installed -> manage JWT -> portal -> pair -> sync -> markup (3 modes x 4 layouts) -> data wipe -> uninstall", async ({ onTestFinished }) => {
     const { publicKey, privateKey } = await generateKeyPair("RS256");
     await exportJWK(publicKey); // sanity check key export
 
@@ -148,6 +148,8 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
     const pairCode = codeMatch![1]!;
 
     // 6. Android pairs & syncs both health and screen time
+    const logs = vi.spyOn(console, "log").mockImplementation(() => {});
+    onTestFinished(() => { logs.mockRestore(); });
     const pairRes = await app.request(
       "https://companion.example/api/v1/pair",
       {
@@ -160,7 +162,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
     expect(pairRes.status).toBe(201);
     const { ingestToken } = (await pairRes.json()) as { deviceId: string; ingestToken: string };
 
-    await app.request(
+    const healthRes = await app.request(
       "https://companion.example/api/v1/health/sync",
       {
         method: "POST",
@@ -176,8 +178,9 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
       },
       env,
     );
+    expect(healthRes.status).toBe(200);
 
-    await app.request(
+    const screenRes = await app.request(
       "https://companion.example/api/v1/screen-time/sync",
       {
         method: "POST",
@@ -198,6 +201,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
       },
       env,
     );
+    expect(screenRes.status).toBe(200);
 
     // 7. Verify both styles and all display modes, including saves from older forms.
     const preferences = [
@@ -249,6 +253,8 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
         env,
       );
       expect(markupRes.status).toBe(200);
+      expect(markupRes.headers.get("Cache-Control")).toBe("no-store");
+
       const bundle = (await markupRes.json()) as Record<string, string>;
       expect(bundle.markup).toContain("title_bar");
       expect(bundle.markup_half_horizontal).toContain("title_bar");
@@ -265,6 +271,20 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
         expect(bundle.markup).toContain("2h 15m");
       }
     }
+
+    // SA-13: Require a single JSON record per event with no extra identifiers or metrics.
+    const records = logs.mock.calls.map(([line, ...extra]) => {
+      expect(extra).toHaveLength(0);
+      return JSON.parse(line);
+    });
+    expect(records).toEqual([
+      { event: "pair_succeeded", route: "/api/v1/pair", status: 201, durationMs: 0 },
+      { event: "sync_succeeded", route: "/api/v1/health/sync", status: 200, durationMs: 0 },
+      { event: "sync_succeeded", route: "/api/v1/screen-time/sync", status: 200, durationMs: 0 },
+      ...preferences.map(() => ({
+        event: "markup_rendered", route: "/markup", status: 200, durationMs: 0,
+      })),
+    ]);
 
     // 8. POST /portal/data/delete wipes metrics & devices but keeps TRMNL account installed
     const wipeRes = await app.request(
@@ -287,6 +307,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
       env,
     );
     expect(afterWipeMarkup.status).toBe(200);
+    expect(afterWipeMarkup.headers.get("Cache-Control")).toBe("no-store");
     expect(((await afterWipeMarkup.json()) as { markup: string }).markup).toContain(
       "Pair your Android phone",
     );

@@ -93,7 +93,6 @@ export function createApiRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> 
       event: "pair_succeeded",
       route: "/api/v1/pair",
       status: 201,
-      deviceIdHash: (await sha256Hex(deviceId)).slice(0, 16),
       durationMs: nowMs() - start,
     });
 
@@ -150,8 +149,6 @@ export function createApiRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> 
         event: "sync_device_revoked",
         route: "/api/v1/health/sync",
         status: 401,
-        source: "health",
-        deviceIdHash: (await sha256Hex(deviceId)).slice(0, 16),
         durationMs: nowMs() - start,
       });
       return apiError(c, 401, "UNAUTHORIZED", "Device token is no longer active.");
@@ -161,8 +158,6 @@ export function createApiRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> 
       event: "sync_succeeded",
       route: "/api/v1/health/sync",
       status: 200,
-      source: "health",
-      deviceIdHash: (await sha256Hex(deviceId)).slice(0, 16),
       durationMs: nowMs() - start,
     });
 
@@ -223,8 +218,6 @@ export function createApiRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> 
         event: "sync_device_revoked",
         route: "/api/v1/screen-time/sync",
         status: 401,
-        source: "screen_time",
-        deviceIdHash: (await sha256Hex(deviceId)).slice(0, 16),
         durationMs: nowMs() - start,
       });
       return apiError(c, 401, "UNAUTHORIZED", "Device token is no longer active.");
@@ -234,8 +227,6 @@ export function createApiRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> 
       event: "sync_succeeded",
       route: "/api/v1/screen-time/sync",
       status: 200,
-      source: "screen_time",
-      deviceIdHash: (await sha256Hex(deviceId)).slice(0, 16),
       durationMs: nowMs() - start,
     });
 

@@ -142,6 +142,7 @@ export async function verifyManagementJwt(params: {
   try {
     const { payload } = await jwtVerify(token, keyResolver as JWTVerifyGetKey, {
       algorithms: ["RS256"],
+      requiredClaims: ["exp"],
       audience: clientId,
       subject: expectedUuid,
       ...(currentDate ? { currentDate } : {}),

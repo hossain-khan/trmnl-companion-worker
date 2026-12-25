@@ -216,13 +216,14 @@ flowchart TD
 2. **Atomic Single-Use Pairing:**
    - `UPDATE pairing_codes SET used_at = ? WHERE code_hash = ? AND used_at IS NULL AND expires_at > ? RETURNING account_id` prevents race conditions and replay attacks.
 3. **Portal Session & CSRF Defense:**
-   - `/manage` verifies TRMNL's short-lived RS256 JWT against `https://trmnl.com/.well-known/jwks.json`, then sets a 30-minute `HttpOnly`, `Secure`, `SameSite=Lax` HMAC-SHA256 cookie (verified via constant-time `crypto.subtle.verify`).
+   - `/manage` verifies TRMNL's RS256 JWT against `https://trmnl.com/.well-known/jwks.json` and requires an unexpired `exp` claim. It sets a 30-minute `HttpOnly`, `SameSite=Lax` HMAC-SHA256 cookie with `Secure` in production and on all HTTPS requests.
    - Mutating `/portal/*` and `DELETE /api/v1/devices/:id` requests enforce same-origin checks (`Sec-Fetch-Site` + `Origin`) alongside `Referrer-Policy: same-origin` and a strict `Content-Security-Policy`.
 4. **Input & Abuse Controls:**
    - `readJsonWithLimit` validates `Content-Type: application/json`, checks `Content-Length`, and enforces a hard byte cap while streaming chunks (`413 Payload Too Large`, immune to chunked-transfer bypass).
    - D1-backed fixed-window rate limits enforce `10/min` per hashed IP on `/api/v1/pair` and `20/hr` per `deviceId` on `/sync` (`429` + `Retry-After`).
-5. **Privacy-Safe Logging:**
-   - Structured JSON logs emit only `{ event, route, status, deviceIdHash, source, durationMs }` - never request bodies, telemetry values, tokens, codes, or raw `trmnl_user_uuid`.
+5. **Response caching and logging**
+   - `POST /markup` sends `Cache-Control: no-store` on dashboard, preview and error responses.
+   - Structured JSON logs contain only the event, static route, status and optional duration in milliseconds. They exclude device identifiers and hashes, display preferences, request bodies, query strings, metrics, tokens, codes and user UUIDs.
 
 ### Stored identifiers and database exposure
 
