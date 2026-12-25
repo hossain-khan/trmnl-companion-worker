@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-25
+
 ### Added
 - Documented independent Worker deployments, upgrades and verification with a separate Wrangler template and contribution guides.
 - Added optional `PUBLIC_ORIGIN` for instance page metadata and Android pairing links. Smoke checks now use the local self-hosted configuration when no explicit target is supplied.
@@ -14,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Excluded TRMNL Frame renderings from the `trmnl-layout-audit` skill scope until the framework fully supports its large canvas, preserving existing Frame assessments unchanged.
+- Documented issue-first contributions and collaborator-only pull requests in `CONTRIBUTING.md` and `.github/PULL_REQUEST_TEMPLATE.md` (#35).
 
 ### Security
 - Limit the CI workflow to read-only repository contents, document vulnerability reporting and update the Android security review with local test results.
@@ -80,7 +83,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Redirected GET requests on POST-only portal action routes to `/portal`.
 - Upgraded `zod` to `^4.6.7` to resolve a production dependency audit advisory.
 
-[Unreleased]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.2.0...v0.3.0
