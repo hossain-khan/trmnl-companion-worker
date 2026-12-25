@@ -4,17 +4,15 @@ This policy covers the TRMNL Companion Worker, including the settings portal and
 
 ## Supported versions
 
-The maintainer has not published a release support window. Include the affected release tag or commit in your report. For self-hosted instances, identify any changes to the upstream code without including your configuration or secrets.
+Security fixes cover the current `main` branch and the [latest release](https://github.com/hossain-khan/trmnl-companion-worker/releases/latest) only. Older releases do not receive backports.
 
 ## Reporting a vulnerability
 
-**Keep reports private.** Do not post details in a public issue, pull request, discussion or CI log.
-
-A private reporting channel is pending maintainer confirmation. Until one is listed here, keep the details private. If you already have a trusted private channel to the maintainer, ask where to send the report before sharing sensitive information.
+Email [security@hossain.dev](mailto:security@hossain.dev) with the subject `TRMNL Companion Worker security report`. Keep reports private. Do not post details in a public issue, pull request, discussion or CI log.
 
 ## What to include
 
-- The affected version, component and whether you use the hosted service or your own deployment.
+- The affected release tag or commit, the component and whether you use the hosted service or your own deployment. For self-hosted instances, describe relevant local changes without sharing configuration files.
 - A brief description of the impact, who is affected and any required permissions.
 - Minimal steps using synthetic data in a local test environment, with expected and observed behavior.
 - A sanitized error code or short excerpt if it helps explain the problem.
