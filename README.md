@@ -47,3 +47,9 @@ npm run test:visual              # Headless Chromium visual tests across OG/v2/F
 | `POST /api/v1/health/sync` | Device Bearer | Upserts Health Connect snapshot (`<= 4 KB`, `20/hr` per device, 30d prune) |
 | `POST /api/v1/screen-time/sync` | Device Bearer | Upserts Screen Time snapshot (`<= 2 KB`, `20/hr` per device, 30d prune) |
 | `DELETE /api/v1/devices/:id` | Session + CSRF | JSON API to revoke a device scoped to the caller's account |
+
+## License
+
+The TRMNL Companion Worker source code is licensed under the [Apache License 2.0](LICENSE).
+
+Third-party libraries, reference materials, logos and badges remain subject to their respective licenses and usage terms.

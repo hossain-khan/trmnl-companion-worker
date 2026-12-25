@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Adopted the Apache License 2.0 for the Worker source code.
+
 ### Changed
 - Excluded TRMNL Frame renderings from the `trmnl-layout-audit` skill scope until the framework fully supports its large canvas, preserving existing Frame assessments unchanged.
 

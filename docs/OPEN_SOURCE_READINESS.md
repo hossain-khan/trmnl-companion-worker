@@ -6,21 +6,21 @@
 
 | Decision | Recommendation |
 |---|---|
-| Publish the repository today? | **Wait.** There is no root license, and the history and privacy reviews are incomplete. |
+| Publish the repository today? | **Wait.** Review public content, redistribution rights and production protections first. |
 | Can users keep their current setup? | **Yes.** Keep the official plugin and `companion.trmnl.us` running as they are. |
 | Can anyone run their own instance? | **Needs testing.** The Worker includes its origin in the QR code. Android support for other origins is unverified. |
 
 ## Before going public
 
-Complete these checks before changing GitHub visibility. Start with the history review because it determines which repository to publish.
+Two of five checks are complete. Finish the remaining three before changing GitHub visibility.
 
-- [ ] **Review Git history.** Scan all branches and tags for secrets with a tool such as Gitleaks. Revoke or rotate any exposed credentials and remove sensitive material before publishing.
+- [x] **Review Git history.** Gitleaks and project-specific checks found no exposed credentials across 91 commits through 70a6aa7.
 - [ ] **Review public content.** Check issues, PRs, Actions logs, artifacts, fixtures and screenshots for personal metrics, QR codes and private details. [GitHub makes Actions history and logs public](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility).
 - [ ] **Check redistribution rights.** Review the TRMNL and Google Play badges, screenshots and bundled reference materials. Preserve required notices and replace anything you cannot redistribute.
-- [ ] **Choose a license.** Add a root `LICENSE` and identify it in the README. Consider Apache-2.0 for permissive reuse or AGPL-3.0 if sharing modifications with network users matters. See [GitHub's licensing guide](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository).
+- [x] **Choose a license.** The Worker source code uses Apache-2.0. The root LICENSE file contains the full terms.
 - [ ] **Protect production.** Require review and passing CI on `main`. Verify that untrusted PRs cannot access production credentials or deploy to the live Worker. Check Cloudflare Builds separately from GitHub Actions.
 
-**Publication decision.** Keep the existing repository if the review clears its history. If sensitive history is difficult to remove, publish a reviewed snapshot in a new repository. Rotate exposed credentials either way.
+**Publication decision.** Keep the existing repository and its history. Repeat the secret scan before publication if new commits have landed.
 
 ## Before offering self-hosting
 
@@ -48,4 +48,4 @@ Tell users who operates their chosen server and how to request deletion. A custo
 - [ ] Enable dependency alerts and document the contribution review process.
 - [ ] Publish Worker upgrade steps, migration instructions and compatible Android versions.
 
-**Review limits.** This checklist reflects repository inspection and the deployment guide. A full history scan, rights review, production settings review, Android source review and independent deployment test remain outstanding. No license has been selected.
+**Review limits.** This checklist reflects repository inspection and the deployment guide. Public content, redistribution rights, production settings, Android source and independent deployment still need review.
