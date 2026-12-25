@@ -224,6 +224,20 @@ flowchart TD
 5. **Privacy-Safe Logging:**
    - Structured JSON logs emit only `{ event, route, status, deviceIdHash, source, durationMs }` - never request bodies, telemetry values, tokens, codes, or raw `trmnl_user_uuid`.
 
+### Stored identifiers and database exposure
+
+The Worker does not store user email addresses. Each daily summary is keyed by an internal account ID and date. The account row stores a stable TRMNL user UUID, the plugin setting ID, and the timezone. Paired device records also store the device name supplied by the Android client.
+
+These records are pseudonymous. A readable D1 export would let someone group metrics by account and link them to a TRMNL user UUID. A separate source that maps the UUID to a person could identify whose metrics they are. A device name that includes someone's name can identify them directly, and timezones or timestamps can help link records with other information.
+
+### Encryption and rendering
+
+[Cloudflare D1](https://developers.cloudflare.com/d1/reference/data-security/) encrypts stored data with AES-256 by default and manages the storage keys. Connections between the Worker and D1 use TLS. D1 decrypts data for authorized queries, so its storage encryption does not protect the contents of a readable export.
+
+Today, the Worker applies its own encryption to the TRMNL OAuth token. Health and screen-time summaries rely on D1's storage encryption. The Worker reads the metrics to build the layouts, and TRMNL receives the values included in the rendered markup.
+
+A possible future change is to encrypt metric fields with AES-256-GCM before writing them to D1, using a dedicated key provisioned by the operator as a [Worker secret](https://developers.cloudflare.com/workers/configuration/secrets/). The Worker would decrypt the metrics in memory on an authenticated refresh. This would protect metric contents in a database-only leak. Identifiers and dates left outside the encrypted fields would remain readable. Anyone who can run code in the production Worker could still read the metrics, and TRMNL would still receive the values shown on the display.
+
 ---
 
 ## 6. Data Retention & Teardown Lifecycle
