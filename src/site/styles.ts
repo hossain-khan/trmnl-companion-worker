@@ -36,7 +36,7 @@ export const SITE_CSS = `
   .section-heading { margin-bottom:1rem; }
   .section-heading h2,.open-source h2 { margin:.3rem 0; font-size:clamp(1.35rem,3vw,1.65rem); font-weight:500; letter-spacing:-.025em; line-height:1.2; color:var(--ink-heading); }
   .section-heading>p:last-child,.open-source p { margin:.25rem 0 0; color:var(--ink-muted); font-size:.925rem; line-height:1.5; }
-  .dashboard-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+  .dashboard-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
   .dashboard-card { min-width:0; overflow:hidden; border:1px solid var(--hairline); border-radius:16px; background:var(--surface); padding:.65rem; }
   .dashboard-card img { display:block; width:100%; aspect-ratio:5/3; object-fit:cover; border-radius:.55rem; }
   .dashboard-card h3 { margin:.65rem .25rem .2rem; font-size:1rem; font-weight:550; letter-spacing:-.015em; color:var(--ink-heading); }

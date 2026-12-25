@@ -14,10 +14,10 @@
 | `combined_screen_only` | Daily Goals - Screen Time only | 33 | PASS |
 | `combined_health_only` | Daily Goals - Health Connect only | 33 | PASS |
 | `combined_no_categories` | Daily Goals - Screen Time category totals unavailable | 33 | PASS |
-| `health` | Health Connect mode - 7d steps, sleep stages, vitals, workouts | 33 | PASS |
+| `health` | Health Connect mode - daily goals, sleep stage bars, vitals, workouts | 33 | PASS |
 | `health_no_sleep_stages` | Health Connect mode - missing sleep stages fallback | 33 | PASS |
-| `screen_time` | Screen Time mode - 7d trend, categories, unlocks, alerts, rhythm | 33 | PASS |
-| `screen_time_no_categories` | Screen Time mode - no categories (7d Unlocks column fallback) | 33 | PASS |
+| `screen_time` | Screen Time mode - budget, category bars, daily rhythm, and weekly trend | 33 | PASS |
+| `screen_time_no_categories` | Screen Time mode - daily summary and trend without category totals | 33 | PASS |
 | `over_budget` | Daily Goals - over screen-time budget | 33 | PASS |
 | `sparse` | Sparse / single-day over-goal data (113% steps, 125% screen time) | 33 | PASS |
 | `breakdown_combined` | Screen Time Breakdown - Health Connect + Screen Time synced | 33 | PASS |
@@ -303,7 +303,7 @@
 |---|
 | ![combined_no_categories dark full](images/combined_no_categories-dark-landscape-full.png)<br>PASS |
 
-### `health` - Health Connect mode - 7d steps, sleep stages, vitals, workouts
+### `health` - Health Connect mode - daily goals, sleep stage bars, vitals, workouts
 
 #### TRMNL OG (`og_png`) - 1-bit e-paper - Landscape
 
@@ -415,7 +415,7 @@
 |---|
 | ![health_no_sleep_stages dark full](images/health_no_sleep_stages-dark-landscape-full.png)<br>PASS |
 
-### `screen_time` - Screen Time mode - 7d trend, categories, unlocks, alerts, rhythm
+### `screen_time` - Screen Time mode - budget, category bars, daily rhythm, and weekly trend
 
 #### TRMNL OG (`og_png`) - 1-bit e-paper - Landscape
 
@@ -471,7 +471,7 @@
 |---|
 | ![screen_time dark full](images/screen_time-dark-landscape-full.png)<br>PASS |
 
-### `screen_time_no_categories` - Screen Time mode - no categories (7d Unlocks column fallback)
+### `screen_time_no_categories` - Screen Time mode - daily summary and trend without category totals
 
 #### TRMNL OG (`og_png`) - 1-bit e-paper - Landscape
 

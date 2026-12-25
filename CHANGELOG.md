@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Redesigned the Health Only and Screen Time Only e-paper dashboards around goal cards, readable bars, and compact summaries. Updated the website previews to show both Combined Wellness styles.
 - Refreshed `/docs` Android setup screenshots with Pixel 11 Pro v0.3.0 light/dark captures, added theme-aware lightboxes, and linked to the latest Android app GitHub release.
 
 ### Added
