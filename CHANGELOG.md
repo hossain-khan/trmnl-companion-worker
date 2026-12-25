@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Refresh the public homepage and setup guide with dashboard previews, privacy details, self-hosting information, and open-source links.
+- Add responsive social preview imagery and a sitemap for the public site.
+
 ## [0.6.0] - 2026-12-25
 
 ### Added
