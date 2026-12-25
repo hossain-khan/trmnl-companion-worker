@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Excluded TRMNL Frame renderings from the `trmnl-layout-audit` skill scope until the framework fully supports its large canvas, preserving existing Frame assessments unchanged.
 
 ### Security
+- Limit the CI workflow to read-only repository contents, document vulnerability reporting and update the Android security review with local test results.
 - Require an expiration on portal sign-in tokens and enforce secure session cookies in production.
 - Set `Cache-Control: no-store` on markup responses and remove device hashes, sync source fields and display preferences from logs.
 

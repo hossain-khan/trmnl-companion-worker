@@ -1,10 +1,10 @@
 # Android Companion security review
 
-**TRMNL Companion Worker** | 25 December 2026 | v0.5.0 | Commit `839a204`
+**TRMNL Companion Worker** | 25 December 2026 | Baseline v0.5.0 at `839a204`
 
 > **Keep pairing and sync reachable over public HTTPS.** A user should be able to pair once and keep syncing when their phone moves between Wi-Fi, mobile data and a VPN. Authenticate each sync with the device token. Keep interactive sign-in and browser protections on the management portal.
 
-The Worker already supports this model. The first priorities are to verify where the Android app sends data, how it stores credentials and how the portal validates short-lived sign-in tokens. The review covers Worker source and local tests. Android and production checks remain open.
+**Worker follow-up at `2b12c5a`.** The portal, caching and logging changes in PR #31 and the additional tests in PR #32 passed local checks. Android device behavior and production settings still need verification.
 
 ## Who can do what
 
@@ -67,23 +67,25 @@ These priorities reflect the order of work. They do not establish exploitability
 
 Verify that production pairing accepts only the intended HTTPS origin, `https://companion.trmnl.us`, before sending a code or credentials. Keep staging configuration separate. Protect the token with Android Keystore-backed encryption and exclude it from backups, logs, crash reports and analytics. Confirm that disconnect clears local credentials.
 
-**SA-09 · Require management token expiration** · Worker
+**SA-09 · Management token expiration** · Verified locally
 
-The verifier checks RS256, audience and subject. It checks expiration when supplied but does not require the claim. Require `exp`, confirm the issuer's timing contract and test missing and expired claims. [TRMNL documents a two-minute lifetime](https://docs.trmnl.com/go/plugin-marketplace/plugin-management-flow). This change concerns portal entry only.
+The Worker now requires `exp` alongside RS256, audience and subject checks. Local tests confirm that a missing or expired claim returns 403 without creating a portal session. A valid token redirects to the portal. [TRMNL documents a two-minute lifetime](https://docs.trmnl.com/go/plugin-marketplace/plugin-management-flow).
 
 ### Medium priority
 
-| ID | Area | Recommended action |
+| ID | Area | Status and remaining work |
 |---|---|---|
-| SA-08 | Production domains | The configuration enables workers.dev and version URLs. Inventory active hostnames and access policies. Disable unused routes or restrict preview access while retaining the public Android API. [Cloudflare describes how version URLs share resources](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/). |
-| SA-10 | Browser requests | Define how to handle missing origin metadata on session-authenticated changes. Test legitimate browser submissions and consider session-bound CSRF tokens for data deletion. |
-| SA-11 | Session cookies | The Secure flag follows the request scheme. Enforce HTTPS and Secure cookies in production while preserving local development. |
-| SA-12 | Dashboard privacy | Set `Cache-Control: no-store` on personalized markup and check any application-managed caches separately. See [OWASP guidance on sensitive responses](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html). |
-| SA-13 | Log privacy | Review the need for stable hashed device IDs and sync categories. Limit access and retention. Confirm external logs omit credentials, query parameters and personal metrics. |
-| SA-14 | Health data | Metrics are stored as database fields. Review administrator access, backup retention and deletion guarantees before deciding whether field-level encryption is warranted. |
-| SA-15 | Regression coverage | Add native-client tests without browser headers, shared rate-limit tests and end-to-end revocation checks. Include tests for management token expiration and portal-only actions. |
+| SA-08 | Production domains | **Open.** The configuration enables workers.dev and version URLs. Inventory active hostnames and access policies. Disable unused routes or restrict preview access while retaining the public Android API. [Cloudflare describes how version URLs share resources](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/). |
+| SA-10 | Browser requests | **Open.** Define how to handle missing origin metadata on session-authenticated changes. Test legitimate browser submissions and consider session-bound CSRF tokens for data deletion. |
+| SA-11 | Session cookies | **Verified locally.** The Worker sets Secure in production and on all HTTPS requests. The tests also confirm that local development works over HTTP. Verify HTTPS at the production edge. |
+| SA-12 | Dashboard privacy | **Verified locally.** The Worker sends `Cache-Control: no-store` on populated, empty, preview and unauthorized markup responses. Check application-managed caches separately. See [OWASP guidance](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html). |
+| SA-13 | Log privacy | **Worker changes verified locally.** Structured logs allow only event, static route, status and optional duration. The route still identifies the sync category. Check external log access, retention and redaction of query parameters and personal data. |
+| SA-14 | Health data | **Open.** Metrics are stored as database fields. Review administrator access, backup retention and deletion guarantees before deciding whether field-level encryption is warranted. |
+| SA-15 | Regression coverage | **Worker tests passed.** Synthetic clients paired and synced without browser headers. Tests cover shared quotas, hourly reset, device isolation, revocation, portal access and management tokens. Confirm network changes and retries on real devices. |
 
 ## Release checks
+
+These checks require a device, deployment or operator review. The local test results below do not establish production readiness.
 
 ### Android and Worker
 
@@ -101,15 +103,17 @@ The verifier checks RS256, audience and subject. It checks expiration when suppl
 
 ## Evidence and limits
 
-**Local verification passed.** TypeScript and Vitest with Miniflare D1 passed at the reviewed commit. Coverage was 86.48% for statements, 75.24% for branches, 90.90% for functions and 88.17% for lines. These figures describe the full suite.
+**Original review at `839a204`.** TypeScript and Vitest with Miniflare D1 passed. Coverage was 86.48% for statements, 75.24% for branches, 90.90% for functions and 88.17% for lines.
+
+**Follow-up on the Worker at `2b12c5a`.** The full local check passed TypeScript, markup validation and all 46 tests across eight files. Line coverage reached 88.64%. The production dependency audit (`npm audit --omit=dev`) reported no known vulnerabilities at the time of the check.
 
 Existing controls include strict schemas, streamed body limits, parameterized queries, account-scoped revocation, hashed device credentials, encrypted OAuth tokens and daily cleanup with a configured 30-day metrics retention period.
 
-**Scope limits.** The review did not include Android source, device testing, live penetration testing, production D1 data, secrets, Cloudflare dashboard policies or a dependency advisory scan. Production readiness remains unverified.
+**Scope limits.** Android source and devices, live penetration testing, production data and secrets, Cloudflare policies and GitHub branch protection were outside these checks. The dependency audit excluded development packages.
 
 ### Repository evidence
 
 - Android contract and limits - `docs/ANDROID_API.md`, `src/routes/api.ts`, `src/middleware/rate-limit.ts`
 - Portal and authentication - `src/lib/trmnl-oauth.ts`, `src/middleware/session-auth.ts`, `src/routes/trmnl.ts`
 - Privacy and operations - `src/lib/http.ts`, `src/repositories/`, `src/index.ts`, `wrangler.jsonc`
-- Regression coverage - `test/security-hardening.test.ts`, `test/portal-and-routes.test.ts`, `test/pairing.test.ts`, `test/sync-*.test.ts`
+- Regression coverage - `test/security-hardening.test.ts`, `test/portal-and-routes.test.ts`, `test/pairing.test.ts`, `test/markup.test.ts`, `test/sync-*.test.ts`
