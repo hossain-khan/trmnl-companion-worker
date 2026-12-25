@@ -1,4 +1,4 @@
-import { formatDurationMinutes } from "../lib/date.js";
+import { formatDurationMinutes, formatShortDate } from "../lib/date.js";
 import { escapeHtml } from "../lib/http.js";
 import type { AccountRow } from "../repositories/accounts.js";
 import { parseWorkoutsJson, type HealthDailyRow } from "../repositories/health.js";
@@ -9,6 +9,8 @@ import {
   renderAreaChartInit,
   renderChartsScript,
   renderDonutChartInit,
+  renderHorizontalTrend,
+  renderProgressBar,
   renderProgressBarSvg,
   renderTitleBar,
   shortDayLabel,
@@ -192,22 +194,17 @@ ${fullScripts}`;
         )
       : "";
 
-  const halfHorizontal = `<div class="layout layout--row gap--medium flex--center-y">
-  <div class="flex flex--col gap--xsmall stretch">
-    <span class="label">Steps (${stepPct}%)</span>
-    <span class="value value--large">${formatNumber(steps)}</span>
-    ${renderProgressBarSvg(stepPct, 180, 10)}
-    <span class="description">Sleep: ${escapeHtml(sleepStr)} · RHR: ${latest.hr_resting_bpm ?? "-"} bpm</span>
-  </div>
-  ${
-    rows.length > 1
-      ? `<div class="flex flex--col gap--xsmall w--60">
-          <span class="label">7-Day Steps</span>
-          <div id="chart-health-steps-hh" class="w--full"></div>
-        </div>`
-      : ""
-  }
-</div>
+  const horizontalMetric = `<div class="flex flex--col flex--center-x gap--xsmall w--full">
+    <span class="label">Steps (${stepLabelPct}%)</span>
+    <span class="value value--large portrait:value--base" data-fit-value="true">${formatNumber(steps)}</span>
+    ${renderProgressBar(stepPct, "xsmall")}
+    <span class="description text--center">Sleep: ${escapeHtml(sleepStr)} · RHR: ${latest.hr_resting_bpm ?? "-"} bpm</span>
+  </div>`;
+
+  const halfHorizontal = `${renderHorizontalTrend(
+    horizontalMetric,
+    rows.length > 1 ? { id: "chart-health-steps-hh", label: "7-Day Steps" } : undefined,
+  )}
 ${renderTitleBar("Health Connect", latest.date)}
 ${halfHorizontalScripts}`;
 
@@ -228,11 +225,11 @@ ${halfHorizontalScripts}`;
         )
       : "";
 
-  const halfVertical = `<div class="layout layout--col gap--small">
-  <div class="flex flex--col gap--xsmall w--full">
-    <span class="label">Steps (${stepPct}%)</span>
-    <span class="value value--large">${formatNumber(steps)}</span>
-    ${renderProgressBarSvg(stepPct, 240, 10)}
+  const halfVertical = `<div class="layout layout--col layout--center-y gap--small">
+  <div class="flex flex--col gap--xsmall w--full w--max-60">
+    <span class="label">Steps (${stepLabelPct}%)</span>
+    <span class="value value--large portrait:value--base" data-fit-value="true">${formatNumber(steps)}</span>
+    ${renderProgressBar(stepPct)}
   </div>
   ${rows.length > 1 ? `<div id="chart-health-steps-hv" class="w--full"></div>` : ""}
   <div class="grid grid--cols-2 gap--small w--full">
@@ -240,7 +237,7 @@ ${halfHorizontalScripts}`;
     <div><span class="label">Resting HR</span><div class="value value--small">${latest.hr_resting_bpm ?? "-"} bpm</div></div>
   </div>
 </div>
-${renderTitleBar("Health Connect", latest.date)}
+${renderTitleBar("Health", formatShortDate(latest.date))}
 ${halfVerticalScripts}`;
 
   const quadrant = `<div class="layout layout--col gap--xsmall">

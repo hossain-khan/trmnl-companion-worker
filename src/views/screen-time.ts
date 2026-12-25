@@ -4,12 +4,15 @@ import type { AccountRow } from "../repositories/accounts.js";
 import { parseCategoriesJson, type ScreenTimeDailyRow } from "../repositories/screen-time.js";
 import {
   clampPct,
+  formatNumber,
   formatShortTime,
   rawPct,
   renderAreaChartInit,
   renderChartsScript,
   renderColumnChartInit,
   renderDonutChartInit,
+  renderHorizontalTrend,
+  renderProgressBar,
   renderProgressBarSvg,
   renderTitleBar,
   shortDayLabel,
@@ -154,22 +157,18 @@ ${fullScripts}`;
         )
       : "";
 
-  const halfHorizontal = `<div class="layout layout--row gap--medium flex--center-y">
-  <div class="flex flex--col gap--xsmall stretch">
-    <span class="label">Screen Time (${budgetLabelPct}% budget)</span>
-    <span class="value value--large">${escapeHtml(totalStr)}</span>
-    ${renderProgressBarSvg(budgetPct, 180, 10)}
-    <span class="description">Unlocks: ${latest.unlocks ?? "-"} · Goal: ${escapeHtml(budgetStr)}</span>
-  </div>
-  ${
-    rows.length > 1
-      ? `<div class="flex flex--col gap--xsmall w--60">
-          <span class="label">7-Day Trend</span>
-          <div id="chart-st-minutes-hh" class="w--full"></div>
-        </div>`
-      : ""
-  }
-</div>
+  const horizontalMetric = `<div class="flex flex--col flex--center-x gap--xsmall w--full">
+    <span class="label">Screen Time</span>
+    <span class="value value--large portrait:value--base" data-fit-value="true">${escapeHtml(totalStr)}</span>
+    ${renderProgressBar(budgetPct, "xsmall")}
+    <span class="description text--center">${budgetLabelPct}% of ${escapeHtml(budgetStr)} budget</span>
+    ${latest.unlocks == null ? "" : `<span class="description">${formatNumber(latest.unlocks)} unlocks</span>`}
+  </div>`;
+
+  const halfHorizontal = `${renderHorizontalTrend(
+    horizontalMetric,
+    rows.length > 1 ? { id: "chart-st-minutes-hh", label: "7-Day Trend" } : undefined,
+  )}
 ${renderTitleBar("Screen Time", latest.date)}
 ${halfHorizontalScripts}`;
 
@@ -191,12 +190,12 @@ ${halfHorizontalScripts}`;
         )
       : "";
 
-  const halfVertical = `<div class="layout layout--col gap--small">
-  <div class="flex flex--col gap--xsmall w--full">
-    <span class="label">Screen Time (${budgetLabelPct}% budget)</span>
-    <span class="value value--large">${escapeHtml(totalStr)}</span>
-    ${renderProgressBarSvg(budgetPct, 240, 10)}
-    <span class="description">Unlocks: ${latest.unlocks ?? "-"}</span>
+  const halfVertical = `<div class="layout layout--col layout--center-y gap--small">
+  <div class="flex flex--col gap--xsmall w--full w--max-60">
+    <span class="label">Screen Time</span>
+    <span class="value value--large portrait:value--base" data-fit-value="true">${escapeHtml(totalStr)}</span>
+    ${renderProgressBar(budgetPct)}
+    <span class="description text--center">${budgetLabelPct}% budget · ${latest.unlocks ?? "-"} unlocks</span>
   </div>
   ${rows.length > 1 ? `<div id="chart-st-minutes-hv" class="w--full"></div>` : ""}
 </div>
