@@ -1,4 +1,25 @@
 export const SITE_CSS = `
+  .download-badges { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
+  .github-release-badge {
+    display:inline-flex;
+    align-items:center;
+    box-sizing:border-box;
+    gap:.45rem;
+    min-height:42px;
+    padding:.25rem .65rem;
+    border:1px solid #808080;
+    border-radius:7px;
+    background:#171717;
+    color:#fff;
+    text-decoration:none;
+    line-height:1.15;
+  }
+  .github-release-badge:hover { background:#333; color:#fff; text-decoration:none; }
+  .github-release-badge:focus-visible { outline:2px solid var(--ink-heading); outline-offset:3px; }
+  .github-release-badge img { display:block; filter:invert(1); }
+  .github-release-badge span { display:grid; }
+  .github-release-badge small { font-size:.66rem; }
+  .github-release-badge strong { font-size:.9rem; }
   .site-brand { display:flex; align-items:center; gap:.7rem; color:var(--ink-heading); text-decoration:none; }
   .site-brand:hover { text-decoration:none; }
   .site-brand svg { width:2rem; height:2rem; flex-shrink:0; }
