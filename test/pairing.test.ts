@@ -5,6 +5,41 @@ import { resetDatabase, seedAccount, seedPairingCode } from "./helpers.js";
 
 const FIXED_NOW_MS = Date.parse("2026-12-23T18:00:00Z");
 
+const ORIGIN = "https://companion.example";
+const SOURCES = ["health", "screen-time"] as const;
+
+async function pairDevice(app: ReturnType<typeof createApp>, accountId: string, deviceName: string) {
+  const { formatted } = await seedPairingCode(accountId, FIXED_NOW_MS / 1000 + 600);
+  const res = await app.request(
+    `${ORIGIN}/api/v1/pair`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.12" },
+      body: JSON.stringify({ code: formatted, deviceName }),
+    },
+    env,
+  );
+  expect(res.status).toBe(201);
+  const { deviceId, ingestToken } = (await res.json()) as { deviceId: string; ingestToken: string };
+  const authorization = `Bearer ${ingestToken}`;
+
+  // Native clients send no cookies, Origin or Referer on either sync route.
+  function sync(source: (typeof SOURCES)[number]) {
+    const metrics = source === "health" ? { steps: { today: 5000 } } : { screenTime: { todayMinutes: 90 } };
+    return app.request(
+      `${ORIGIN}/api/v1/${source}/sync`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: authorization },
+        body: JSON.stringify({ schemaVersion: 1, date: "2026-12-23", ...metrics }),
+      },
+      env,
+    );
+  }
+
+  return { deviceId, authorization, sync };
+}
+
 describe("pairing & device auth", () => {
   beforeEach(async () => {
     await resetDatabase();
@@ -70,66 +105,65 @@ describe("pairing & device auth", () => {
     expect(body.error.code).toBe("INVALID_PAIR_CODE");
   });
 
-  it("revokes a device via portal session and immediately returns 401 on next sync", async () => {
+  it("shares 20 hourly uploads across both sources but isolates devices and resets next hour", async () => {
+    let nowMs = FIXED_NOW_MS;
+    const app = createApp({ nowMs: () => nowMs });
+    const { account } = await seedAccount({ nowMs });
+    const phone = await pairDevice(app, account.id, "Phone");
+    const tablet = await pairDevice(app, account.id, "Tablet");
+
+    for (let round = 0; round < 10; round++) {
+      for (const source of SOURCES) {
+        expect((await phone.sync(source)).status).toBe(200);
+      }
+    }
+
+    // The fixed clock starts exactly on the hour.
+    nowMs += 3_599_000;
+    for (const source of SOURCES) {
+      const limited = await phone.sync(source);
+      expect(limited.status).toBe(429);
+      expect(limited.headers.get("Retry-After")).toBe("1");
+      expect(await limited.json()).toMatchObject({ error: { code: "RATE_LIMITED" } });
+    }
+    const independent = await tablet.sync("health");
+    expect(independent.status).toBe(200);
+    expect(independent.headers.get("X-RateLimit-Remaining")).toBe("19");
+
+    nowMs += 1000;
+    const reset = await phone.sync("screen-time");
+    expect(reset.status).toBe(200);
+    expect(reset.headers.get("X-RateLimit-Remaining")).toBe("19");
+  });
+
+  it("requires a same-origin owner session and revokes only the selected device on both routes", async () => {
     const app = createApp({ nowMs: () => FIXED_NOW_MS });
-    const accA = await seedAccount({ nowMs: FIXED_NOW_MS });
-    const accB = await seedAccount({ nowMs: FIXED_NOW_MS });
+    const owner = await seedAccount({ nowMs: FIXED_NOW_MS });
+    const other = await seedAccount({ nowMs: FIXED_NOW_MS });
+    const phone = await pairDevice(app, owner.account.id, "Phone");
+    const tablet = await pairDevice(app, owner.account.id, "Tablet");
+    const revoke = (headers: Record<string, string>) =>
+      app.request(`${ORIGIN}/api/v1/devices/${phone.deviceId}`, { method: "DELETE", headers }, env);
 
-    const { formatted } = await seedPairingCode(
-      accA.account.id,
-      Math.floor(FIXED_NOW_MS / 1000) + 600,
-    );
+    const bearer = { Authorization: phone.authorization };
+    expect((await app.request(`${ORIGIN}/portal`, { headers: bearer }, env)).status).toBe(401);
+    expect((await revoke(bearer)).status).toBe(401);
+    const crossSite = await revoke({ Cookie: owner.sessionCookie, Origin: "https://other.example" });
+    expect(crossSite.status).toBe(403);
+    expect((await revoke({ Cookie: other.sessionCookie, Origin: ORIGIN })).status).toBe(404);
 
-    const pairRes = await app.request(
-      "https://companion.example/api/v1/pair",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.12" },
-        body: JSON.stringify({ code: formatted, deviceName: "Pixel 9" }),
-      },
-      env,
-    );
-    const { deviceId, ingestToken } = (await pairRes.json()) as {
-      deviceId: string;
-      ingestToken: string;
-    };
+    for (const source of SOURCES) {
+      expect((await phone.sync(source)).status).toBe(200);
+      expect((await tablet.sync(source)).status).toBe(200);
+    }
 
-    // Account B cannot revoke Account A's device
-    const crossRevoke = await app.request(
-      `https://companion.example/api/v1/devices/${deviceId}`,
-      {
-        method: "DELETE",
-        headers: { Cookie: accB.sessionCookie, Origin: "https://companion.example" },
-      },
-      env,
-    );
-    expect(crossRevoke.status).toBe(404);
-
-    // Account A revokes its own device
-    const revokeRes = await app.request(
-      `https://companion.example/api/v1/devices/${deviceId}`,
-      {
-        method: "DELETE",
-        headers: { Cookie: accA.sessionCookie, Origin: "https://companion.example" },
-      },
-      env,
-    );
-    expect(revokeRes.status).toBe(200);
-
-    // Sync with revoked token -> 401
-    const syncRes = await app.request(
-      "https://companion.example/api/v1/health/sync",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${ingestToken}`,
-        },
-        body: JSON.stringify({ schemaVersion: 1, date: "2026-12-23", steps: { today: 5000 } }),
-      },
-      env,
-    );
-    expect(syncRes.status).toBe(401);
+    expect((await revoke({ Cookie: owner.sessionCookie, Origin: ORIGIN })).status).toBe(200);
+    for (const source of SOURCES) {
+      const denied = await phone.sync(source);
+      expect(denied.status).toBe(401);
+      expect(await denied.json()).toMatchObject({ error: { code: "UNAUTHORIZED" } });
+      expect((await tablet.sync(source)).status).toBe(200);
+    }
   });
 
   it("enforces 10/min per-IP rate limit on /api/v1/pair with Retry-After", async () => {
