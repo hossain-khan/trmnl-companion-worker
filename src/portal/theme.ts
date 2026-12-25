@@ -905,7 +905,7 @@ export const TRMNL_THEME_CSS = `
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 560 / 1138;
+    aspect-ratio: 560 / 1250;
   }
 
   .flow-caption {
