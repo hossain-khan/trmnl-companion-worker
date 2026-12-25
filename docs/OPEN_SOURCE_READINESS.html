@@ -116,7 +116,7 @@ input{margin-left:0}
 <tbody>
 <tr>
 <td data-label="Decision">Publish the repository today?</td>
-<td data-label="Recommendation"><strong>Wait.</strong> There is no root license, and the history and privacy reviews are incomplete.</td>
+<td data-label="Recommendation"><strong>Wait.</strong> Review public content, redistribution rights and production protections first.</td>
 </tr>
 <tr>
 <td data-label="Decision">Can users keep their current setup?</td>
@@ -129,15 +129,15 @@ input{margin-left:0}
 </tbody>
 </table>
 <small>Check items as you go. Print to keep a copy. Progress is not saved when you close the page.</small><section id="before-going-public"><h2>Before going public</h2><div class="meter" hidden><progress aria-label="Before going public"></progress><output aria-live="polite"></output></div>
-<p>Complete these checks before changing GitHub visibility. Start with the history review because it determines which repository to publish.</p>
+<p>Two of five checks are complete. Finish the remaining three before changing GitHub visibility.</p>
 <ul class="task-list">
-<li><label><input type="checkbox"><span><strong>Review Git history.</strong> Scan all branches and tags for secrets with a tool such as Gitleaks. Revoke or rotate any exposed credentials and remove sensitive material before publishing.</span></label></li>
+<li><label><input type="checkbox" checked><span><strong>Review Git history.</strong> Gitleaks and project-specific checks found no exposed credentials across 91 commits through 70a6aa7.</span></label></li>
 <li><label><input type="checkbox"><span><strong>Review public content.</strong> Check issues, PRs, Actions logs, artifacts, fixtures and screenshots for personal metrics, QR codes and private details. <a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility">GitHub makes Actions history and logs public</a>.</span></label></li>
 <li><label><input type="checkbox"><span><strong>Check redistribution rights.</strong> Review the TRMNL and Google Play badges, screenshots and bundled reference materials. Preserve required notices and replace anything you cannot redistribute.</span></label></li>
-<li><label><input type="checkbox"><span><strong>Choose a license.</strong> Add a root <code>LICENSE</code> and identify it in the README. Consider Apache-2.0 for permissive reuse or AGPL-3.0 if sharing modifications with network users matters. See <a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository">GitHub's licensing guide</a>.</span></label></li>
+<li><label><input type="checkbox" checked><span><strong>Choose a license.</strong> The Worker source code uses Apache-2.0. The root LICENSE file contains the full terms.</span></label></li>
 <li><label><input type="checkbox"><span><strong>Protect production.</strong> Require review and passing CI on <code>main</code>. Verify that untrusted PRs cannot access production credentials or deploy to the live Worker. Check Cloudflare Builds separately from GitHub Actions.</span></label></li>
 </ul>
-<p><strong>Publication decision.</strong> Keep the existing repository if the review clears its history. If sensitive history is difficult to remove, publish a reviewed snapshot in a new repository. Rotate exposed credentials either way.</p>
+<p><strong>Publication decision.</strong> Keep the existing repository and its history. Repeat the secret scan before publication if new commits have landed.</p>
 </section>
 <section id="before-offering-self-hosting"><h2>Before offering self-hosting</h2><div class="meter" hidden><progress aria-label="Before offering self-hosting"></progress><output aria-live="polite"></output></div>
 <p>Each operator needs their own Cloudflare account, Worker, D1 database, HTTPS address, secrets and TRMNL plugin. The <a href="https://docs.trmnl.com/go/plugin-marketplace/plugin-creation">TRMNL plugin creation guide</a> lists Developer Edition as a prerequisite. This is a constraint on independent deployment.</p>
@@ -183,7 +183,7 @@ input{margin-left:0}
 <li><label><input type="checkbox"><span>Enable dependency alerts and document the contribution review process.</span></label></li>
 <li><label><input type="checkbox"><span>Publish Worker upgrade steps, migration instructions and compatible Android versions.</span></label></li>
 </ul>
-<p><strong>Review limits.</strong> This checklist reflects repository inspection and the deployment guide. A full history scan, rights review, production settings review, Android source review and independent deployment test remain outstanding. No license has been selected.</p>
+<p><strong>Review limits.</strong> This checklist reflects repository inspection and the deployment guide. Public content, redistribution rights, production settings, Android source and independent deployment still need review.</p>
 </section>
 </main></div>
 <script>
