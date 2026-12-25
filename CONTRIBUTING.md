@@ -1,10 +1,18 @@
 # Contributing to TRMNL Companion Worker
 
-For a security concern, follow [SECURITY.md](SECURITY.md) and report it privately. For a question about running your own instance, start with [Self-hosting](docs/SELF_HOSTING.md).
+**Start with an issue.** Only repository collaborators can currently open pull requests. We welcome bug reports, feature ideas and documentation suggestions from anyone who can access the repository.
+
+For security concerns, skip the public issue and report privately through [SECURITY.md](SECURITY.md). For help running your own instance, start with [Self-hosting](docs/SELF_HOSTING.md).
+
+## Discuss the change first
+
+1. [Search existing issues](https://github.com/hossain-khan/trmnl-companion-worker/issues). If someone has already raised the same topic, join that discussion. Otherwise, [open an issue](https://github.com/hossain-khan/trmnl-companion-worker/issues/new/choose).
+2. Describe the problem, who it affects and what a successful change would look like. If you'd like to implement it, say so and outline your approach. Use synthetic examples and omit credentials, pairing links and personal data.
+3. Wait for a maintainer to confirm the scope and how to submit the change before starting implementation. A maintainer may open pull request creation more broadly or invite you as a collaborator. If you already have access, agree on the scope in the issue first.
 
 ## Make a change
 
-1. Start a branch from the latest `main` in your fork. Read [AGENTS.md](AGENTS.md) and the relevant section of the [architecture guide](docs/ARCHITECTURE.md).
+1. Once the maintainer confirms the submission path, create a branch from the latest `main` in your fork or the repository, depending on your access. Read [AGENTS.md](AGENTS.md) and the relevant section of the [architecture guide](docs/ARCHITECTURE.md).
 2. Use Node.js 24 and run `npm ci`. The test suite uses local Miniflare D1 and synthetic fixtures. It needs no live credentials.
 3. For interactive development, follow [local setup](README.md#quick-start-local). Keep preview mode local. Use synthetic summaries, names and screenshots.
 4. Add a regression test for behavior changes. Update the Android API guide for contract changes, and add notable changes under Unreleased in [CHANGELOG.md](CHANGELOG.md).
@@ -12,7 +20,7 @@ For a security concern, follow [SECURITY.md](SECURITY.md) and report it privatel
 
 ## Submit a pull request
 
-Explain the user-visible change, how you verified it and what remains untested. Describe any configuration, migration or Android compatibility implications. Keep changes narrowly scoped so reviewers can check them independently.
+Link the issue where you agreed on the change. Explain the user-visible change, how you verified it and what remains untested. Describe any configuration, migration or Android compatibility implications. Keep the pull request focused on the agreed scope.
 
 Do not share personal metrics, device IDs, pairing links, credentials, private logs, D1 exports or screenshots containing real data. Keep your local instance files out of commits. Tests should use local fixtures without contacting the official Worker.
 
