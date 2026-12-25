@@ -17,6 +17,27 @@ export interface PortalRenderModel {
   trmnlReturnUrl?: string;
 }
 
+const DASHBOARD_OPTIONS = [
+  {
+    value: "daily_goals",
+    title: "Daily Goals",
+    description: "Steps, sleep, and screen budget at a glance.",
+    preview: `<rect x="8" y="9" width="26" height="34" rx="3" fill="none"/>
+      <rect x="37" y="9" width="26" height="34" rx="3" fill="none"/>
+      <rect x="66" y="9" width="26" height="34" rx="3" fill="none"/>
+      <path d="M16 20h10m19 0h10m19 0h10M13 33h16m13 0h16m13 0h16" stroke-width="2"/>`,
+  },
+  {
+    value: "screen_time_breakdown",
+    title: "Screen Time Breakdown",
+    description: "Screen time and app categories up front.",
+    preview: `<rect x="8" y="9" width="39" height="34" rx="3" fill="currentColor"/>
+      <path class="dashboard-preview-cutout" d="M17 22h21m-16 9h11" stroke-width="2"/>
+      <rect x="51" y="9" width="41" height="34" rx="3" fill="none"/>
+      <path d="M57 20h28m-28 7h23m-23 7h16" stroke-width="2"/>`,
+  },
+] as const;
+
 function formatSyncTimestamp(iso: string): string {
   const dt = new Date(iso);
   if (Number.isNaN(dt.getTime())) return iso;
@@ -211,6 +232,23 @@ export function renderPortalPage(model: PortalRenderModel): string {
               <option value="screen_time" ${account.display_mode === "screen_time" ? "selected" : ""}>Screen Time Only</option>
             </select>
           </div>
+
+          <fieldset class="dashboard-picker" aria-describedby="dashboard-style-hint">
+            <legend>Combined Dashboard Style</legend>
+            <p id="dashboard-style-hint" class="hint">Applies to Combined Wellness. Your choice is saved when you switch display modes.</p>
+            <div class="field-grid">
+              ${DASHBOARD_OPTIONS.map((option) => `
+                <label class="dashboard-option">
+                  <input type="radio" name="dashboard_style" value="${option.value}"${account.dashboard_style === option.value ? " checked" : ""}>
+                  <span class="dashboard-option-content">
+                    <svg viewBox="0 0 100 52" fill="none" stroke="currentColor" aria-hidden="true">${option.preview}</svg>
+                    <strong>${option.title}</strong>
+                    <span class="hint">${option.description}</span>
+                  </span>
+                </label>
+              `).join("")}
+            </div>
+          </fieldset>
 
           <div class="field-grid">
             <div class="field">

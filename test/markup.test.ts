@@ -199,8 +199,16 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
       env,
     );
 
-    // 7. Verify all 3 display modes × 4 layouts
-    for (const mode of ["combined", "health", "screen_time"] as const) {
+    // 7. Verify both styles and all display modes, including saves from older forms.
+    const preferences = [
+      { mode: "combined", title: "Daily goals", selected: "daily_goals" },
+      { mode: "combined", style: "screen_time_breakdown", title: "Screen time breakdown", selected: "screen_time_breakdown" },
+      { mode: "health", selected: "screen_time_breakdown" },
+      { mode: "screen_time", selected: "screen_time_breakdown" },
+      { mode: "combined", title: "Screen time breakdown", selected: "screen_time_breakdown" },
+    ] as const;
+    for (const preference of preferences) {
+      const { mode } = preference;
       const form = new URLSearchParams({
         display_mode: mode,
         step_goal: "10000",
@@ -208,6 +216,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
         screen_goal_min: "180",
         timezone: "America/New_York",
       });
+      if ("style" in preference) form.set("dashboard_style", preference.style);
       const saveRes = await app.request(
         "https://companion.example/portal/settings",
         {
@@ -222,6 +231,14 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
         env,
       );
       expect(saveRes.status).toBe(200);
+      expect(await saveRes.text()).toContain(`value="${preference.selected}" checked`);
+
+      const portalRes = await app.request(
+        "https://companion.example/portal",
+        { headers: { Cookie: cookiePair } },
+        env,
+      );
+      expect(await portalRes.text()).toContain(`value="${preference.selected}" checked`);
 
       const markupRes = await app.request(
         "https://companion.example/markup",
@@ -243,6 +260,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
       } else if (mode === "screen_time") {
         expect(bundle.markup).toContain("2h 15m");
       } else {
+        if ("title" in preference) expect(bundle.markup).toContain(preference.title);
         expect(bundle.markup).toContain("9,120");
         expect(bundle.markup).toContain("2h 15m");
       }
@@ -368,9 +386,15 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
       env,
     );
 
-    for (const mode of ["health", "screen_time", "combined"] as const) {
-      await env.DB.prepare("UPDATE accounts SET display_mode = ? WHERE id = ?")
-        .bind(mode, acc.account.id)
+    const preferences = [
+      ["health", "daily_goals"],
+      ["screen_time", "daily_goals"],
+      ["combined", "daily_goals"],
+      ["combined", "screen_time_breakdown"],
+    ] as const;
+    for (const [mode, style] of preferences) {
+      await env.DB.prepare("UPDATE accounts SET display_mode = ?, dashboard_style = ? WHERE id = ?")
+        .bind(mode, style, acc.account.id)
         .run();
       const res = await app.request(
         "https://companion.trmnl.us/markup",
@@ -385,8 +409,12 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
       } else if (mode === "screen_time") {
         expect(bundle.markup).toContain("Over");
         expect(bundle.markup).toContain("No category breakdown synced");
+      } else if (style === "daily_goals") {
+        expect(bundle.markup).toContain("Goal reached");
+        expect(bundle.markup).toContain("1h over budget");
       } else {
-        expect(bundle.markup).toContain("No categories yet");
+        expect(bundle.markup).toContain("No category data yet");
+        expect(bundle.markup_quadrant).toContain("1h over budget");
       }
     }
   });

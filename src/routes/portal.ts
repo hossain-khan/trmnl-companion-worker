@@ -81,6 +81,7 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
 
     const parsed = portalSettingsSchema.safeParse({
       display_mode: params.get("display_mode") ?? undefined,
+      dashboard_style: params.get("dashboard_style") ?? undefined,
       step_goal: params.get("step_goal") ?? undefined,
       sleep_goal_min: params.get("sleep_goal_min") ?? undefined,
       screen_goal_min: params.get("screen_goal_min") ?? undefined,

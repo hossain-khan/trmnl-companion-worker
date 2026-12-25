@@ -1,6 +1,7 @@
 import type { AccountRow } from "../repositories/accounts.js";
 import type { HealthDailyRow } from "../repositories/health.js";
 import type { ScreenTimeDailyRow } from "../repositories/screen-time.js";
+import type { DashboardStyle } from "../schemas/portal.js";
 import { renderCombinedViews } from "./combined.js";
 import { renderEmptyViews } from "./empty.js";
 import { renderHealthViews } from "./health.js";
@@ -17,6 +18,7 @@ export type PreviewScenarioId =
   | "combined"
   | "combined_screen_only"
   | "combined_health_only"
+  | "combined_no_categories"
   | "sparse";
 
 const SAMPLE_ACCOUNT: AccountRow = {
@@ -26,6 +28,7 @@ const SAMPLE_ACCOUNT: AccountRow = {
   access_token_hash: "dev",
   access_token_enc: "dev",
   display_mode: "combined",
+  dashboard_style: "daily_goals",
   step_goal: 10000,
   sleep_goal_min: 480,
   screen_goal_min: 180,
@@ -174,7 +177,11 @@ const SAMPLE_OVER_BUDGET_SCREEN_ROWS: ScreenTimeDailyRow[] = SAMPLE_SCREEN_ROWS.
     : { ...row, total_minutes: row.total_minutes + 45 },
 );
 
-export function renderPreviewScenario(scenario: PreviewScenarioId = "combined"): TrmnlMarkupBundle {
+export function renderPreviewScenario(
+  scenario: PreviewScenarioId = "combined",
+  dashboardStyle: DashboardStyle = "daily_goals",
+): TrmnlMarkupBundle {
+  const combinedAccount = { ...SAMPLE_ACCOUNT, dashboard_style: dashboardStyle };
   switch (scenario) {
     case "empty":
       return renderEmptyViews();
@@ -197,18 +204,20 @@ export function renderPreviewScenario(scenario: PreviewScenarioId = "combined"):
       );
     case "over_budget":
       return renderCombinedViews(
-        SAMPLE_ACCOUNT,
+        combinedAccount,
         SAMPLE_HEALTH_ROWS,
         SAMPLE_OVER_BUDGET_SCREEN_ROWS,
       );
     case "sparse":
-      return renderCombinedViews(SAMPLE_ACCOUNT, SPARSE_HEALTH_ROWS, SPARSE_SCREEN_ROWS);
+      return renderCombinedViews(combinedAccount, SPARSE_HEALTH_ROWS, SPARSE_SCREEN_ROWS);
     case "combined_screen_only":
-      return renderCombinedViews(SAMPLE_ACCOUNT, [], SAMPLE_SCREEN_ROWS);
+      return renderCombinedViews(combinedAccount, [], SAMPLE_SCREEN_ROWS);
     case "combined_health_only":
-      return renderCombinedViews(SAMPLE_ACCOUNT, SAMPLE_HEALTH_ROWS, []);
+      return renderCombinedViews(combinedAccount, SAMPLE_HEALTH_ROWS, []);
+    case "combined_no_categories":
+      return renderCombinedViews(combinedAccount, SAMPLE_HEALTH_ROWS, SAMPLE_SCREEN_NO_CATS_ROWS);
     case "combined":
     default:
-      return renderCombinedViews(SAMPLE_ACCOUNT, SAMPLE_HEALTH_ROWS, SAMPLE_SCREEN_ROWS);
+      return renderCombinedViews(combinedAccount, SAMPLE_HEALTH_ROWS, SAMPLE_SCREEN_ROWS);
   }
 }

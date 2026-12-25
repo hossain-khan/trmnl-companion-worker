@@ -488,6 +488,60 @@ export const TRMNL_THEME_CSS = `
     margin-bottom: 0;
   }
 
+  .dashboard-picker {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+
+  .dashboard-picker legend {
+    font-size: 0.875rem;
+    font-weight: 550;
+    color: var(--ink-heading);
+  }
+
+  .dashboard-picker p {
+    margin: 0.3rem 0 0.6rem;
+  }
+
+  .dashboard-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.75rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  .dashboard-option:has(input:checked) {
+    border-color: var(--focus);
+    background: var(--surface-inset);
+  }
+
+  .dashboard-option input {
+    width: 1rem;
+    height: 1rem;
+    min-height: 0;
+    flex: none;
+    margin: 0.2rem 0 0;
+    padding: 0;
+  }
+
+  .dashboard-option-content {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .dashboard-option svg {
+    width: min(100%, 140px);
+  }
+
+  .dashboard-preview-cutout {
+    stroke: var(--surface-inset);
+  }
+
   label {
     font-size: 0.875rem;
     font-weight: 550;
