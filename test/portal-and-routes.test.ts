@@ -159,6 +159,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
       env,
     );
     expect(noMarkupAuth.status).toBe(401);
+    expect(noMarkupAuth.headers.get("Cache-Control")).toBe("no-store");
 
     const badWebhookAuth = await app.request(
       "https://companion.trmnl.us/webhook/installed",
@@ -225,6 +226,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
       { ...env, ENVIRONMENT: "development", ALLOW_DEV_PREVIEW: "true" },
     );
     expect(devRes.status).toBe(200);
+    expect(devRes.headers.get("Cache-Control")).toBe("no-store");
     const devJson = (await devRes.json()) as { markup: string };
     expect(devJson.markup).toContain("8,420");
 
@@ -237,6 +239,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
       { ...env, ENVIRONMENT: "production", ALLOW_DEV_PREVIEW: "true" },
     );
     expect(prodRes.status).toBe(401);
+    expect(prodRes.headers.get("Cache-Control")).toBe("no-store");
   });
 
   it("redirects GET requests on POST-only portal action routes back to /portal", async () => {
