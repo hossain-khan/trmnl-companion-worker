@@ -8,7 +8,7 @@ Official reference: [https://docs.trmnl.com/go/plugin-marketplace/going-live](ht
 
 ## 1. Registered Plugin Configuration
 
-Production domain: **`https://companion.trmnl.us`** (Cloudflare Worker `trmnl-companion-plugin-worker`).
+Production domain: **`https://companion.trmnl.us`** (Cloudflare Worker `trmnl-companion-plugin-worker`, TRMNL Plugin ID **`1056`**, status: **`in_review`** as of `2026-12-24`).
 
 | Field | Value | Status |
 |---|---|---|
@@ -45,12 +45,13 @@ npx wrangler secret put TOKEN_ENCRYPTION_KEY   # 32-byte base64 key for AES-256-
 - [x] **Uninstall flow**: `POST /webhook/uninstalled` requires matching bearer token digest + non-empty `user_uuid` and cascades deletion of all D1 rows (`accounts`, `devices`, `pairing_codes`, `health_daily`, `screen_time_daily`). Legacy `/uninstall` alias removed (`404`).
 - [x] **Local QA & live smoke**: `npm run check` passes (8/8 test files, 38/38 tests), `npm run smoke` passes 12/12 checks against `https://companion.trmnl.us` (`v0.4.0`), and both `npm audit` and `npm audit --omit=dev` report **0 vulnerabilities**.
 - [x] **Security & privacy review**: All 7 audit findings (`SA-01` through `SA-07`) resolved and merged; zero plaintext tokens/codes in D1, zero PII or telemetry values in logs, `Cache-Control: no-store` on credential bootstrap and pairing responses, and `invocation_logs` disabled in `wrangler.jsonc`.
-- [ ] **Featured Image**: Install the plugin with representative Health Connect + Screen Time data synced and set that rendered screen as the plugin's Featured Image in TRMNL.
-- [ ] **Marketplace metadata**: Confirm 1-3 relevant categories are selected and description is concise (<= 35 chars, using `e-paper`).
-- [ ] **Video demonstration**: Record a short install-from-scratch video (no audio required) showing install -> QR pairing -> Android sync -> e-paper render.
-- [ ] **Reviewer test instructions**: Prepare a way for the TRMNL team to test (e.g., Google Play closed-testing link or APK for the Android companion app, and/or test instructions).
+- [x] **Featured Image**: Install the plugin with representative Health Connect + Screen Time data synced and set that rendered screen as the plugin's Featured Image in TRMNL.
+- [x] **Marketplace metadata**: Confirm 1-3 relevant categories are selected and description is concise (<= 35 chars, using `e-paper`).
+- [x] **Video demonstration**: Record a short install-from-scratch video (no audio required) showing install -> QR pairing -> Android sync -> e-paper render.
+- [x] **Reviewer test instructions**: Prepare a way for the TRMNL team to test (e.g., Google Play closed-testing link or APK for the Android companion app, and/or test instructions).
+- [x] **Submitted for review**: Plugin ID **`1056`** submitted on `2026-12-24` (`status: in_review`).
 
-## 3. Submit for Review
+## 3. Submit for Review (Submitted 2026-12-24 - Plugin ID `1056`)
 
 1. Visit [https://trmnl.com/plugins/my](https://trmnl.com/plugins/my) and click **Submit for Review** on your plugin card (status changes from `development` to `in_review`).
 2. Send the following email to **`team@trmnl.com`** from the same email address as your TRMNL account:
@@ -62,7 +63,7 @@ Hi team,
 
 Please review my plugin for the public marketplace:
 
-Plugin ID: {{ visit My Plugins > click Edit, copy integer ID from URL }}
+Plugin ID: 1056
 Owner Email: {{ must match the inbox you are sending from }}
 
 Why should this plugin be public vs private? How does it help other users?
