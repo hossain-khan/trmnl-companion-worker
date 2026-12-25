@@ -26,9 +26,9 @@ Two of five checks are complete. Finish the remaining three before changing GitH
 
 Each operator needs their own Cloudflare account, Worker, D1 database, HTTPS address, secrets and TRMNL plugin. The [TRMNL plugin creation guide](https://docs.trmnl.com/go/plugin-marketplace/plugin-creation) lists Developer Edition as a prerequisite. This is a constraint on independent deployment.
 
-- [ ] **Provide a configuration template.** Use placeholders for Worker names and D1 IDs in the example. Explain how to create the database and apply migrations. Keep the official deployment working.
-- [ ] **Remove assumptions about the official host.** Configure page metadata in `src/routes/healthcheck.ts` and point `scripts/smoke.mjs` at the operator's URL. Confirm a self-hosted smoke test contacts only that instance.
-- [ ] **Document independent credentials.** In `docs/SELF_HOSTING.md`, show how to register a plugin, configure callback URLs and generate fresh session and encryption keys. Never distribute official credentials.
+- [x] **Provide a configuration template.** `wrangler.self-hosted.example.json` defines the Worker and D1 binding. All three migrations and a Wrangler dry run passed locally.
+- [x] **Use the instance origin.** `PUBLIC_ORIGIN` controls metadata and pairing links. Local smoke checks passed and offline tests verified target selection. Validate the real deployment separately.
+- [x] **Document independent credentials.** `docs/SELF_HOSTING.md` covers plugin registration, callback URLs, fresh keys, deployment and upgrades.
 - [ ] **Verify Android consent.** Keep the official server as the default. Show the exact custom HTTPS origin and get approval before sending a code or data. Bind credentials to that origin and require fresh pairing when switching.
 - [ ] **Test a clean deployment.** Use a separate account and synthetic data. Install, pair, sync both sources, render the dashboard, revoke the phone and test deletion. Confirm the official Worker receives no requests or data from this flow.
 
@@ -44,8 +44,9 @@ Tell users who operates their chosen server and how to request deletion. A custo
 
 ## Maintenance
 
-- [ ] Add `SECURITY.md` and a private reporting channel so users can report sensitive issues without posting them publicly.
-- [ ] Enable dependency alerts and document the contribution review process.
-- [ ] Publish Worker upgrade steps, migration instructions and compatible Android versions.
+- [x] Publish private reporting instructions in `SECURITY.md`. Verify mailbox delivery separately.
+- [x] Document the contribution review process in `CONTRIBUTING.md` and add issue and pull request templates.
+- [ ] Enable Dependabot alerts in the repository settings. GitHub reported alerts disabled during this review.
+- [ ] Publish a tested Android compatibility matrix after device validation.
 
 **Review limits.** This checklist reflects repository inspection and the deployment guide. Public content, redistribution rights, production settings, Android source and independent deployment still need review.
