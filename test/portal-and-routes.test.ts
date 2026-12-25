@@ -18,10 +18,12 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(rootRes.headers.get("Content-Type")).toContain("text/html");
     const homeHtml = await rootRes.text();
     expect(homeHtml).toContain("TRMNL Companion");
+    expect(homeHtml).toContain("Android App - Coming Soon on Google Play");
     expect(homeHtml).toContain("Install on TRMNL");
-    expect(homeHtml).toContain("Open-source backend");
+    expect(homeHtml).toContain("Open source. Yours to inspect.");
     expect(homeHtml).toContain("Apache 2.0");
     expect(homeHtml).toContain("Your data, at a glance.");
+    expect(homeHtml).not.toContain("One dashboard, every TRMNL layout.");
     expect(homeHtml).toContain('property="og:image"');
     expect(homeHtml).toContain("https://companion.trmnl.us/assets/og-dashboard.jpg");
     expect(homeHtml).toContain('name="twitter:card" content="summary_large_image"');
@@ -42,6 +44,8 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(publicDocsHtml.indexOf('id="app-flow"')).toBeLessThan(
       publicDocsHtml.indexOf('id="privacy"'),
     );
+    expect(publicDocsHtml).not.toContain('id="devices"');
+    expect(publicDocsHtml).not.toContain('id="hosting"');
     expect(publicDocsHtml).not.toContain("—");
     expect(docsRes.headers.get("Referrer-Policy")).toBe("same-origin");
 
