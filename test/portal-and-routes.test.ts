@@ -18,13 +18,14 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(rootRes.headers.get("Content-Type")).toContain("text/html");
     const homeHtml = await rootRes.text();
     expect(homeHtml).toContain("TRMNL Companion");
+    expect(homeHtml).toContain("Android App - Coming Soon on Google Play");
     expect(homeHtml).toContain("Install on TRMNL");
-    expect(homeHtml).toContain('id="coming-soon-toggle"');
-    expect(homeHtml).toContain("Almost here!");
-    expect(homeHtml).toContain("/assets/google-play.svg");
-    expect(homeHtml).toContain("Coming Soon on Google Play");
+    expect(homeHtml).toContain("Open source. Yours to inspect.");
+    expect(homeHtml).toContain("Apache 2.0");
+    expect(homeHtml).toContain("Your data, at a glance.");
+    expect(homeHtml).not.toContain("One dashboard, every TRMNL layout.");
     expect(homeHtml).toContain('property="og:image"');
-    expect(homeHtml).toContain("https://companion.trmnl.us/assets/og-banner.jpg");
+    expect(homeHtml).toContain("https://companion.trmnl.us/assets/og-dashboard.jpg");
     expect(homeHtml).toContain('name="twitter:card" content="summary_large_image"');
     expect(homeHtml).toContain('rel="canonical" href="https://companion.trmnl.us/"');
     expect(homeHtml).not.toContain("—");
@@ -32,17 +33,19 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     const docsRes = await app.request("https://companion.trmnl.us/docs", {}, env);
     expect(docsRes.status).toBe(200);
     const publicDocsHtml = await docsRes.text();
-    expect(publicDocsHtml).toContain("TRMNL Companion Plugin");
-    expect(publicDocsHtml).toContain("Open TRMNL");
-    expect(publicDocsHtml).toContain("App Setup Flow");
+    expect(publicDocsHtml).toContain("Connect your phone and display.");
+    expect(publicDocsHtml).toContain("Privacy and data");
+    expect(publicDocsHtml).toContain("Android setup");
     expect(publicDocsHtml).toContain("01-pair-display-dark.webp");
     expect(publicDocsHtml).toContain("05-verify-payload-light.webp");
-    expect(publicDocsHtml.indexOf('id="connect-heading"')).toBeLessThan(
-      publicDocsHtml.indexOf('id="app-flow-heading"'),
+    expect(publicDocsHtml.indexOf('id="connect"')).toBeLessThan(
+      publicDocsHtml.indexOf('id="app-flow"'),
     );
-    expect(publicDocsHtml.indexOf('id="app-flow-heading"')).toBeLessThan(
-      publicDocsHtml.indexOf('id="privacy-heading"'),
+    expect(publicDocsHtml.indexOf('id="app-flow"')).toBeLessThan(
+      publicDocsHtml.indexOf('id="privacy"'),
     );
+    expect(publicDocsHtml).not.toContain('id="devices"');
+    expect(publicDocsHtml).not.toContain('id="hosting"');
     expect(publicDocsHtml).not.toContain("—");
     expect(docsRes.headers.get("Referrer-Policy")).toBe("same-origin");
 
@@ -51,6 +54,13 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(faviconRes.headers.get("Content-Type")).toContain("image/svg+xml");
     expect(await faviconRes.text()).toContain("tc-fav-cutout");
 
+    const sitemapRes = await app.request("https://companion.trmnl.us/sitemap.xml", {}, env);
+    expect(sitemapRes.status).toBe(200);
+    expect(sitemapRes.headers.get("Content-Type")).toContain("application/xml");
+    const sitemapXml = await sitemapRes.text();
+    expect(sitemapXml).toContain("<loc>https://companion.trmnl.us/</loc>");
+    expect(sitemapXml).toContain("<loc>https://companion.trmnl.us/docs</loc>");
+
     const { sessionCookie } = await seedAccount({ nowMs: FIXED_NOW_MS });
     const authedDocsRes = await app.request(
       "https://companion.trmnl.us/docs",
@@ -58,7 +68,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
       env,
     );
     expect(authedDocsRes.status).toBe(200);
-    expect(await authedDocsRes.text()).toContain("Back to Settings");
+    expect(await authedDocsRes.text()).toContain('href="/portal">Settings</a>');
 
     const api404 = await app.request("https://companion.trmnl.us/api/v1/nope", {}, env);
     expect(api404.status).toBe(404);
@@ -79,10 +89,17 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
       const html = await res.text();
       expect(html).toContain(`rel="canonical" href="${origin}${path}"`);
       expect(html).toContain(`property="og:url" content="${origin}${path}"`);
-      expect(html).toContain(`property="og:image" content="${origin}/assets/og-banner.jpg"`);
-      expect(html).toContain(`name="twitter:image" content="${origin}/assets/og-banner.jpg"`);
+      expect(html).toContain(`property="og:image" content="${origin}/assets/og-dashboard.jpg"`);
+      expect(html).toContain(`name="twitter:image" content="${origin}/assets/og-dashboard.jpg"`);
       expect(html).not.toContain("companion.trmnl.us");
     }
+
+    const sitemapRes = await app.request(`${alias}/sitemap.xml`, {}, instance);
+    expect(sitemapRes.status).toBe(200);
+    const sitemapXml = await sitemapRes.text();
+    expect(sitemapXml).toContain(`<loc>${origin}/</loc>`);
+    expect(sitemapXml).toContain(`<loc>${origin}/docs</loc>`);
+    expect(sitemapXml).not.toContain("companion.trmnl.us");
 
     const { sessionCookie } = await seedAccount({ nowMs: FIXED_NOW_MS });
     const res = await app.request(
