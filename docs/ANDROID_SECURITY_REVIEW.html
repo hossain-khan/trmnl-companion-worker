@@ -86,7 +86,7 @@ h2,h3{break-after:avoid}
 <header><div class="hero">
 <div class="brand"><svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 2 28 7v9q0 9-13 16Q2 25 2 16V7Z"/><path d="m8 16 5 5 9-10"/></svg>TRMNL / Security review</div>
 <h1 id="android-companion-security-review">Android Companion security review</h1>
-<p><strong>TRMNL Companion Worker</strong> | 25 December 2026 | v0.5.0 | Commit <code>839a204</code></p>
+<p><strong>TRMNL Companion Worker</strong> | 25 December 2026 | Baseline v0.5.0 at <code>839a204</code></p>
 </div></header>
 <div class="layout">
 <nav aria-label="Report sections"><b>In this report</b>
@@ -100,7 +100,7 @@ h2,h3{break-after:avoid}
 <blockquote>
 <p><strong>Keep pairing and sync reachable over public HTTPS.</strong> A user should be able to pair once and keep syncing when their phone moves between Wi-Fi, mobile data and a VPN. Authenticate each sync with the device token. Keep interactive sign-in and browser protections on the management portal.</p>
 </blockquote>
-<p>The Worker already supports this model. The first priorities are to verify where the Android app sends data, how it stores credentials and how the portal validates short-lived sign-in tokens. The review covers Worker source and local tests. Android and production checks remain open.</p>
+<p><strong>Worker follow-up at <code>2b12c5a</code>.</strong> The portal, caching and logging changes in PR #31 and the additional tests in PR #32 passed local checks. Android device behavior and production settings still need verification.</p>
 <section id="who-can-do-what"><h2>Who can do what</h2>
 <table>
 <thead>
@@ -227,57 +227,58 @@ h2,h3{break-after:avoid}
 <h3 id="high-priority">High priority</h3>
 <p><strong>Android destination and storage checks</strong> · Android app review pending</p>
 <p>Verify that production pairing accepts only the intended HTTPS origin, <code>https://companion.trmnl.us</code>, before sending a code or credentials. Keep staging configuration separate. Protect the token with Android Keystore-backed encryption and exclude it from backups, logs, crash reports and analytics. Confirm that disconnect clears local credentials.</p>
-<p><strong>SA-09 · Require management token expiration</strong> · Worker</p>
-<p>The verifier checks RS256, audience and subject. It checks expiration when supplied but does not require the claim. Require <code>exp</code>, confirm the issuer's timing contract and test missing and expired claims. <a href="https://docs.trmnl.com/go/plugin-marketplace/plugin-management-flow">TRMNL documents a two-minute lifetime</a>. This change concerns portal entry only.</p>
+<p><strong>SA-09 · Management token expiration</strong> · Verified locally</p>
+<p>The Worker now requires <code>exp</code> alongside RS256, audience and subject checks. Local tests confirm that a missing or expired claim returns 403 without creating a portal session. A valid token redirects to the portal. <a href="https://docs.trmnl.com/go/plugin-marketplace/plugin-management-flow">TRMNL documents a two-minute lifetime</a>.</p>
 <h3 id="medium-priority">Medium priority</h3>
 <table>
 <thead>
 <tr>
 <th>ID</th>
 <th>Area</th>
-<th>Recommended action</th>
+<th>Status and remaining work</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td data-label="ID">SA-08</td>
 <td data-label="Area">Production domains</td>
-<td data-label="Recommended action">The configuration enables workers.dev and version URLs. Inventory active hostnames and access policies. Disable unused routes or restrict preview access while retaining the public Android API. <a href="https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/">Cloudflare describes how version URLs share resources</a>.</td>
+<td data-label="Status and remaining work"><strong>Open.</strong> The configuration enables workers.dev and version URLs. Inventory active hostnames and access policies. Disable unused routes or restrict preview access while retaining the public Android API. <a href="https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/">Cloudflare describes how version URLs share resources</a>.</td>
 </tr>
 <tr>
 <td data-label="ID">SA-10</td>
 <td data-label="Area">Browser requests</td>
-<td data-label="Recommended action">Define how to handle missing origin metadata on session-authenticated changes. Test legitimate browser submissions and consider session-bound CSRF tokens for data deletion.</td>
+<td data-label="Status and remaining work"><strong>Open.</strong> Define how to handle missing origin metadata on session-authenticated changes. Test legitimate browser submissions and consider session-bound CSRF tokens for data deletion.</td>
 </tr>
 <tr>
 <td data-label="ID">SA-11</td>
 <td data-label="Area">Session cookies</td>
-<td data-label="Recommended action">The Secure flag follows the request scheme. Enforce HTTPS and Secure cookies in production while preserving local development.</td>
+<td data-label="Status and remaining work"><strong>Verified locally.</strong> The Worker sets Secure in production and on all HTTPS requests. The tests also confirm that local development works over HTTP. Verify HTTPS at the production edge.</td>
 </tr>
 <tr>
 <td data-label="ID">SA-12</td>
 <td data-label="Area">Dashboard privacy</td>
-<td data-label="Recommended action">Set <code>Cache-Control: no-store</code> on personalized markup and check any application-managed caches separately. See <a href="https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html">OWASP guidance on sensitive responses</a>.</td>
+<td data-label="Status and remaining work"><strong>Verified locally.</strong> The Worker sends <code>Cache-Control: no-store</code> on populated, empty, preview and unauthorized markup responses. Check application-managed caches separately. See <a href="https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html">OWASP guidance</a>.</td>
 </tr>
 <tr>
 <td data-label="ID">SA-13</td>
 <td data-label="Area">Log privacy</td>
-<td data-label="Recommended action">Review the need for stable hashed device IDs and sync categories. Limit access and retention. Confirm external logs omit credentials, query parameters and personal metrics.</td>
+<td data-label="Status and remaining work"><strong>Worker changes verified locally.</strong> Structured logs allow only event, static route, status and optional duration. The route still identifies the sync category. Check external log access, retention and redaction of query parameters and personal data.</td>
 </tr>
 <tr>
 <td data-label="ID">SA-14</td>
 <td data-label="Area">Health data</td>
-<td data-label="Recommended action">Metrics are stored as database fields. Review administrator access, backup retention and deletion guarantees before deciding whether field-level encryption is warranted.</td>
+<td data-label="Status and remaining work"><strong>Open.</strong> Metrics are stored as database fields. Review administrator access, backup retention and deletion guarantees before deciding whether field-level encryption is warranted.</td>
 </tr>
 <tr>
 <td data-label="ID">SA-15</td>
 <td data-label="Area">Regression coverage</td>
-<td data-label="Recommended action">Add native-client tests without browser headers, shared rate-limit tests and end-to-end revocation checks. Include tests for management token expiration and portal-only actions.</td>
+<td data-label="Status and remaining work"><strong>Worker tests passed.</strong> Synthetic clients paired and synced without browser headers. Tests cover shared quotas, hourly reset, device isolation, revocation, portal access and management tokens. Confirm network changes and retries on real devices.</td>
 </tr>
 </tbody>
 </table>
 </section>
 <section id="release-checks"><h2>Release checks</h2><small>Check items as you review. Selections last only for this page session.</small>
+<p>These checks require a device, deployment or operator review. The local test results below do not establish production readiness.</p>
 <h3 id="android-and-worker">Android and Worker</h3>
 <ul class="task-list">
 <li><label><input type="checkbox" />Pair a test device and submit both summaries without cookies or browser headers. Confirm that switching networks preserves sync.</label></li>
@@ -294,15 +295,16 @@ h2,h3{break-after:avoid}
 </ul>
 </section>
 <section id="evidence-and-limits"><h2>Evidence and limits</h2>
-<p><strong>Local verification passed.</strong> TypeScript and Vitest with Miniflare D1 passed at the reviewed commit. Coverage was 86.48% for statements, 75.24% for branches, 90.90% for functions and 88.17% for lines. These figures describe the full suite.</p>
+<p><strong>Original review at <code>839a204</code>.</strong> TypeScript and Vitest with Miniflare D1 passed. Coverage was 86.48% for statements, 75.24% for branches, 90.90% for functions and 88.17% for lines.</p>
+<p><strong>Follow-up on the Worker at <code>2b12c5a</code>.</strong> The full local check passed TypeScript, markup validation and all 46 tests across eight files. Line coverage reached 88.64%. The production dependency audit (<code>npm audit --omit=dev</code>) reported no known vulnerabilities at the time of the check.</p>
 <p>Existing controls include strict schemas, streamed body limits, parameterized queries, account-scoped revocation, hashed device credentials, encrypted OAuth tokens and daily cleanup with a configured 30-day metrics retention period.</p>
-<p><strong>Scope limits.</strong> The review did not include Android source, device testing, live penetration testing, production D1 data, secrets, Cloudflare dashboard policies or a dependency advisory scan. Production readiness remains unverified.</p>
+<p><strong>Scope limits.</strong> Android source and devices, live penetration testing, production data and secrets, Cloudflare policies and GitHub branch protection were outside these checks. The dependency audit excluded development packages.</p>
 <h3 id="repository-evidence">Repository evidence</h3>
 <ul>
 <li>Android contract and limits - <code>docs/ANDROID_API.md</code>, <code>src/routes/api.ts</code>, <code>src/middleware/rate-limit.ts</code></li>
 <li>Portal and authentication - <code>src/lib/trmnl-oauth.ts</code>, <code>src/middleware/session-auth.ts</code>, <code>src/routes/trmnl.ts</code></li>
 <li>Privacy and operations - <code>src/lib/http.ts</code>, <code>src/repositories/</code>, <code>src/index.ts</code>, <code>wrangler.jsonc</code></li>
-<li>Regression coverage - <code>test/security-hardening.test.ts</code>, <code>test/portal-and-routes.test.ts</code>, <code>test/pairing.test.ts</code>, <code>test/sync-*.test.ts</code></li>
+<li>Regression coverage - <code>test/security-hardening.test.ts</code>, <code>test/portal-and-routes.test.ts</code>, <code>test/pairing.test.ts</code>, <code>test/markup.test.ts</code>, <code>test/sync-*.test.ts</code></li>
 </ul>
 </section>
 </main></div>
