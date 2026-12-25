@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "title": "TRMNL Companion - Layout Render Audit",
-  "subtitle": "Framework 3.4 visual review of 424 current OG, OG Color, and TRMNL X screenshots, including 16 OG dark-mode cases. The 136 Frame screenshots and findings are the retained da6a7f3 baseline.",
+  "subtitle": "Framework 3.4 visual review of 560 current OG, OG Color, TRMNL X, Frame, and dark-mode screenshots across 17 scenarios.",
   "updated_at": "2026-12-25",
-  "audited_commit": "e921e75",
+  "audited_commit": "0b8c389",
   "variations": [
     "empty",
     "combined",
@@ -46,20 +46,6 @@
       "title": "Frame content is undersized relative to the active slot",
       "description": "On Frame, the goal cards and screen-time panel span the width while their values, labels, and icons occupy a narrow band. In standalone views, chart labels and setup instructions are similarly small. This occurs across all four slots.",
       "fix": "Scale typography, icons, and chart height with the measured slot dimensions using framework value classes, fit-value, container-relative sizing utilities, and the TRMNL chart runtime. Verify with npm run layout:report."
-    },
-    {
-      "id": "breakdown-empty-category-panel",
-      "severity": "warning",
-      "title": "Frame baseline - an empty category panel gets half the available width",
-      "description": "Observed in the retained Frame captures from da6a7f3. When there are no category totals, the landscape full view and both horizontal-half orientations reserve a complete column for the two-line empty message. The inverse screen-time hero stays constrained to the other column.",
-      "fix": "Use a centered full-width inverse hero with a short category status below it when categories are unavailable. Preserve the health summary in the full view. Verify with npm run layout:report."
-    },
-    {
-      "id": "half-horizontal-balance",
-      "severity": "warning",
-      "title": "Frame baseline - standalone half-horizontal trend is isolated at the right edge",
-      "description": "Observed in the retained Frame captures from da6a7f3. Health Connect and Screen Time single-mode views place the hero high and left and the trend low and right. A broad empty region separates the small chart from the value.",
-      "fix": "Use a framework grid with explicit spans for the metric and chart. Align both blocks vertically and stretch the chart container across its column. Verify with npm run layout:report."
     }
   ],
   "renderings": [
@@ -338,7 +324,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Pairing instructions and a setup status occupy the empty state. The pairing message uses a small portion of the available slot. Frame baseline from da6a7f3."
+      "assessment": "Pairing instructions and a setup status occupy the empty state. The pairing message uses a small portion of the available slot."
     },
     {
       "image": "empty-frame-landscape-half_horizontal.png",
@@ -351,7 +337,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Pairing instructions and a setup status occupy the empty state. The pairing message uses a small portion of the available slot. Frame baseline from da6a7f3."
+      "assessment": "Pairing instructions and a setup status occupy the empty state. The pairing message uses a small portion of the available slot."
     },
     {
       "image": "empty-frame-landscape-half_vertical.png",
@@ -364,7 +350,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Pairing instructions and a setup status occupy the empty state. The pairing message uses a small portion of the available slot. Frame baseline from da6a7f3."
+      "assessment": "Pairing instructions and a setup status occupy the empty state. The pairing message uses a small portion of the available slot."
     },
     {
       "image": "empty-frame-landscape-quadrant.png",
@@ -377,7 +363,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Pairing instructions and a setup status occupy the empty state. The pairing message uses a small portion of the available slot. Frame baseline from da6a7f3."
+      "assessment": "Pairing instructions and a setup status occupy the empty state. The pairing message uses a small portion of the available slot."
     },
     {
       "image": "empty-frame-portrait-full.png",
@@ -390,7 +376,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Pairing instructions and a setup status occupy the empty state. The pairing message uses a small portion of the available slot. Frame baseline from da6a7f3."
+      "assessment": "Pairing instructions and a setup status occupy the empty state. The pairing message uses a small portion of the available slot."
     },
     {
       "image": "empty-frame-portrait-half_horizontal.png",
@@ -403,7 +389,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Pairing instructions and a setup status occupy the empty state. The pairing message uses a small portion of the available slot. Frame baseline from da6a7f3."
+      "assessment": "Pairing instructions and a setup status occupy the empty state. The pairing message uses a small portion of the available slot."
     },
     {
       "image": "empty-frame-portrait-half_vertical.png",
@@ -416,7 +402,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Pairing instructions and a setup status occupy the empty state. The pairing message uses a small portion of the available slot. Frame baseline from da6a7f3."
+      "assessment": "Pairing instructions and a setup status occupy the empty state. The pairing message uses a small portion of the available slot."
     },
     {
       "image": "empty-frame-portrait-quadrant.png",
@@ -429,7 +415,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Pairing instructions and a setup status occupy the empty state. The pairing message uses a small portion of the available slot. Frame baseline from da6a7f3."
+      "assessment": "Pairing instructions and a setup status occupy the empty state. The pairing message uses a small portion of the available slot."
     },
     {
       "image": "combined-og_png-landscape-full.png",
@@ -706,7 +692,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The available step, sleep, and screen-time values appear as goal cards or a compact summary. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The available step, sleep, and screen-time values appear as goal cards or a compact summary. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "combined-frame-landscape-half_horizontal.png",
@@ -719,7 +705,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The available step, sleep, and screen-time values appear as goal cards or a compact summary. The content forms a shallow strip across the middle of the slot. Frame baseline from da6a7f3."
+      "assessment": "The available step, sleep, and screen-time values appear as goal cards or a compact summary. The content forms a shallow strip across the middle of the slot."
     },
     {
       "image": "combined-frame-landscape-half_vertical.png",
@@ -732,7 +718,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The available step, sleep, and screen-time values appear as goal cards or a compact summary. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The available step, sleep, and screen-time values appear as goal cards or a compact summary. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "combined-frame-landscape-quadrant.png",
@@ -745,7 +731,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The available step, sleep, and screen-time values appear as goal cards or a compact summary. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "The available step, sleep, and screen-time values appear as goal cards or a compact summary. The centered metric is small for the quadrant."
     },
     {
       "image": "combined-frame-portrait-full.png",
@@ -758,7 +744,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The available step, sleep, and screen-time values appear as goal cards or a compact summary. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The available step, sleep, and screen-time values appear as goal cards or a compact summary. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "combined-frame-portrait-half_horizontal.png",
@@ -771,7 +757,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The available step, sleep, and screen-time values appear as goal cards or a compact summary. The content forms a shallow strip across the middle of the slot. Frame baseline from da6a7f3."
+      "assessment": "The available step, sleep, and screen-time values appear as goal cards or a compact summary. The content forms a shallow strip across the middle of the slot."
     },
     {
       "image": "combined-frame-portrait-half_vertical.png",
@@ -784,7 +770,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The available step, sleep, and screen-time values appear as goal cards or a compact summary. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The available step, sleep, and screen-time values appear as goal cards or a compact summary. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "combined-frame-portrait-quadrant.png",
@@ -797,7 +783,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The available step, sleep, and screen-time values appear as goal cards or a compact summary. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "The available step, sleep, and screen-time values appear as goal cards or a compact summary. The centered metric is small for the quadrant."
     },
     {
       "image": "combined-dark-landscape-full.png",
@@ -1085,7 +1071,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse screen-time hero is distinct from category and health details. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The inverse screen-time hero is distinct from category and health details. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_combined-frame-landscape-half_horizontal.png",
@@ -1098,7 +1084,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse screen-time hero is distinct from category and health details. The content forms a shallow strip across the middle of the slot. Frame baseline from da6a7f3."
+      "assessment": "The inverse screen-time hero is distinct from category and health details. The content forms a shallow strip across the middle of the slot."
     },
     {
       "image": "breakdown_combined-frame-landscape-half_vertical.png",
@@ -1111,7 +1097,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse screen-time hero is distinct from category and health details. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The inverse screen-time hero is distinct from category and health details. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_combined-frame-landscape-quadrant.png",
@@ -1124,7 +1110,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse screen-time hero is distinct from category and health details. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "The inverse screen-time hero is distinct from category and health details. The centered metric is small for the quadrant."
     },
     {
       "image": "breakdown_combined-frame-portrait-full.png",
@@ -1137,7 +1123,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse screen-time hero is distinct from category and health details. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The inverse screen-time hero is distinct from category and health details. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_combined-frame-portrait-half_horizontal.png",
@@ -1150,7 +1136,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse screen-time hero is distinct from category and health details. The content forms a shallow strip across the middle of the slot. Frame baseline from da6a7f3."
+      "assessment": "The inverse screen-time hero is distinct from category and health details. The content forms a shallow strip across the middle of the slot."
     },
     {
       "image": "breakdown_combined-frame-portrait-half_vertical.png",
@@ -1163,7 +1149,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse screen-time hero is distinct from category and health details. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The inverse screen-time hero is distinct from category and health details. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_combined-frame-portrait-quadrant.png",
@@ -1176,7 +1162,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse screen-time hero is distinct from category and health details. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "The inverse screen-time hero is distinct from category and health details. The centered metric is small for the quadrant."
     },
     {
       "image": "breakdown_combined-dark-landscape-full.png",
@@ -1464,7 +1450,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "A single screen-time metric uses the available space. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "A single screen-time metric uses the available space. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "combined_screen_only-frame-landscape-half_horizontal.png",
@@ -1477,7 +1463,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "A single screen-time metric uses the available space. The content forms a shallow strip across the middle of the slot. Frame baseline from da6a7f3."
+      "assessment": "A single screen-time metric uses the available space. The content forms a shallow strip across the middle of the slot."
     },
     {
       "image": "combined_screen_only-frame-landscape-half_vertical.png",
@@ -1490,7 +1476,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "A single screen-time metric uses the available space. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "A single screen-time metric uses the available space. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "combined_screen_only-frame-landscape-quadrant.png",
@@ -1503,7 +1489,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "A single screen-time metric uses the available space. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "A single screen-time metric uses the available space. The centered metric is small for the quadrant."
     },
     {
       "image": "combined_screen_only-frame-portrait-full.png",
@@ -1516,7 +1502,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "A single screen-time metric uses the available space. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "A single screen-time metric uses the available space. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "combined_screen_only-frame-portrait-half_horizontal.png",
@@ -1529,7 +1515,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "A single screen-time metric uses the available space. The content forms a shallow strip across the middle of the slot. Frame baseline from da6a7f3."
+      "assessment": "A single screen-time metric uses the available space. The content forms a shallow strip across the middle of the slot."
     },
     {
       "image": "combined_screen_only-frame-portrait-half_vertical.png",
@@ -1542,7 +1528,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "A single screen-time metric uses the available space. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "A single screen-time metric uses the available space. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "combined_screen_only-frame-portrait-quadrant.png",
@@ -1555,7 +1541,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "A single screen-time metric uses the available space. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "A single screen-time metric uses the available space. The centered metric is small for the quadrant."
     },
     {
       "image": "combined_screen_only-dark-landscape-full.png",
@@ -1843,7 +1829,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time hero stands on its own with the available category detail. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The screen-time hero stands on its own with the available category detail. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_combined_screen_only-frame-landscape-half_horizontal.png",
@@ -1856,7 +1842,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time hero stands on its own with the available category detail. The content forms a shallow strip across the middle of the slot. Frame baseline from da6a7f3."
+      "assessment": "The screen-time hero stands on its own with the available category detail. The content forms a shallow strip across the middle of the slot."
     },
     {
       "image": "breakdown_combined_screen_only-frame-landscape-half_vertical.png",
@@ -1869,7 +1855,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time hero stands on its own with the available category detail. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The screen-time hero stands on its own with the available category detail. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_combined_screen_only-frame-landscape-quadrant.png",
@@ -1882,7 +1868,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time hero stands on its own with the available category detail. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "The screen-time hero stands on its own with the available category detail. The centered metric is small for the quadrant."
     },
     {
       "image": "breakdown_combined_screen_only-frame-portrait-full.png",
@@ -1895,7 +1881,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time hero stands on its own with the available category detail. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The screen-time hero stands on its own with the available category detail. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_combined_screen_only-frame-portrait-half_horizontal.png",
@@ -1908,7 +1894,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time hero stands on its own with the available category detail. The content forms a shallow strip across the middle of the slot. Frame baseline from da6a7f3."
+      "assessment": "The screen-time hero stands on its own with the available category detail. The content forms a shallow strip across the middle of the slot."
     },
     {
       "image": "breakdown_combined_screen_only-frame-portrait-half_vertical.png",
@@ -1921,7 +1907,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time hero stands on its own with the available category detail. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The screen-time hero stands on its own with the available category detail. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_combined_screen_only-frame-portrait-quadrant.png",
@@ -1934,7 +1920,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time hero stands on its own with the available category detail. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "The screen-time hero stands on its own with the available category detail. The centered metric is small for the quadrant."
     },
     {
       "image": "breakdown_combined_screen_only-dark-landscape-full.png",
@@ -2222,7 +2208,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and sleep share the available space in the health-only view. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "Steps and sleep share the available space in the health-only view. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "combined_health_only-frame-landscape-half_horizontal.png",
@@ -2235,7 +2221,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and sleep share the available space in the health-only view. The content forms a shallow strip across the middle of the slot. Frame baseline from da6a7f3."
+      "assessment": "Steps and sleep share the available space in the health-only view. The content forms a shallow strip across the middle of the slot."
     },
     {
       "image": "combined_health_only-frame-landscape-half_vertical.png",
@@ -2248,7 +2234,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and sleep share the available space in the health-only view. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "Steps and sleep share the available space in the health-only view. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "combined_health_only-frame-landscape-quadrant.png",
@@ -2261,7 +2247,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and sleep share the available space in the health-only view. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "Steps and sleep share the available space in the health-only view. The centered metric is small for the quadrant."
     },
     {
       "image": "combined_health_only-frame-portrait-full.png",
@@ -2274,7 +2260,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and sleep share the available space in the health-only view. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "Steps and sleep share the available space in the health-only view. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "combined_health_only-frame-portrait-half_horizontal.png",
@@ -2287,7 +2273,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and sleep share the available space in the health-only view. The content forms a shallow strip across the middle of the slot. Frame baseline from da6a7f3."
+      "assessment": "Steps and sleep share the available space in the health-only view. The content forms a shallow strip across the middle of the slot."
     },
     {
       "image": "combined_health_only-frame-portrait-half_vertical.png",
@@ -2300,7 +2286,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and sleep share the available space in the health-only view. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "Steps and sleep share the available space in the health-only view. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "combined_health_only-frame-portrait-quadrant.png",
@@ -2313,7 +2299,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and sleep share the available space in the health-only view. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "Steps and sleep share the available space in the health-only view. The centered metric is small for the quadrant."
     },
     {
       "image": "combined_health_only-dark-landscape-full.png",
@@ -2601,7 +2587,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The health-only fallback uses the same Daily Goals layout with steps and sleep. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The health-only fallback uses the same Daily Goals layout with steps and sleep. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_combined_health_only-frame-landscape-half_horizontal.png",
@@ -2614,7 +2600,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The health-only fallback uses the same Daily Goals layout with steps and sleep. The content forms a shallow strip across the middle of the slot. Frame baseline from da6a7f3."
+      "assessment": "The health-only fallback uses the same Daily Goals layout with steps and sleep. The content forms a shallow strip across the middle of the slot."
     },
     {
       "image": "breakdown_combined_health_only-frame-landscape-half_vertical.png",
@@ -2627,7 +2613,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The health-only fallback uses the same Daily Goals layout with steps and sleep. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The health-only fallback uses the same Daily Goals layout with steps and sleep. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_combined_health_only-frame-landscape-quadrant.png",
@@ -2640,7 +2626,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The health-only fallback uses the same Daily Goals layout with steps and sleep. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "The health-only fallback uses the same Daily Goals layout with steps and sleep. The centered metric is small for the quadrant."
     },
     {
       "image": "breakdown_combined_health_only-frame-portrait-full.png",
@@ -2653,7 +2639,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The health-only fallback uses the same Daily Goals layout with steps and sleep. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The health-only fallback uses the same Daily Goals layout with steps and sleep. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_combined_health_only-frame-portrait-half_horizontal.png",
@@ -2666,7 +2652,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The health-only fallback uses the same Daily Goals layout with steps and sleep. The content forms a shallow strip across the middle of the slot. Frame baseline from da6a7f3."
+      "assessment": "The health-only fallback uses the same Daily Goals layout with steps and sleep. The content forms a shallow strip across the middle of the slot."
     },
     {
       "image": "breakdown_combined_health_only-frame-portrait-half_vertical.png",
@@ -2679,7 +2665,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The health-only fallback uses the same Daily Goals layout with steps and sleep. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The health-only fallback uses the same Daily Goals layout with steps and sleep. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_combined_health_only-frame-portrait-quadrant.png",
@@ -2692,7 +2678,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The health-only fallback uses the same Daily Goals layout with steps and sleep. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "The health-only fallback uses the same Daily Goals layout with steps and sleep. The centered metric is small for the quadrant."
     },
     {
       "image": "breakdown_combined_health_only-dark-landscape-full.png",
@@ -2980,7 +2966,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Daily Goals summarizes screen usage when category data is unavailable. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "Daily Goals summarizes screen usage when category data is unavailable. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "combined_no_categories-frame-landscape-half_horizontal.png",
@@ -2993,7 +2979,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Daily Goals summarizes screen usage when category data is unavailable. The content forms a shallow strip across the middle of the slot. Frame baseline from da6a7f3."
+      "assessment": "Daily Goals summarizes screen usage when category data is unavailable. The content forms a shallow strip across the middle of the slot."
     },
     {
       "image": "combined_no_categories-frame-landscape-half_vertical.png",
@@ -3006,7 +2992,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Daily Goals summarizes screen usage when category data is unavailable. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "Daily Goals summarizes screen usage when category data is unavailable. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "combined_no_categories-frame-landscape-quadrant.png",
@@ -3019,7 +3005,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Daily Goals summarizes screen usage when category data is unavailable. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "Daily Goals summarizes screen usage when category data is unavailable. The centered metric is small for the quadrant."
     },
     {
       "image": "combined_no_categories-frame-portrait-full.png",
@@ -3032,7 +3018,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Daily Goals summarizes screen usage when category data is unavailable. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "Daily Goals summarizes screen usage when category data is unavailable. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "combined_no_categories-frame-portrait-half_horizontal.png",
@@ -3045,7 +3031,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Daily Goals summarizes screen usage when category data is unavailable. The content forms a shallow strip across the middle of the slot. Frame baseline from da6a7f3."
+      "assessment": "Daily Goals summarizes screen usage when category data is unavailable. The content forms a shallow strip across the middle of the slot."
     },
     {
       "image": "combined_no_categories-frame-portrait-half_vertical.png",
@@ -3058,7 +3044,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Daily Goals summarizes screen usage when category data is unavailable. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "Daily Goals summarizes screen usage when category data is unavailable. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "combined_no_categories-frame-portrait-quadrant.png",
@@ -3071,7 +3057,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Daily Goals summarizes screen usage when category data is unavailable. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "Daily Goals summarizes screen usage when category data is unavailable. The centered metric is small for the quadrant."
     },
     {
       "image": "combined_no_categories-dark-landscape-full.png",
@@ -3357,10 +3343,9 @@
       "view": "full",
       "status": "warning",
       "issue_ids": [
-        "frame-scale",
-        "breakdown-empty-category-panel"
+        "frame-scale"
       ],
-      "assessment": "The screen-time value and budget remain visible when category data is unavailable. Text and supporting details occupy a narrow band within the slot. The empty category panel takes up the right half of the display area. Frame baseline from da6a7f3."
+      "assessment": "The screen-time value and budget remain visible when category data is unavailable. Text and supporting details occupy a narrow band within the slot. The inverse hero spans the full slot with the category status below."
     },
     {
       "image": "breakdown_combined_no_categories-frame-landscape-half_horizontal.png",
@@ -3371,10 +3356,9 @@
       "view": "half_horizontal",
       "status": "warning",
       "issue_ids": [
-        "frame-scale",
-        "breakdown-empty-category-panel"
+        "frame-scale"
       ],
-      "assessment": "The screen-time value and budget remain visible when category data is unavailable. The content forms a shallow strip across the middle of the slot. The empty category panel takes up the right half of the display area. Frame baseline from da6a7f3."
+      "assessment": "The screen-time value and budget remain visible when category data is unavailable. The content forms a shallow strip across the middle of the slot. The inverse hero spans the full slot with the category status below."
     },
     {
       "image": "breakdown_combined_no_categories-frame-landscape-half_vertical.png",
@@ -3387,7 +3371,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time value and budget remain visible when category data is unavailable. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The screen-time value and budget remain visible when category data is unavailable. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_combined_no_categories-frame-landscape-quadrant.png",
@@ -3400,7 +3384,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time value and budget remain visible when category data is unavailable. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "The screen-time value and budget remain visible when category data is unavailable. The centered metric is small for the quadrant."
     },
     {
       "image": "breakdown_combined_no_categories-frame-portrait-full.png",
@@ -3413,7 +3397,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time value and budget remain visible when category data is unavailable. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The screen-time value and budget remain visible when category data is unavailable. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_combined_no_categories-frame-portrait-half_horizontal.png",
@@ -3424,10 +3408,9 @@
       "view": "half_horizontal",
       "status": "warning",
       "issue_ids": [
-        "frame-scale",
-        "breakdown-empty-category-panel"
+        "frame-scale"
       ],
-      "assessment": "The screen-time value and budget remain visible when category data is unavailable. The content forms a shallow strip across the middle of the slot. The empty category panel takes up the right half of the display area. Frame baseline from da6a7f3."
+      "assessment": "The screen-time value and budget remain visible when category data is unavailable. The content forms a shallow strip across the middle of the slot. The inverse hero spans the full slot with the category status below."
     },
     {
       "image": "breakdown_combined_no_categories-frame-portrait-half_vertical.png",
@@ -3440,7 +3423,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time value and budget remain visible when category data is unavailable. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The screen-time value and budget remain visible when category data is unavailable. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_combined_no_categories-frame-portrait-quadrant.png",
@@ -3453,7 +3436,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time value and budget remain visible when category data is unavailable. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "The screen-time value and budget remain visible when category data is unavailable. The centered metric is small for the quadrant."
     },
     {
       "image": "breakdown_combined_no_categories-dark-landscape-full.png",
@@ -3741,7 +3724,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps are the primary value and health details fit the slot. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "Steps are the primary value and health details fit the slot. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "health-frame-landscape-half_horizontal.png",
@@ -3752,10 +3735,9 @@
       "view": "half_horizontal",
       "status": "warning",
       "issue_ids": [
-        "frame-scale",
-        "half-horizontal-balance"
+        "frame-scale"
       ],
-      "assessment": "Steps are the primary value and health details fit the slot. The content forms a shallow strip across the middle of the slot. The chart is separated from the hero by an open gap. Frame baseline from da6a7f3."
+      "assessment": "Steps are the primary value and health details fit the slot. The content forms a shallow strip across the middle of the slot. The chart now sits beside the hero with no open gap between them."
     },
     {
       "image": "health-frame-landscape-half_vertical.png",
@@ -3768,7 +3750,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps are the primary value and health details fit the slot. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "Steps are the primary value and health details fit the slot. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "health-frame-landscape-quadrant.png",
@@ -3781,7 +3763,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps are the primary value and health details fit the slot. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "Steps are the primary value and health details fit the slot. The centered metric is small for the quadrant."
     },
     {
       "image": "health-frame-portrait-full.png",
@@ -3794,7 +3776,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps are the primary value and health details fit the slot. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "Steps are the primary value and health details fit the slot. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "health-frame-portrait-half_horizontal.png",
@@ -3805,10 +3787,9 @@
       "view": "half_horizontal",
       "status": "warning",
       "issue_ids": [
-        "frame-scale",
-        "half-horizontal-balance"
+        "frame-scale"
       ],
-      "assessment": "Steps are the primary value and health details fit the slot. The content forms a shallow strip across the middle of the slot. The chart is separated from the hero by an open gap. Frame baseline from da6a7f3."
+      "assessment": "Steps are the primary value and health details fit the slot. The content forms a shallow strip across the middle of the slot. The chart now sits beside the hero with no open gap between them."
     },
     {
       "image": "health-frame-portrait-half_vertical.png",
@@ -3821,7 +3802,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps are the primary value and health details fit the slot. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "Steps are the primary value and health details fit the slot. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "health-frame-portrait-quadrant.png",
@@ -3834,7 +3815,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps are the primary value and health details fit the slot. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "Steps are the primary value and health details fit the slot. The centered metric is small for the quadrant."
     },
     {
       "image": "health-dark-landscape-full.png",
@@ -4122,7 +4103,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "Steps and sleep totals remain visible when stages are unavailable. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "health_no_sleep_stages-frame-landscape-half_horizontal.png",
@@ -4133,10 +4114,9 @@
       "view": "half_horizontal",
       "status": "warning",
       "issue_ids": [
-        "frame-scale",
-        "half-horizontal-balance"
+        "frame-scale"
       ],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. The content forms a shallow strip across the middle of the slot. The chart is separated from the hero by an open gap. Frame baseline from da6a7f3."
+      "assessment": "Steps and sleep totals remain visible when stages are unavailable. The content forms a shallow strip across the middle of the slot. The chart now sits beside the hero with no open gap between them."
     },
     {
       "image": "health_no_sleep_stages-frame-landscape-half_vertical.png",
@@ -4149,7 +4129,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "Steps and sleep totals remain visible when stages are unavailable. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "health_no_sleep_stages-frame-landscape-quadrant.png",
@@ -4162,7 +4142,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "Steps and sleep totals remain visible when stages are unavailable. The centered metric is small for the quadrant."
     },
     {
       "image": "health_no_sleep_stages-frame-portrait-full.png",
@@ -4175,7 +4155,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "Steps and sleep totals remain visible when stages are unavailable. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "health_no_sleep_stages-frame-portrait-half_horizontal.png",
@@ -4186,10 +4166,9 @@
       "view": "half_horizontal",
       "status": "warning",
       "issue_ids": [
-        "frame-scale",
-        "half-horizontal-balance"
+        "frame-scale"
       ],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. The content forms a shallow strip across the middle of the slot. The chart is separated from the hero by an open gap. Frame baseline from da6a7f3."
+      "assessment": "Steps and sleep totals remain visible when stages are unavailable. The content forms a shallow strip across the middle of the slot. The chart now sits beside the hero with no open gap between them."
     },
     {
       "image": "health_no_sleep_stages-frame-portrait-half_vertical.png",
@@ -4202,7 +4181,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "Steps and sleep totals remain visible when stages are unavailable. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "health_no_sleep_stages-frame-portrait-quadrant.png",
@@ -4215,7 +4194,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "Steps and sleep totals remain visible when stages are unavailable. The centered metric is small for the quadrant."
     },
     {
       "image": "health_no_sleep_stages-dark-landscape-full.png",
@@ -4503,7 +4482,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The usage total and budget remain visible. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The usage total and budget remain visible. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "screen_time-frame-landscape-half_horizontal.png",
@@ -4514,10 +4493,9 @@
       "view": "half_horizontal",
       "status": "warning",
       "issue_ids": [
-        "frame-scale",
-        "half-horizontal-balance"
+        "frame-scale"
       ],
-      "assessment": "The usage total and budget remain visible. The content forms a shallow strip across the middle of the slot. The chart is separated from the hero by an open gap. Frame baseline from da6a7f3."
+      "assessment": "The usage total and budget remain visible. The content forms a shallow strip across the middle of the slot. The chart now sits beside the hero with no open gap between them."
     },
     {
       "image": "screen_time-frame-landscape-half_vertical.png",
@@ -4530,7 +4508,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The usage total and budget remain visible. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The usage total and budget remain visible. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "screen_time-frame-landscape-quadrant.png",
@@ -4543,7 +4521,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The usage total and budget remain visible. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "The usage total and budget remain visible. The centered metric is small for the quadrant."
     },
     {
       "image": "screen_time-frame-portrait-full.png",
@@ -4556,7 +4534,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The usage total and budget remain visible. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The usage total and budget remain visible. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "screen_time-frame-portrait-half_horizontal.png",
@@ -4567,10 +4545,9 @@
       "view": "half_horizontal",
       "status": "warning",
       "issue_ids": [
-        "frame-scale",
-        "half-horizontal-balance"
+        "frame-scale"
       ],
-      "assessment": "The usage total and budget remain visible. The content forms a shallow strip across the middle of the slot. The chart is separated from the hero by an open gap. Frame baseline from da6a7f3."
+      "assessment": "The usage total and budget remain visible. The content forms a shallow strip across the middle of the slot. The chart now sits beside the hero with no open gap between them."
     },
     {
       "image": "screen_time-frame-portrait-half_vertical.png",
@@ -4583,7 +4560,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The usage total and budget remain visible. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The usage total and budget remain visible. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "screen_time-frame-portrait-quadrant.png",
@@ -4596,7 +4573,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The usage total and budget remain visible. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "The usage total and budget remain visible. The centered metric is small for the quadrant."
     },
     {
       "image": "screen_time-dark-landscape-full.png",
@@ -4884,7 +4861,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The usage total is visible when category totals are unavailable. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The usage total is visible when category totals are unavailable. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "screen_time_no_categories-frame-landscape-half_horizontal.png",
@@ -4895,10 +4872,9 @@
       "view": "half_horizontal",
       "status": "warning",
       "issue_ids": [
-        "frame-scale",
-        "half-horizontal-balance"
+        "frame-scale"
       ],
-      "assessment": "The usage total is visible when category totals are unavailable. The content forms a shallow strip across the middle of the slot. The chart is separated from the hero by an open gap. Frame baseline from da6a7f3."
+      "assessment": "The usage total is visible when category totals are unavailable. The content forms a shallow strip across the middle of the slot. The chart now sits beside the hero with no open gap between them."
     },
     {
       "image": "screen_time_no_categories-frame-landscape-half_vertical.png",
@@ -4911,7 +4887,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The usage total is visible when category totals are unavailable. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The usage total is visible when category totals are unavailable. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "screen_time_no_categories-frame-landscape-quadrant.png",
@@ -4924,7 +4900,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The usage total is visible when category totals are unavailable. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "The usage total is visible when category totals are unavailable. The centered metric is small for the quadrant."
     },
     {
       "image": "screen_time_no_categories-frame-portrait-full.png",
@@ -4937,7 +4913,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The usage total is visible when category totals are unavailable. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The usage total is visible when category totals are unavailable. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "screen_time_no_categories-frame-portrait-half_horizontal.png",
@@ -4948,10 +4924,9 @@
       "view": "half_horizontal",
       "status": "warning",
       "issue_ids": [
-        "frame-scale",
-        "half-horizontal-balance"
+        "frame-scale"
       ],
-      "assessment": "The usage total is visible when category totals are unavailable. The content forms a shallow strip across the middle of the slot. The chart is separated from the hero by an open gap. Frame baseline from da6a7f3."
+      "assessment": "The usage total is visible when category totals are unavailable. The content forms a shallow strip across the middle of the slot. The chart now sits beside the hero with no open gap between them."
     },
     {
       "image": "screen_time_no_categories-frame-portrait-half_vertical.png",
@@ -4964,7 +4939,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The usage total is visible when category totals are unavailable. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The usage total is visible when category totals are unavailable. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "screen_time_no_categories-frame-portrait-quadrant.png",
@@ -4977,7 +4952,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The usage total is visible when category totals are unavailable. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "The usage total is visible when category totals are unavailable. The centered metric is small for the quadrant."
     },
     {
       "image": "screen_time_no_categories-dark-landscape-full.png",
@@ -5265,7 +5240,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time card shows 3h 55m with readable over-budget copy wherever budget status is shown. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The screen-time card shows 3h 55m with readable over-budget copy wherever budget status is shown. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "over_budget-frame-landscape-half_horizontal.png",
@@ -5278,7 +5253,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time card shows 3h 55m with readable over-budget copy wherever budget status is shown. The content forms a shallow strip across the middle of the slot. Frame baseline from da6a7f3."
+      "assessment": "The screen-time card shows 3h 55m with readable over-budget copy wherever budget status is shown. The content forms a shallow strip across the middle of the slot."
     },
     {
       "image": "over_budget-frame-landscape-half_vertical.png",
@@ -5291,7 +5266,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time card shows 3h 55m with readable over-budget copy wherever budget status is shown. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The screen-time card shows 3h 55m with readable over-budget copy wherever budget status is shown. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "over_budget-frame-landscape-quadrant.png",
@@ -5304,7 +5279,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time card shows 3h 55m with readable over-budget copy wherever budget status is shown. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "The screen-time card shows 3h 55m with readable over-budget copy wherever budget status is shown. The centered metric is small for the quadrant."
     },
     {
       "image": "over_budget-frame-portrait-full.png",
@@ -5317,7 +5292,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time card shows 3h 55m with readable over-budget copy wherever budget status is shown. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The screen-time card shows 3h 55m with readable over-budget copy wherever budget status is shown. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "over_budget-frame-portrait-half_horizontal.png",
@@ -5330,7 +5305,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time card shows 3h 55m with readable over-budget copy wherever budget status is shown. The content forms a shallow strip across the middle of the slot. Frame baseline from da6a7f3."
+      "assessment": "The screen-time card shows 3h 55m with readable over-budget copy wherever budget status is shown. The content forms a shallow strip across the middle of the slot."
     },
     {
       "image": "over_budget-frame-portrait-half_vertical.png",
@@ -5343,7 +5318,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time card shows 3h 55m with readable over-budget copy wherever budget status is shown. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The screen-time card shows 3h 55m with readable over-budget copy wherever budget status is shown. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "over_budget-frame-portrait-quadrant.png",
@@ -5356,7 +5331,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The screen-time card shows 3h 55m with readable over-budget copy wherever budget status is shown. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "The screen-time card shows 3h 55m with readable over-budget copy wherever budget status is shown. The centered metric is small for the quadrant."
     },
     {
       "image": "over_budget-dark-landscape-full.png",
@@ -5644,7 +5619,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse hero shows 3h 55m and 55m over budget. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The inverse hero shows 3h 55m and 55m over budget. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_over_budget-frame-landscape-half_horizontal.png",
@@ -5657,7 +5632,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse hero shows 3h 55m and 55m over budget. The content forms a shallow strip across the middle of the slot. Frame baseline from da6a7f3."
+      "assessment": "The inverse hero shows 3h 55m and 55m over budget. The content forms a shallow strip across the middle of the slot."
     },
     {
       "image": "breakdown_over_budget-frame-landscape-half_vertical.png",
@@ -5670,7 +5645,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse hero shows 3h 55m and 55m over budget. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The inverse hero shows 3h 55m and 55m over budget. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_over_budget-frame-landscape-quadrant.png",
@@ -5683,7 +5658,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse hero shows 3h 55m and 55m over budget. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "The inverse hero shows 3h 55m and 55m over budget. The centered metric is small for the quadrant."
     },
     {
       "image": "breakdown_over_budget-frame-portrait-full.png",
@@ -5696,7 +5671,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse hero shows 3h 55m and 55m over budget. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The inverse hero shows 3h 55m and 55m over budget. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_over_budget-frame-portrait-half_horizontal.png",
@@ -5709,7 +5684,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse hero shows 3h 55m and 55m over budget. The content forms a shallow strip across the middle of the slot. Frame baseline from da6a7f3."
+      "assessment": "The inverse hero shows 3h 55m and 55m over budget. The content forms a shallow strip across the middle of the slot."
     },
     {
       "image": "breakdown_over_budget-frame-portrait-half_vertical.png",
@@ -5722,7 +5697,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse hero shows 3h 55m and 55m over budget. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The inverse hero shows 3h 55m and 55m over budget. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_over_budget-frame-portrait-quadrant.png",
@@ -5735,7 +5710,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse hero shows 3h 55m and 55m over budget. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "The inverse hero shows 3h 55m and 55m over budget. The centered metric is small for the quadrant."
     },
     {
       "image": "breakdown_over_budget-dark-landscape-full.png",
@@ -6023,7 +5998,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and screen time are the only metrics shown in the sparse view. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "Steps and screen time are the only metrics shown in the sparse view. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "sparse-frame-landscape-half_horizontal.png",
@@ -6036,7 +6011,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and screen time are the only metrics shown in the sparse view. The content forms a shallow strip across the middle of the slot. Frame baseline from da6a7f3."
+      "assessment": "Steps and screen time are the only metrics shown in the sparse view. The content forms a shallow strip across the middle of the slot."
     },
     {
       "image": "sparse-frame-landscape-half_vertical.png",
@@ -6049,7 +6024,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and screen time are the only metrics shown in the sparse view. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "Steps and screen time are the only metrics shown in the sparse view. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "sparse-frame-landscape-quadrant.png",
@@ -6062,7 +6037,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and screen time are the only metrics shown in the sparse view. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "Steps and screen time are the only metrics shown in the sparse view. The centered metric is small for the quadrant."
     },
     {
       "image": "sparse-frame-portrait-full.png",
@@ -6075,7 +6050,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and screen time are the only metrics shown in the sparse view. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "Steps and screen time are the only metrics shown in the sparse view. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "sparse-frame-portrait-half_horizontal.png",
@@ -6088,7 +6063,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and screen time are the only metrics shown in the sparse view. The content forms a shallow strip across the middle of the slot. Frame baseline from da6a7f3."
+      "assessment": "Steps and screen time are the only metrics shown in the sparse view. The content forms a shallow strip across the middle of the slot."
     },
     {
       "image": "sparse-frame-portrait-half_vertical.png",
@@ -6101,7 +6076,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and screen time are the only metrics shown in the sparse view. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "Steps and screen time are the only metrics shown in the sparse view. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "sparse-frame-portrait-quadrant.png",
@@ -6114,7 +6089,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "Steps and screen time are the only metrics shown in the sparse view. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "Steps and screen time are the only metrics shown in the sparse view. The centered metric is small for the quadrant."
     },
     {
       "image": "sparse-dark-landscape-full.png",
@@ -6400,10 +6375,9 @@
       "view": "full",
       "status": "warning",
       "issue_ids": [
-        "frame-scale",
-        "breakdown-empty-category-panel"
+        "frame-scale"
       ],
-      "assessment": "The inverse hero shows 3h 45m and 45m over budget in the sparse view. Text and supporting details occupy a narrow band within the slot. The empty category panel takes up the right half of the display area. Frame baseline from da6a7f3."
+      "assessment": "The inverse hero shows 3h 45m and 45m over budget in the sparse view. Text and supporting details occupy a narrow band within the slot. The inverse hero spans the full slot with the category status below."
     },
     {
       "image": "breakdown_sparse-frame-landscape-half_horizontal.png",
@@ -6414,10 +6388,9 @@
       "view": "half_horizontal",
       "status": "warning",
       "issue_ids": [
-        "frame-scale",
-        "breakdown-empty-category-panel"
+        "frame-scale"
       ],
-      "assessment": "The inverse hero shows 3h 45m and 45m over budget in the sparse view. The content forms a shallow strip across the middle of the slot. The empty category panel takes up the right half of the display area. Frame baseline from da6a7f3."
+      "assessment": "The inverse hero shows 3h 45m and 45m over budget in the sparse view. The content forms a shallow strip across the middle of the slot. The inverse hero spans the full slot with the category status below."
     },
     {
       "image": "breakdown_sparse-frame-landscape-half_vertical.png",
@@ -6430,7 +6403,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse hero shows 3h 45m and 45m over budget in the sparse view. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The inverse hero shows 3h 45m and 45m over budget in the sparse view. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_sparse-frame-landscape-quadrant.png",
@@ -6443,7 +6416,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse hero shows 3h 45m and 45m over budget in the sparse view. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "The inverse hero shows 3h 45m and 45m over budget in the sparse view. The centered metric is small for the quadrant."
     },
     {
       "image": "breakdown_sparse-frame-portrait-full.png",
@@ -6456,7 +6429,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse hero shows 3h 45m and 45m over budget in the sparse view. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The inverse hero shows 3h 45m and 45m over budget in the sparse view. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_sparse-frame-portrait-half_horizontal.png",
@@ -6467,10 +6440,9 @@
       "view": "half_horizontal",
       "status": "warning",
       "issue_ids": [
-        "frame-scale",
-        "breakdown-empty-category-panel"
+        "frame-scale"
       ],
-      "assessment": "The inverse hero shows 3h 45m and 45m over budget in the sparse view. The content forms a shallow strip across the middle of the slot. The empty category panel takes up the right half of the display area. Frame baseline from da6a7f3."
+      "assessment": "The inverse hero shows 3h 45m and 45m over budget in the sparse view. The content forms a shallow strip across the middle of the slot. The inverse hero spans the full slot with the category status below."
     },
     {
       "image": "breakdown_sparse-frame-portrait-half_vertical.png",
@@ -6483,7 +6455,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse hero shows 3h 45m and 45m over budget in the sparse view. Text and supporting details occupy a narrow band within the slot. Frame baseline from da6a7f3."
+      "assessment": "The inverse hero shows 3h 45m and 45m over budget in the sparse view. Text and supporting details occupy a narrow band within the slot."
     },
     {
       "image": "breakdown_sparse-frame-portrait-quadrant.png",
@@ -6496,7 +6468,7 @@
       "issue_ids": [
         "frame-scale"
       ],
-      "assessment": "The inverse hero shows 3h 45m and 45m over budget in the sparse view. The centered metric is small for the quadrant. Frame baseline from da6a7f3."
+      "assessment": "The inverse hero shows 3h 45m and 45m over budget in the sparse view. The centered metric is small for the quadrant."
     },
     {
       "image": "breakdown_sparse-dark-landscape-full.png",
