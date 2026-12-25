@@ -42,6 +42,10 @@ npm run serve          # Local hot-reload e-paper preview via trmnlp (pair with 
 ```
 - **Post-deploy reminder:** After merging to `main` or cutting a release (and periodically after new deployments), remind the user to run `npm run smoke` (and check `/healthz` version/commit) to verify the live Worker is healthy.
 
+## Changelog & Releases
+- Keep `CHANGELOG.md` (Keep a Changelog 1.1.0 + SemVer) updated under `[Unreleased]` when working on features, fixes, security changes, or other notable updates.
+- When cutting a release, move `[Unreleased]` entries under the new version heading with the release date, update the compare links at the bottom, and keep `e-paper` / ASCII hyphen conventions.
+
 ## Reference Skills & Docs
 - `.claude/skills/trmnl/` - Official TRMNL Framework 3.4 & 3P plugin guide (`references/framework_v3_guide.md`).
 - `.claude/skills/trmnl-layout-audit/` - Visual layout auditing checklist.
