@@ -3,7 +3,7 @@ name: trmnl-layout-audit
 description: Run a complete, persistent visual layout audit for a TRMNL plugin repository. Use whenever the user asks to "run the layout audit", "audit layouts", "audit screenshots", "check visual quality", "generate layout audit report", or after finishing/updating a TRMNL plugin cloned from trmnl-plugin-template to replace the starter baseline audit with a plugin-specific audit.
 license: MIT
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   framework_version: v3.4
 ---
 
@@ -12,6 +12,8 @@ metadata:
 Run a thorough, honest, persistent visual audit of every rendered screenshot in `tests/images/` and regenerate `docs/layout-audit/layout-audit-report.html` from `docs/layout-audit/layout-render-assessments.json`.
 
 **Audit-only guardrail:** Do **not** modify `src/*.liquid` templates or fix layout bugs during an audit run unless the user explicitly asks to fix findings (e.g., *"audit and fix"*). Your job is to **discover, render, visually inspect, record, validate, and report**.
+
+**Frame scope exception:** TRMNL Frame (`frame`) is out of scope for now because the framework does not fully support its large canvas yet. Do not visually inspect Frame renderings or update their assessments. Preserve existing `frame` entries in `docs/layout-audit/layout-render-assessments.json` unchanged, and note in the summary that Frame was skipped.
 
 ---
 
@@ -54,7 +56,7 @@ npm run layout:sheets
 
 ## Step 4: Visually Inspect Every Rendering Honestly
 
-Use your image/vision reading tool on **every** contact sheet in `_build/contact-sheets/` (or every PNG in `tests/images/`). **Never mark renderings `pass` without visually inspecting them.**
+Use your image/vision reading tool on **every** in-scope contact sheet in `_build/contact-sheets/` (or every in-scope PNG in `tests/images/`). **Never mark renderings `pass` without visually inspecting them.** Skip TRMNL Frame renderings per the **Frame scope exception** above.
 
 Evaluate each rendering against:
 - **Broken (`❌`)**: Horizontal or vertical overflow past the view slot, cut/clipped glyphs, overlapping text, blank/unrendered view, missing required content or chart.
@@ -82,7 +84,7 @@ Update the JSON source of truth (Schema v1):
   - `title`: short visible issue
   - `description`: exact visible symptom and where it appears
   - `fix`: concrete **TRMNL Framework 3.4 + Liquid** fix (no `<style>`, no inline `style="..."` except `.progress-bar .fill`, no emojis) + verification command
-- Record one entry in `renderings` for **every** PNG in `tests/images/` with exact status derivation:
+- Record one entry in `renderings` for **every** PNG in `tests/images/` (for out-of-scope Frame renderings, preserve the existing entry unchanged instead of re-assessing) with exact status derivation:
   - `issue_ids: []` → `status: "pass"`
   - one or more `"warning"` and no `"broken"` → `status: "warning"`
   - any `"broken"` → `status: "broken"`
@@ -107,7 +109,7 @@ npm run layout:audit
 
 Summarize clearly for the user:
 - Files created or updated (`docs/layout-audit/layout-render-assessments.json`, `docs/layout-audit/layout-audit-report.html`, refreshed `tests/images/` + `tests/LAYOUT_TESTS.md`)
-- Total renderings audited and `✅ pass` / `⚠️ warning` / `❌ broken` counts
+- Total renderings audited and `✅ pass` / `⚠️ warning` / `❌ broken` counts (note that TRMNL Frame renderings were skipped and retained unchanged)
 - Key findings (new, ongoing, or resolved) with affected counts
 - Validation commands run and their results
 - Confirm no `src/*.liquid` templates were modified (unless the user explicitly requested fixes)
