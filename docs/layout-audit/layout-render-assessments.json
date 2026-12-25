@@ -1,0 +1,4117 @@
+{
+  "schema_version": 1,
+  "title": "TRMNL Companion - Layout Render Audit",
+  "subtitle": "Framework 3.4 visual review of the native plugin fixtures across four devices, two orientations, four slots, and seven OG dark-mode cases.",
+  "updated_at": "2026-12-24",
+  "audited_commit": "7b8b231",
+  "variations": [
+    "empty",
+    "combined",
+    "combined_health_only",
+    "combined_screen_only",
+    "health",
+    "health_no_sleep_stages",
+    "screen_time",
+    "screen_time_no_categories",
+    "over_budget",
+    "sparse"
+  ],
+  "devices": [
+    "og_png",
+    "og_bwry",
+    "v2",
+    "frame"
+  ],
+  "orientations": [
+    "landscape",
+    "portrait"
+  ],
+  "views": [
+    "full",
+    "half_horizontal",
+    "half_vertical",
+    "quadrant"
+  ],
+  "findings": [
+    {
+      "id": "frame-scale",
+      "severity": "warning",
+      "title": "Frame content is too small for the active slot",
+      "description": "On the Frame, hero values, supporting copy and chart labels occupy a small part of the active slot. Full views leave broad empty bands, and half-horizontal charts are especially small.",
+      "fix": "Use larger framework value classes and size charts from the active slot using container-relative utilities and the TRMNL chart runtime. The native Worker returns the same markup bundle for all devices. Verify both Frame orientations with npm run layout:report."
+    },
+    {
+      "id": "compact-portrait-spacing",
+      "severity": "warning",
+      "title": "Portrait metric columns crowd the numbers",
+      "description": "On the OG, portrait halves wrap durations onto separate hour and minute lines. In Combined views, the steps count and the first line of the sleep duration can read as a single value.",
+      "fix": "Use a portrait layout with wider metric cells, framework gaps, and data-fit-value on dynamic values. Verify with npm run layout:report."
+    },
+    {
+      "id": "half-horizontal-balance",
+      "severity": "warning",
+      "title": "Half-horizontal trend is isolated at the right edge",
+      "description": "The small trend chart sits at the far right of the active slot, separated from the values by a broad gap. In single-mode views, the hero value also sits higher than the chart.",
+      "fix": "Use a framework grid with explicit spans for metrics and the chart, align the blocks vertically, and fill the chart column with the chart container. Verify with npm run layout:report."
+    },
+    {
+      "id": "portrait-footer-date",
+      "severity": "warning",
+      "title": "Date is truncated in narrow portrait title bars",
+      "description": "On the OG portrait vertical half, the Android Wellness and Health Connect titles leave the date showing only a prefix followed by an ellipsis.",
+      "fix": "Use the shorter quadrant title and a compact, unambiguous date in portrait vertical halves. Verify the footer with npm run layout:report."
+    },
+    {
+      "id": "portrait-progress-track",
+      "severity": "warning",
+      "title": "Compact portrait progress track meets the slot edge",
+      "description": "On the OG portrait vertical half, the fixed-width progress track reaches the slot boundary and loses its inset. The steps or screen-time value remains readable.",
+      "fix": "Use the framework progress bar with a track constrained to the available width. Verify both OG palettes with npm run layout:report."
+    },
+    {
+      "id": "combined-quadrant-hierarchy",
+      "severity": "warning",
+      "title": "Combined quadrant gives four metrics equal weight",
+      "description": "The quadrant shows steps, sleep, screen time, and unlocks in the same small type. In the sparse state, unavailable metrics still take up two of the four cells.",
+      "fix": "Use larger framework values for steps and screen time in the quadrant and omit unavailable secondary metrics. Verify the Combined and sparse cases with npm run layout:report."
+    },
+    {
+      "id": "capped-percentage-copy",
+      "severity": "warning",
+      "title": "Visible percentages stop at 100%",
+      "description": "The over-budget scenario shows 131% in the full view and 100% in both half views. The sparse full view pairs 113% and 125% badges with 100% progress labels, and the half views also show the capped values.",
+      "fix": "Keep the fill capped and use the raw percentage in the visible label. Verify the sparse and over-budget scenarios with npm run layout:report."
+    }
+  ],
+  "renderings": [
+    {
+      "image": "empty-og_png-landscape-full.png",
+      "variation": "empty",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The footer shows pairing status."
+    },
+    {
+      "image": "empty-og_png-landscape-half_horizontal.png",
+      "variation": "empty",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The footer shows pairing status."
+    },
+    {
+      "image": "empty-og_png-landscape-half_vertical.png",
+      "variation": "empty",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The footer shows pairing status."
+    },
+    {
+      "image": "empty-og_png-landscape-quadrant.png",
+      "variation": "empty",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The compact summary fits above the title bar."
+    },
+    {
+      "image": "empty-og_png-portrait-full.png",
+      "variation": "empty",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The footer shows pairing status."
+    },
+    {
+      "image": "empty-og_png-portrait-half_horizontal.png",
+      "variation": "empty",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The footer shows pairing status."
+    },
+    {
+      "image": "empty-og_png-portrait-half_vertical.png",
+      "variation": "empty",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The footer shows pairing status."
+    },
+    {
+      "image": "empty-og_png-portrait-quadrant.png",
+      "variation": "empty",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The compact summary fits above the title bar."
+    },
+    {
+      "image": "empty-og_bwry-landscape-full.png",
+      "variation": "empty",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The footer shows pairing status."
+    },
+    {
+      "image": "empty-og_bwry-landscape-half_horizontal.png",
+      "variation": "empty",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The footer shows pairing status."
+    },
+    {
+      "image": "empty-og_bwry-landscape-half_vertical.png",
+      "variation": "empty",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The footer shows pairing status."
+    },
+    {
+      "image": "empty-og_bwry-landscape-quadrant.png",
+      "variation": "empty",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The compact summary fits above the title bar."
+    },
+    {
+      "image": "empty-og_bwry-portrait-full.png",
+      "variation": "empty",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The footer shows pairing status."
+    },
+    {
+      "image": "empty-og_bwry-portrait-half_horizontal.png",
+      "variation": "empty",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The footer shows pairing status."
+    },
+    {
+      "image": "empty-og_bwry-portrait-half_vertical.png",
+      "variation": "empty",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The footer shows pairing status."
+    },
+    {
+      "image": "empty-og_bwry-portrait-quadrant.png",
+      "variation": "empty",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The compact summary fits above the title bar."
+    },
+    {
+      "image": "empty-v2-landscape-full.png",
+      "variation": "empty",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The footer shows pairing status."
+    },
+    {
+      "image": "empty-v2-landscape-half_horizontal.png",
+      "variation": "empty",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The footer shows pairing status."
+    },
+    {
+      "image": "empty-v2-landscape-half_vertical.png",
+      "variation": "empty",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The footer shows pairing status."
+    },
+    {
+      "image": "empty-v2-landscape-quadrant.png",
+      "variation": "empty",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The compact summary fits above the title bar."
+    },
+    {
+      "image": "empty-v2-portrait-full.png",
+      "variation": "empty",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The footer shows pairing status."
+    },
+    {
+      "image": "empty-v2-portrait-half_horizontal.png",
+      "variation": "empty",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The footer shows pairing status."
+    },
+    {
+      "image": "empty-v2-portrait-half_vertical.png",
+      "variation": "empty",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The footer shows pairing status."
+    },
+    {
+      "image": "empty-v2-portrait-quadrant.png",
+      "variation": "empty",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The pairing instructions and setup footer are present. The compact summary fits above the title bar."
+    },
+    {
+      "image": "empty-frame-landscape-full.png",
+      "variation": "empty",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The pairing instructions and setup footer are present. Content occupies a narrow band of the large canvas."
+    },
+    {
+      "image": "empty-frame-landscape-half_horizontal.png",
+      "variation": "empty",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The pairing instructions and setup footer are present. Small type leaves most of the active strip empty."
+    },
+    {
+      "image": "empty-frame-landscape-half_vertical.png",
+      "variation": "empty",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The pairing instructions and setup footer are present. The content block uses little of the active column height."
+    },
+    {
+      "image": "empty-frame-landscape-quadrant.png",
+      "variation": "empty",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The pairing instructions and setup footer are present. Type is small relative to the quadrant."
+    },
+    {
+      "image": "empty-frame-portrait-full.png",
+      "variation": "empty",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The pairing instructions and setup footer are present. Content occupies a narrow band of the large canvas."
+    },
+    {
+      "image": "empty-frame-portrait-half_horizontal.png",
+      "variation": "empty",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The pairing instructions and setup footer are present. Small type leaves most of the active strip empty."
+    },
+    {
+      "image": "empty-frame-portrait-half_vertical.png",
+      "variation": "empty",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The pairing instructions and setup footer are present. The content block uses little of the active column height."
+    },
+    {
+      "image": "empty-frame-portrait-quadrant.png",
+      "variation": "empty",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The pairing instructions and setup footer are present. Type is small relative to the quadrant."
+    },
+    {
+      "image": "combined-og_png-landscape-full.png",
+      "variation": "combined",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "Steps, sleep, and screen-time readings are present. Values and chart content fit within the slot."
+    },
+    {
+      "image": "combined-og_png-landscape-half_horizontal.png",
+      "variation": "combined",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined-og_png-landscape-half_vertical.png",
+      "variation": "combined",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "Steps, sleep, and screen-time readings are present. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "combined-og_png-landscape-quadrant.png",
+      "variation": "combined",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "combined-og_png-portrait-full.png",
+      "variation": "combined",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "Steps, sleep, and screen-time readings are present. Values and chart content fit within the slot."
+    },
+    {
+      "image": "combined-og_png-portrait-half_horizontal.png",
+      "variation": "combined",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "compact-portrait-spacing",
+        "half-horizontal-balance"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. Hours and minutes wrap in the narrow value cell. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined-og_png-portrait-half_vertical.png",
+      "variation": "combined",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "compact-portrait-spacing",
+        "portrait-footer-date"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. Hours and minutes wrap in the narrow value cell. The footer date is ellipsized."
+    },
+    {
+      "image": "combined-og_png-portrait-quadrant.png",
+      "variation": "combined",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "combined-og_bwry-landscape-full.png",
+      "variation": "combined",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "Steps, sleep, and screen-time readings are present. Values and chart content fit within the slot."
+    },
+    {
+      "image": "combined-og_bwry-landscape-half_horizontal.png",
+      "variation": "combined",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined-og_bwry-landscape-half_vertical.png",
+      "variation": "combined",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "Steps, sleep, and screen-time readings are present. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "combined-og_bwry-landscape-quadrant.png",
+      "variation": "combined",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "combined-og_bwry-portrait-full.png",
+      "variation": "combined",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "Steps, sleep, and screen-time readings are present. Values and chart content fit within the slot."
+    },
+    {
+      "image": "combined-og_bwry-portrait-half_horizontal.png",
+      "variation": "combined",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "compact-portrait-spacing",
+        "half-horizontal-balance"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. Hours and minutes wrap in the narrow value cell. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined-og_bwry-portrait-half_vertical.png",
+      "variation": "combined",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "compact-portrait-spacing",
+        "portrait-footer-date"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. Hours and minutes wrap in the narrow value cell. The footer date is ellipsized."
+    },
+    {
+      "image": "combined-og_bwry-portrait-quadrant.png",
+      "variation": "combined",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "combined-v2-landscape-full.png",
+      "variation": "combined",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "Steps, sleep, and screen-time readings are present. Values and chart content fit within the slot."
+    },
+    {
+      "image": "combined-v2-landscape-half_horizontal.png",
+      "variation": "combined",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined-v2-landscape-half_vertical.png",
+      "variation": "combined",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "Steps, sleep, and screen-time readings are present. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "combined-v2-landscape-quadrant.png",
+      "variation": "combined",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "combined-v2-portrait-full.png",
+      "variation": "combined",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "Steps, sleep, and screen-time readings are present. Values and chart content fit within the slot."
+    },
+    {
+      "image": "combined-v2-portrait-half_horizontal.png",
+      "variation": "combined",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined-v2-portrait-half_vertical.png",
+      "variation": "combined",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "Steps, sleep, and screen-time readings are present. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "combined-v2-portrait-quadrant.png",
+      "variation": "combined",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "combined-frame-landscape-full.png",
+      "variation": "combined",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. Content occupies a narrow band of the large canvas."
+    },
+    {
+      "image": "combined-frame-landscape-half_horizontal.png",
+      "variation": "combined",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "half-horizontal-balance"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined-frame-landscape-half_vertical.png",
+      "variation": "combined",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. The content block uses little of the active column height."
+    },
+    {
+      "image": "combined-frame-landscape-quadrant.png",
+      "variation": "combined",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. Type is small relative to the quadrant. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "combined-frame-portrait-full.png",
+      "variation": "combined",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. Content occupies a narrow band of the large canvas."
+    },
+    {
+      "image": "combined-frame-portrait-half_horizontal.png",
+      "variation": "combined",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "half-horizontal-balance"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined-frame-portrait-half_vertical.png",
+      "variation": "combined",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. The content block uses little of the active column height."
+    },
+    {
+      "image": "combined-frame-portrait-quadrant.png",
+      "variation": "combined",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "Steps, sleep, and screen-time readings are present. Type is small relative to the quadrant. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "combined-dark-landscape-full.png",
+      "variation": "combined",
+      "device": "og_png",
+      "dark_mode": true,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "Steps, sleep, and screen-time readings are present. Values, chart marks, and footer text are legible in dark mode."
+    },
+    {
+      "image": "combined_health_only-og_png-landscape-full.png",
+      "variation": "combined_health_only",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. Values and chart content fit within the slot."
+    },
+    {
+      "image": "combined_health_only-og_png-landscape-half_horizontal.png",
+      "variation": "combined_health_only",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined_health_only-og_png-landscape-half_vertical.png",
+      "variation": "combined_health_only",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "combined_health_only-og_png-landscape-quadrant.png",
+      "variation": "combined_health_only",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. The compact summary fits above the title bar."
+    },
+    {
+      "image": "combined_health_only-og_png-portrait-full.png",
+      "variation": "combined_health_only",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. Values and chart content fit within the slot."
+    },
+    {
+      "image": "combined_health_only-og_png-portrait-half_horizontal.png",
+      "variation": "combined_health_only",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined_health_only-og_png-portrait-half_vertical.png",
+      "variation": "combined_health_only",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "portrait-footer-date",
+        "portrait-progress-track"
+      ],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. The footer date is ellipsized. The progress track runs into the slot edge."
+    },
+    {
+      "image": "combined_health_only-og_png-portrait-quadrant.png",
+      "variation": "combined_health_only",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. The compact summary fits above the title bar."
+    },
+    {
+      "image": "combined_health_only-og_bwry-landscape-full.png",
+      "variation": "combined_health_only",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. Values and chart content fit within the slot."
+    },
+    {
+      "image": "combined_health_only-og_bwry-landscape-half_horizontal.png",
+      "variation": "combined_health_only",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined_health_only-og_bwry-landscape-half_vertical.png",
+      "variation": "combined_health_only",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "combined_health_only-og_bwry-landscape-quadrant.png",
+      "variation": "combined_health_only",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. The compact summary fits above the title bar."
+    },
+    {
+      "image": "combined_health_only-og_bwry-portrait-full.png",
+      "variation": "combined_health_only",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. Values and chart content fit within the slot."
+    },
+    {
+      "image": "combined_health_only-og_bwry-portrait-half_horizontal.png",
+      "variation": "combined_health_only",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined_health_only-og_bwry-portrait-half_vertical.png",
+      "variation": "combined_health_only",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "portrait-footer-date",
+        "portrait-progress-track"
+      ],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. The footer date is ellipsized. The progress track runs into the slot edge."
+    },
+    {
+      "image": "combined_health_only-og_bwry-portrait-quadrant.png",
+      "variation": "combined_health_only",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. The compact summary fits above the title bar."
+    },
+    {
+      "image": "combined_health_only-v2-landscape-full.png",
+      "variation": "combined_health_only",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. Values and chart content fit within the slot."
+    },
+    {
+      "image": "combined_health_only-v2-landscape-half_horizontal.png",
+      "variation": "combined_health_only",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined_health_only-v2-landscape-half_vertical.png",
+      "variation": "combined_health_only",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "combined_health_only-v2-landscape-quadrant.png",
+      "variation": "combined_health_only",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. The compact summary fits above the title bar."
+    },
+    {
+      "image": "combined_health_only-v2-portrait-full.png",
+      "variation": "combined_health_only",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. Values and chart content fit within the slot."
+    },
+    {
+      "image": "combined_health_only-v2-portrait-half_horizontal.png",
+      "variation": "combined_health_only",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined_health_only-v2-portrait-half_vertical.png",
+      "variation": "combined_health_only",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "combined_health_only-v2-portrait-quadrant.png",
+      "variation": "combined_health_only",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. The compact summary fits above the title bar."
+    },
+    {
+      "image": "combined_health_only-frame-landscape-full.png",
+      "variation": "combined_health_only",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. Content occupies a narrow band of the large canvas."
+    },
+    {
+      "image": "combined_health_only-frame-landscape-half_horizontal.png",
+      "variation": "combined_health_only",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "half-horizontal-balance"
+      ],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined_health_only-frame-landscape-half_vertical.png",
+      "variation": "combined_health_only",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. The content block uses little of the active column height."
+    },
+    {
+      "image": "combined_health_only-frame-landscape-quadrant.png",
+      "variation": "combined_health_only",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. Type is small relative to the quadrant."
+    },
+    {
+      "image": "combined_health_only-frame-portrait-full.png",
+      "variation": "combined_health_only",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. Content occupies a narrow band of the large canvas."
+    },
+    {
+      "image": "combined_health_only-frame-portrait-half_horizontal.png",
+      "variation": "combined_health_only",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "half-horizontal-balance"
+      ],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined_health_only-frame-portrait-half_vertical.png",
+      "variation": "combined_health_only",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. The content block uses little of the active column height."
+    },
+    {
+      "image": "combined_health_only-frame-portrait-quadrant.png",
+      "variation": "combined_health_only",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. Type is small relative to the quadrant."
+    },
+    {
+      "image": "combined_health_only-dark-landscape-full.png",
+      "variation": "combined_health_only",
+      "device": "og_png",
+      "dark_mode": true,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the health metrics and Health Connect footer. Values, chart marks, and footer text are legible in dark mode."
+    },
+    {
+      "image": "combined_screen_only-og_png-landscape-full.png",
+      "variation": "combined_screen_only",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. Values and chart content fit within the slot."
+    },
+    {
+      "image": "combined_screen_only-og_png-landscape-half_horizontal.png",
+      "variation": "combined_screen_only",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined_screen_only-og_png-landscape-half_vertical.png",
+      "variation": "combined_screen_only",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "combined_screen_only-og_png-landscape-quadrant.png",
+      "variation": "combined_screen_only",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. The compact summary fits above the title bar."
+    },
+    {
+      "image": "combined_screen_only-og_png-portrait-full.png",
+      "variation": "combined_screen_only",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. Values and chart content fit within the slot."
+    },
+    {
+      "image": "combined_screen_only-og_png-portrait-half_horizontal.png",
+      "variation": "combined_screen_only",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "compact-portrait-spacing",
+        "half-horizontal-balance"
+      ],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. Hours and minutes wrap in the narrow value cell. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined_screen_only-og_png-portrait-half_vertical.png",
+      "variation": "combined_screen_only",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "portrait-progress-track"
+      ],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. The progress track runs into the slot edge."
+    },
+    {
+      "image": "combined_screen_only-og_png-portrait-quadrant.png",
+      "variation": "combined_screen_only",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. The compact summary fits above the title bar."
+    },
+    {
+      "image": "combined_screen_only-og_bwry-landscape-full.png",
+      "variation": "combined_screen_only",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. Values and chart content fit within the slot."
+    },
+    {
+      "image": "combined_screen_only-og_bwry-landscape-half_horizontal.png",
+      "variation": "combined_screen_only",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined_screen_only-og_bwry-landscape-half_vertical.png",
+      "variation": "combined_screen_only",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "combined_screen_only-og_bwry-landscape-quadrant.png",
+      "variation": "combined_screen_only",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. The compact summary fits above the title bar."
+    },
+    {
+      "image": "combined_screen_only-og_bwry-portrait-full.png",
+      "variation": "combined_screen_only",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. Values and chart content fit within the slot."
+    },
+    {
+      "image": "combined_screen_only-og_bwry-portrait-half_horizontal.png",
+      "variation": "combined_screen_only",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "compact-portrait-spacing",
+        "half-horizontal-balance"
+      ],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. Hours and minutes wrap in the narrow value cell. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined_screen_only-og_bwry-portrait-half_vertical.png",
+      "variation": "combined_screen_only",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "portrait-progress-track"
+      ],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. The progress track runs into the slot edge."
+    },
+    {
+      "image": "combined_screen_only-og_bwry-portrait-quadrant.png",
+      "variation": "combined_screen_only",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. The compact summary fits above the title bar."
+    },
+    {
+      "image": "combined_screen_only-v2-landscape-full.png",
+      "variation": "combined_screen_only",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. Values and chart content fit within the slot."
+    },
+    {
+      "image": "combined_screen_only-v2-landscape-half_horizontal.png",
+      "variation": "combined_screen_only",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined_screen_only-v2-landscape-half_vertical.png",
+      "variation": "combined_screen_only",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "combined_screen_only-v2-landscape-quadrant.png",
+      "variation": "combined_screen_only",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. The compact summary fits above the title bar."
+    },
+    {
+      "image": "combined_screen_only-v2-portrait-full.png",
+      "variation": "combined_screen_only",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. Values and chart content fit within the slot."
+    },
+    {
+      "image": "combined_screen_only-v2-portrait-half_horizontal.png",
+      "variation": "combined_screen_only",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined_screen_only-v2-portrait-half_vertical.png",
+      "variation": "combined_screen_only",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "combined_screen_only-v2-portrait-quadrant.png",
+      "variation": "combined_screen_only",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. The compact summary fits above the title bar."
+    },
+    {
+      "image": "combined_screen_only-frame-landscape-full.png",
+      "variation": "combined_screen_only",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. Content occupies a narrow band of the large canvas."
+    },
+    {
+      "image": "combined_screen_only-frame-landscape-half_horizontal.png",
+      "variation": "combined_screen_only",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "half-horizontal-balance"
+      ],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined_screen_only-frame-landscape-half_vertical.png",
+      "variation": "combined_screen_only",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. The content block uses little of the active column height."
+    },
+    {
+      "image": "combined_screen_only-frame-landscape-quadrant.png",
+      "variation": "combined_screen_only",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. Type is small relative to the quadrant."
+    },
+    {
+      "image": "combined_screen_only-frame-portrait-full.png",
+      "variation": "combined_screen_only",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. Content occupies a narrow band of the large canvas."
+    },
+    {
+      "image": "combined_screen_only-frame-portrait-half_horizontal.png",
+      "variation": "combined_screen_only",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "half-horizontal-balance"
+      ],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "combined_screen_only-frame-portrait-half_vertical.png",
+      "variation": "combined_screen_only",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. The content block uses little of the active column height."
+    },
+    {
+      "image": "combined_screen_only-frame-portrait-quadrant.png",
+      "variation": "combined_screen_only",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. Type is small relative to the quadrant."
+    },
+    {
+      "image": "combined_screen_only-dark-landscape-full.png",
+      "variation": "combined_screen_only",
+      "device": "og_png",
+      "dark_mode": true,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The fallback renders the usage metrics and Screen Time footer. Values, chart marks, and footer text are legible in dark mode."
+    },
+    {
+      "image": "health-og_png-landscape-full.png",
+      "variation": "health",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and goal context are present. Values and chart content fit within the slot."
+    },
+    {
+      "image": "health-og_png-landscape-half_horizontal.png",
+      "variation": "health",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The steps count and goal context are present. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "health-og_png-landscape-half_vertical.png",
+      "variation": "health",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and goal context are present. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "health-og_png-landscape-quadrant.png",
+      "variation": "health",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and goal context are present. The compact summary fits above the title bar."
+    },
+    {
+      "image": "health-og_png-portrait-full.png",
+      "variation": "health",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and goal context are present. Values and chart content fit within the slot."
+    },
+    {
+      "image": "health-og_png-portrait-half_horizontal.png",
+      "variation": "health",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The steps count and goal context are present. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "health-og_png-portrait-half_vertical.png",
+      "variation": "health",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "portrait-footer-date",
+        "portrait-progress-track"
+      ],
+      "assessment": "The steps count and goal context are present. The footer date is ellipsized. The progress track runs into the slot edge."
+    },
+    {
+      "image": "health-og_png-portrait-quadrant.png",
+      "variation": "health",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and goal context are present. The compact summary fits above the title bar."
+    },
+    {
+      "image": "health-og_bwry-landscape-full.png",
+      "variation": "health",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and goal context are present. Values and chart content fit within the slot."
+    },
+    {
+      "image": "health-og_bwry-landscape-half_horizontal.png",
+      "variation": "health",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The steps count and goal context are present. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "health-og_bwry-landscape-half_vertical.png",
+      "variation": "health",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and goal context are present. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "health-og_bwry-landscape-quadrant.png",
+      "variation": "health",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and goal context are present. The compact summary fits above the title bar."
+    },
+    {
+      "image": "health-og_bwry-portrait-full.png",
+      "variation": "health",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and goal context are present. Values and chart content fit within the slot."
+    },
+    {
+      "image": "health-og_bwry-portrait-half_horizontal.png",
+      "variation": "health",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The steps count and goal context are present. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "health-og_bwry-portrait-half_vertical.png",
+      "variation": "health",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "portrait-footer-date",
+        "portrait-progress-track"
+      ],
+      "assessment": "The steps count and goal context are present. The footer date is ellipsized. The progress track runs into the slot edge."
+    },
+    {
+      "image": "health-og_bwry-portrait-quadrant.png",
+      "variation": "health",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and goal context are present. The compact summary fits above the title bar."
+    },
+    {
+      "image": "health-v2-landscape-full.png",
+      "variation": "health",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and goal context are present. Values and chart content fit within the slot."
+    },
+    {
+      "image": "health-v2-landscape-half_horizontal.png",
+      "variation": "health",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The steps count and goal context are present. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "health-v2-landscape-half_vertical.png",
+      "variation": "health",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and goal context are present. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "health-v2-landscape-quadrant.png",
+      "variation": "health",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and goal context are present. The compact summary fits above the title bar."
+    },
+    {
+      "image": "health-v2-portrait-full.png",
+      "variation": "health",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and goal context are present. Values and chart content fit within the slot."
+    },
+    {
+      "image": "health-v2-portrait-half_horizontal.png",
+      "variation": "health",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The steps count and goal context are present. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "health-v2-portrait-half_vertical.png",
+      "variation": "health",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and goal context are present. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "health-v2-portrait-quadrant.png",
+      "variation": "health",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and goal context are present. The compact summary fits above the title bar."
+    },
+    {
+      "image": "health-frame-landscape-full.png",
+      "variation": "health",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The steps count and goal context are present. Content occupies a narrow band of the large canvas."
+    },
+    {
+      "image": "health-frame-landscape-half_horizontal.png",
+      "variation": "health",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "half-horizontal-balance"
+      ],
+      "assessment": "The steps count and goal context are present. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "health-frame-landscape-half_vertical.png",
+      "variation": "health",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The steps count and goal context are present. The content block uses little of the active column height."
+    },
+    {
+      "image": "health-frame-landscape-quadrant.png",
+      "variation": "health",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The steps count and goal context are present. Type is small relative to the quadrant."
+    },
+    {
+      "image": "health-frame-portrait-full.png",
+      "variation": "health",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The steps count and goal context are present. Content occupies a narrow band of the large canvas."
+    },
+    {
+      "image": "health-frame-portrait-half_horizontal.png",
+      "variation": "health",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "half-horizontal-balance"
+      ],
+      "assessment": "The steps count and goal context are present. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "health-frame-portrait-half_vertical.png",
+      "variation": "health",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The steps count and goal context are present. The content block uses little of the active column height."
+    },
+    {
+      "image": "health-frame-portrait-quadrant.png",
+      "variation": "health",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The steps count and goal context are present. Type is small relative to the quadrant."
+    },
+    {
+      "image": "health-dark-landscape-full.png",
+      "variation": "health",
+      "device": "og_png",
+      "dark_mode": true,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and goal context are present. Values, chart marks, and footer text are legible in dark mode."
+    },
+    {
+      "image": "health_no_sleep_stages-og_png-landscape-full.png",
+      "variation": "health_no_sleep_stages",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and sleep total remain available without stage data. The unavailable-stages message replaces the sleep chart."
+    },
+    {
+      "image": "health_no_sleep_stages-og_png-landscape-half_horizontal.png",
+      "variation": "health_no_sleep_stages",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The steps count and sleep total remain available without stage data. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "health_no_sleep_stages-og_png-landscape-half_vertical.png",
+      "variation": "health_no_sleep_stages",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and sleep total remain available without stage data. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "health_no_sleep_stages-og_png-landscape-quadrant.png",
+      "variation": "health_no_sleep_stages",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and sleep total remain available without stage data. The compact summary fits above the title bar."
+    },
+    {
+      "image": "health_no_sleep_stages-og_png-portrait-full.png",
+      "variation": "health_no_sleep_stages",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and sleep total remain available without stage data. The unavailable-stages message replaces the sleep chart."
+    },
+    {
+      "image": "health_no_sleep_stages-og_png-portrait-half_horizontal.png",
+      "variation": "health_no_sleep_stages",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The steps count and sleep total remain available without stage data. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "health_no_sleep_stages-og_png-portrait-half_vertical.png",
+      "variation": "health_no_sleep_stages",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "portrait-footer-date",
+        "portrait-progress-track"
+      ],
+      "assessment": "The steps count and sleep total remain available without stage data. The footer date is ellipsized. The progress track runs into the slot edge."
+    },
+    {
+      "image": "health_no_sleep_stages-og_png-portrait-quadrant.png",
+      "variation": "health_no_sleep_stages",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and sleep total remain available without stage data. The compact summary fits above the title bar."
+    },
+    {
+      "image": "health_no_sleep_stages-og_bwry-landscape-full.png",
+      "variation": "health_no_sleep_stages",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and sleep total remain available without stage data. The unavailable-stages message replaces the sleep chart."
+    },
+    {
+      "image": "health_no_sleep_stages-og_bwry-landscape-half_horizontal.png",
+      "variation": "health_no_sleep_stages",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The steps count and sleep total remain available without stage data. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "health_no_sleep_stages-og_bwry-landscape-half_vertical.png",
+      "variation": "health_no_sleep_stages",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and sleep total remain available without stage data. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "health_no_sleep_stages-og_bwry-landscape-quadrant.png",
+      "variation": "health_no_sleep_stages",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and sleep total remain available without stage data. The compact summary fits above the title bar."
+    },
+    {
+      "image": "health_no_sleep_stages-og_bwry-portrait-full.png",
+      "variation": "health_no_sleep_stages",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and sleep total remain available without stage data. The unavailable-stages message replaces the sleep chart."
+    },
+    {
+      "image": "health_no_sleep_stages-og_bwry-portrait-half_horizontal.png",
+      "variation": "health_no_sleep_stages",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The steps count and sleep total remain available without stage data. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "health_no_sleep_stages-og_bwry-portrait-half_vertical.png",
+      "variation": "health_no_sleep_stages",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "portrait-footer-date",
+        "portrait-progress-track"
+      ],
+      "assessment": "The steps count and sleep total remain available without stage data. The footer date is ellipsized. The progress track runs into the slot edge."
+    },
+    {
+      "image": "health_no_sleep_stages-og_bwry-portrait-quadrant.png",
+      "variation": "health_no_sleep_stages",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and sleep total remain available without stage data. The compact summary fits above the title bar."
+    },
+    {
+      "image": "health_no_sleep_stages-v2-landscape-full.png",
+      "variation": "health_no_sleep_stages",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and sleep total remain available without stage data. The unavailable-stages message replaces the sleep chart."
+    },
+    {
+      "image": "health_no_sleep_stages-v2-landscape-half_horizontal.png",
+      "variation": "health_no_sleep_stages",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The steps count and sleep total remain available without stage data. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "health_no_sleep_stages-v2-landscape-half_vertical.png",
+      "variation": "health_no_sleep_stages",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and sleep total remain available without stage data. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "health_no_sleep_stages-v2-landscape-quadrant.png",
+      "variation": "health_no_sleep_stages",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and sleep total remain available without stage data. The compact summary fits above the title bar."
+    },
+    {
+      "image": "health_no_sleep_stages-v2-portrait-full.png",
+      "variation": "health_no_sleep_stages",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and sleep total remain available without stage data. The unavailable-stages message replaces the sleep chart."
+    },
+    {
+      "image": "health_no_sleep_stages-v2-portrait-half_horizontal.png",
+      "variation": "health_no_sleep_stages",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The steps count and sleep total remain available without stage data. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "health_no_sleep_stages-v2-portrait-half_vertical.png",
+      "variation": "health_no_sleep_stages",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and sleep total remain available without stage data. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "health_no_sleep_stages-v2-portrait-quadrant.png",
+      "variation": "health_no_sleep_stages",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The steps count and sleep total remain available without stage data. The compact summary fits above the title bar."
+    },
+    {
+      "image": "health_no_sleep_stages-frame-landscape-full.png",
+      "variation": "health_no_sleep_stages",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The steps count and sleep total remain available without stage data. Content occupies a narrow band of the large canvas."
+    },
+    {
+      "image": "health_no_sleep_stages-frame-landscape-half_horizontal.png",
+      "variation": "health_no_sleep_stages",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "half-horizontal-balance"
+      ],
+      "assessment": "The steps count and sleep total remain available without stage data. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "health_no_sleep_stages-frame-landscape-half_vertical.png",
+      "variation": "health_no_sleep_stages",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The steps count and sleep total remain available without stage data. The content block uses little of the active column height."
+    },
+    {
+      "image": "health_no_sleep_stages-frame-landscape-quadrant.png",
+      "variation": "health_no_sleep_stages",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The steps count and sleep total remain available without stage data. Type is small relative to the quadrant."
+    },
+    {
+      "image": "health_no_sleep_stages-frame-portrait-full.png",
+      "variation": "health_no_sleep_stages",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The steps count and sleep total remain available without stage data. Content occupies a narrow band of the large canvas."
+    },
+    {
+      "image": "health_no_sleep_stages-frame-portrait-half_horizontal.png",
+      "variation": "health_no_sleep_stages",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "half-horizontal-balance"
+      ],
+      "assessment": "The steps count and sleep total remain available without stage data. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "health_no_sleep_stages-frame-portrait-half_vertical.png",
+      "variation": "health_no_sleep_stages",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The steps count and sleep total remain available without stage data. The content block uses little of the active column height."
+    },
+    {
+      "image": "health_no_sleep_stages-frame-portrait-quadrant.png",
+      "variation": "health_no_sleep_stages",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The steps count and sleep total remain available without stage data. Type is small relative to the quadrant."
+    },
+    {
+      "image": "screen_time-og_png-landscape-full.png",
+      "variation": "screen_time",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total and budget context are present. Values and chart content fit within the slot."
+    },
+    {
+      "image": "screen_time-og_png-landscape-half_horizontal.png",
+      "variation": "screen_time",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The daily usage total and budget context are present. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "screen_time-og_png-landscape-half_vertical.png",
+      "variation": "screen_time",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total and budget context are present. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "screen_time-og_png-landscape-quadrant.png",
+      "variation": "screen_time",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total and budget context are present. The compact summary fits above the title bar."
+    },
+    {
+      "image": "screen_time-og_png-portrait-full.png",
+      "variation": "screen_time",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total and budget context are present. Values and chart content fit within the slot."
+    },
+    {
+      "image": "screen_time-og_png-portrait-half_horizontal.png",
+      "variation": "screen_time",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "compact-portrait-spacing",
+        "half-horizontal-balance"
+      ],
+      "assessment": "The daily usage total and budget context are present. Hours and minutes wrap in the narrow value cell. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "screen_time-og_png-portrait-half_vertical.png",
+      "variation": "screen_time",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "portrait-progress-track"
+      ],
+      "assessment": "The daily usage total and budget context are present. The progress track runs into the slot edge."
+    },
+    {
+      "image": "screen_time-og_png-portrait-quadrant.png",
+      "variation": "screen_time",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total and budget context are present. The compact summary fits above the title bar."
+    },
+    {
+      "image": "screen_time-og_bwry-landscape-full.png",
+      "variation": "screen_time",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total and budget context are present. Values and chart content fit within the slot."
+    },
+    {
+      "image": "screen_time-og_bwry-landscape-half_horizontal.png",
+      "variation": "screen_time",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The daily usage total and budget context are present. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "screen_time-og_bwry-landscape-half_vertical.png",
+      "variation": "screen_time",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total and budget context are present. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "screen_time-og_bwry-landscape-quadrant.png",
+      "variation": "screen_time",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total and budget context are present. The compact summary fits above the title bar."
+    },
+    {
+      "image": "screen_time-og_bwry-portrait-full.png",
+      "variation": "screen_time",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total and budget context are present. Values and chart content fit within the slot."
+    },
+    {
+      "image": "screen_time-og_bwry-portrait-half_horizontal.png",
+      "variation": "screen_time",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "compact-portrait-spacing",
+        "half-horizontal-balance"
+      ],
+      "assessment": "The daily usage total and budget context are present. Hours and minutes wrap in the narrow value cell. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "screen_time-og_bwry-portrait-half_vertical.png",
+      "variation": "screen_time",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "portrait-progress-track"
+      ],
+      "assessment": "The daily usage total and budget context are present. The progress track runs into the slot edge."
+    },
+    {
+      "image": "screen_time-og_bwry-portrait-quadrant.png",
+      "variation": "screen_time",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total and budget context are present. The compact summary fits above the title bar."
+    },
+    {
+      "image": "screen_time-v2-landscape-full.png",
+      "variation": "screen_time",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total and budget context are present. Values and chart content fit within the slot."
+    },
+    {
+      "image": "screen_time-v2-landscape-half_horizontal.png",
+      "variation": "screen_time",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The daily usage total and budget context are present. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "screen_time-v2-landscape-half_vertical.png",
+      "variation": "screen_time",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total and budget context are present. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "screen_time-v2-landscape-quadrant.png",
+      "variation": "screen_time",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total and budget context are present. The compact summary fits above the title bar."
+    },
+    {
+      "image": "screen_time-v2-portrait-full.png",
+      "variation": "screen_time",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total and budget context are present. Values and chart content fit within the slot."
+    },
+    {
+      "image": "screen_time-v2-portrait-half_horizontal.png",
+      "variation": "screen_time",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The daily usage total and budget context are present. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "screen_time-v2-portrait-half_vertical.png",
+      "variation": "screen_time",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total and budget context are present. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "screen_time-v2-portrait-quadrant.png",
+      "variation": "screen_time",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total and budget context are present. The compact summary fits above the title bar."
+    },
+    {
+      "image": "screen_time-frame-landscape-full.png",
+      "variation": "screen_time",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The daily usage total and budget context are present. Content occupies a narrow band of the large canvas."
+    },
+    {
+      "image": "screen_time-frame-landscape-half_horizontal.png",
+      "variation": "screen_time",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "half-horizontal-balance"
+      ],
+      "assessment": "The daily usage total and budget context are present. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "screen_time-frame-landscape-half_vertical.png",
+      "variation": "screen_time",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The daily usage total and budget context are present. The content block uses little of the active column height."
+    },
+    {
+      "image": "screen_time-frame-landscape-quadrant.png",
+      "variation": "screen_time",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The daily usage total and budget context are present. Type is small relative to the quadrant."
+    },
+    {
+      "image": "screen_time-frame-portrait-full.png",
+      "variation": "screen_time",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The daily usage total and budget context are present. Content occupies a narrow band of the large canvas."
+    },
+    {
+      "image": "screen_time-frame-portrait-half_horizontal.png",
+      "variation": "screen_time",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "half-horizontal-balance"
+      ],
+      "assessment": "The daily usage total and budget context are present. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "screen_time-frame-portrait-half_vertical.png",
+      "variation": "screen_time",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The daily usage total and budget context are present. The content block uses little of the active column height."
+    },
+    {
+      "image": "screen_time-frame-portrait-quadrant.png",
+      "variation": "screen_time",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The daily usage total and budget context are present. Type is small relative to the quadrant."
+    },
+    {
+      "image": "screen_time-dark-landscape-full.png",
+      "variation": "screen_time",
+      "device": "og_png",
+      "dark_mode": true,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total and budget context are present. Values, chart marks, and footer text are legible in dark mode."
+    },
+    {
+      "image": "screen_time_no_categories-og_png-landscape-full.png",
+      "variation": "screen_time_no_categories",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total remains available without category data. The unlocks chart replaces the category donut."
+    },
+    {
+      "image": "screen_time_no_categories-og_png-landscape-half_horizontal.png",
+      "variation": "screen_time_no_categories",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The daily usage total remains available without category data. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "screen_time_no_categories-og_png-landscape-half_vertical.png",
+      "variation": "screen_time_no_categories",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total remains available without category data. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "screen_time_no_categories-og_png-landscape-quadrant.png",
+      "variation": "screen_time_no_categories",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total remains available without category data. The compact summary fits above the title bar."
+    },
+    {
+      "image": "screen_time_no_categories-og_png-portrait-full.png",
+      "variation": "screen_time_no_categories",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total remains available without category data. The unlocks chart replaces the category donut."
+    },
+    {
+      "image": "screen_time_no_categories-og_png-portrait-half_horizontal.png",
+      "variation": "screen_time_no_categories",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "compact-portrait-spacing",
+        "half-horizontal-balance"
+      ],
+      "assessment": "The daily usage total remains available without category data. Hours and minutes wrap in the narrow value cell. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "screen_time_no_categories-og_png-portrait-half_vertical.png",
+      "variation": "screen_time_no_categories",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "portrait-progress-track"
+      ],
+      "assessment": "The daily usage total remains available without category data. The progress track runs into the slot edge."
+    },
+    {
+      "image": "screen_time_no_categories-og_png-portrait-quadrant.png",
+      "variation": "screen_time_no_categories",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total remains available without category data. The compact summary fits above the title bar."
+    },
+    {
+      "image": "screen_time_no_categories-og_bwry-landscape-full.png",
+      "variation": "screen_time_no_categories",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total remains available without category data. The unlocks chart replaces the category donut."
+    },
+    {
+      "image": "screen_time_no_categories-og_bwry-landscape-half_horizontal.png",
+      "variation": "screen_time_no_categories",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The daily usage total remains available without category data. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "screen_time_no_categories-og_bwry-landscape-half_vertical.png",
+      "variation": "screen_time_no_categories",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total remains available without category data. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "screen_time_no_categories-og_bwry-landscape-quadrant.png",
+      "variation": "screen_time_no_categories",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total remains available without category data. The compact summary fits above the title bar."
+    },
+    {
+      "image": "screen_time_no_categories-og_bwry-portrait-full.png",
+      "variation": "screen_time_no_categories",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total remains available without category data. The unlocks chart replaces the category donut."
+    },
+    {
+      "image": "screen_time_no_categories-og_bwry-portrait-half_horizontal.png",
+      "variation": "screen_time_no_categories",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "compact-portrait-spacing",
+        "half-horizontal-balance"
+      ],
+      "assessment": "The daily usage total remains available without category data. Hours and minutes wrap in the narrow value cell. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "screen_time_no_categories-og_bwry-portrait-half_vertical.png",
+      "variation": "screen_time_no_categories",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "portrait-progress-track"
+      ],
+      "assessment": "The daily usage total remains available without category data. The progress track runs into the slot edge."
+    },
+    {
+      "image": "screen_time_no_categories-og_bwry-portrait-quadrant.png",
+      "variation": "screen_time_no_categories",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total remains available without category data. The compact summary fits above the title bar."
+    },
+    {
+      "image": "screen_time_no_categories-v2-landscape-full.png",
+      "variation": "screen_time_no_categories",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total remains available without category data. The unlocks chart replaces the category donut."
+    },
+    {
+      "image": "screen_time_no_categories-v2-landscape-half_horizontal.png",
+      "variation": "screen_time_no_categories",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The daily usage total remains available without category data. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "screen_time_no_categories-v2-landscape-half_vertical.png",
+      "variation": "screen_time_no_categories",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total remains available without category data. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "screen_time_no_categories-v2-landscape-quadrant.png",
+      "variation": "screen_time_no_categories",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total remains available without category data. The compact summary fits above the title bar."
+    },
+    {
+      "image": "screen_time_no_categories-v2-portrait-full.png",
+      "variation": "screen_time_no_categories",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total remains available without category data. The unlocks chart replaces the category donut."
+    },
+    {
+      "image": "screen_time_no_categories-v2-portrait-half_horizontal.png",
+      "variation": "screen_time_no_categories",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance"
+      ],
+      "assessment": "The daily usage total remains available without category data. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "screen_time_no_categories-v2-portrait-half_vertical.png",
+      "variation": "screen_time_no_categories",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total remains available without category data. The trend sits below the metrics within the active column."
+    },
+    {
+      "image": "screen_time_no_categories-v2-portrait-quadrant.png",
+      "variation": "screen_time_no_categories",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total remains available without category data. The compact summary fits above the title bar."
+    },
+    {
+      "image": "screen_time_no_categories-frame-landscape-full.png",
+      "variation": "screen_time_no_categories",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The daily usage total remains available without category data. Content occupies a narrow band of the large canvas."
+    },
+    {
+      "image": "screen_time_no_categories-frame-landscape-half_horizontal.png",
+      "variation": "screen_time_no_categories",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "half-horizontal-balance"
+      ],
+      "assessment": "The daily usage total remains available without category data. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "screen_time_no_categories-frame-landscape-half_vertical.png",
+      "variation": "screen_time_no_categories",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The daily usage total remains available without category data. The content block uses little of the active column height."
+    },
+    {
+      "image": "screen_time_no_categories-frame-landscape-quadrant.png",
+      "variation": "screen_time_no_categories",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The daily usage total remains available without category data. Type is small relative to the quadrant."
+    },
+    {
+      "image": "screen_time_no_categories-frame-portrait-full.png",
+      "variation": "screen_time_no_categories",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The daily usage total remains available without category data. Content occupies a narrow band of the large canvas."
+    },
+    {
+      "image": "screen_time_no_categories-frame-portrait-half_horizontal.png",
+      "variation": "screen_time_no_categories",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "half-horizontal-balance"
+      ],
+      "assessment": "The daily usage total remains available without category data. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot."
+    },
+    {
+      "image": "screen_time_no_categories-frame-portrait-half_vertical.png",
+      "variation": "screen_time_no_categories",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The daily usage total remains available without category data. The content block uses little of the active column height."
+    },
+    {
+      "image": "screen_time_no_categories-frame-portrait-quadrant.png",
+      "variation": "screen_time_no_categories",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The daily usage total remains available without category data. Type is small relative to the quadrant."
+    },
+    {
+      "image": "screen_time_no_categories-dark-landscape-full.png",
+      "variation": "screen_time_no_categories",
+      "device": "og_png",
+      "dark_mode": true,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The daily usage total remains available without category data. Values, chart marks, and footer text are legible in dark mode."
+    },
+    {
+      "image": "over_budget-og_png-landscape-full.png",
+      "variation": "over_budget",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The 3h 55m usage total is present. The full view shows the 131% budget badge."
+    },
+    {
+      "image": "over_budget-og_png-landscape-half_horizontal.png",
+      "variation": "over_budget",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance",
+        "capped-percentage-copy"
+      ],
+      "assessment": "The 3h 55m usage total is present. The trend chart sits at the far right of the slot. The percentage copy caps at 100%."
+    },
+    {
+      "image": "over_budget-og_png-landscape-half_vertical.png",
+      "variation": "over_budget",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "capped-percentage-copy"
+      ],
+      "assessment": "The 3h 55m usage total is present. The percentage copy caps at 100%."
+    },
+    {
+      "image": "over_budget-og_png-landscape-quadrant.png",
+      "variation": "over_budget",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "The 3h 55m usage total is present. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "over_budget-og_png-portrait-full.png",
+      "variation": "over_budget",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The 3h 55m usage total is present. The full view shows the 131% budget badge."
+    },
+    {
+      "image": "over_budget-og_png-portrait-half_horizontal.png",
+      "variation": "over_budget",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "compact-portrait-spacing",
+        "half-horizontal-balance",
+        "capped-percentage-copy"
+      ],
+      "assessment": "The 3h 55m usage total is present. Hours and minutes wrap in the narrow value cell. The trend chart sits at the far right of the slot. The percentage copy caps at 100%."
+    },
+    {
+      "image": "over_budget-og_png-portrait-half_vertical.png",
+      "variation": "over_budget",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "compact-portrait-spacing",
+        "portrait-footer-date",
+        "capped-percentage-copy"
+      ],
+      "assessment": "The 3h 55m usage total is present. Hours and minutes wrap in the narrow value cell. The footer date is ellipsized. The percentage copy caps at 100%."
+    },
+    {
+      "image": "over_budget-og_png-portrait-quadrant.png",
+      "variation": "over_budget",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "The 3h 55m usage total is present. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "over_budget-og_bwry-landscape-full.png",
+      "variation": "over_budget",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The 3h 55m usage total is present. The full view shows the 131% budget badge."
+    },
+    {
+      "image": "over_budget-og_bwry-landscape-half_horizontal.png",
+      "variation": "over_budget",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance",
+        "capped-percentage-copy"
+      ],
+      "assessment": "The 3h 55m usage total is present. The trend chart sits at the far right of the slot. The percentage copy caps at 100%."
+    },
+    {
+      "image": "over_budget-og_bwry-landscape-half_vertical.png",
+      "variation": "over_budget",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "capped-percentage-copy"
+      ],
+      "assessment": "The 3h 55m usage total is present. The percentage copy caps at 100%."
+    },
+    {
+      "image": "over_budget-og_bwry-landscape-quadrant.png",
+      "variation": "over_budget",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "The 3h 55m usage total is present. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "over_budget-og_bwry-portrait-full.png",
+      "variation": "over_budget",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The 3h 55m usage total is present. The full view shows the 131% budget badge."
+    },
+    {
+      "image": "over_budget-og_bwry-portrait-half_horizontal.png",
+      "variation": "over_budget",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "compact-portrait-spacing",
+        "half-horizontal-balance",
+        "capped-percentage-copy"
+      ],
+      "assessment": "The 3h 55m usage total is present. Hours and minutes wrap in the narrow value cell. The trend chart sits at the far right of the slot. The percentage copy caps at 100%."
+    },
+    {
+      "image": "over_budget-og_bwry-portrait-half_vertical.png",
+      "variation": "over_budget",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "compact-portrait-spacing",
+        "portrait-footer-date",
+        "capped-percentage-copy"
+      ],
+      "assessment": "The 3h 55m usage total is present. Hours and minutes wrap in the narrow value cell. The footer date is ellipsized. The percentage copy caps at 100%."
+    },
+    {
+      "image": "over_budget-og_bwry-portrait-quadrant.png",
+      "variation": "over_budget",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "The 3h 55m usage total is present. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "over_budget-v2-landscape-full.png",
+      "variation": "over_budget",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The 3h 55m usage total is present. The full view shows the 131% budget badge."
+    },
+    {
+      "image": "over_budget-v2-landscape-half_horizontal.png",
+      "variation": "over_budget",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance",
+        "capped-percentage-copy"
+      ],
+      "assessment": "The 3h 55m usage total is present. The trend chart sits at the far right of the slot. The percentage copy caps at 100%."
+    },
+    {
+      "image": "over_budget-v2-landscape-half_vertical.png",
+      "variation": "over_budget",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "capped-percentage-copy"
+      ],
+      "assessment": "The 3h 55m usage total is present. The percentage copy caps at 100%."
+    },
+    {
+      "image": "over_budget-v2-landscape-quadrant.png",
+      "variation": "over_budget",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "The 3h 55m usage total is present. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "over_budget-v2-portrait-full.png",
+      "variation": "over_budget",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The 3h 55m usage total is present. The full view shows the 131% budget badge."
+    },
+    {
+      "image": "over_budget-v2-portrait-half_horizontal.png",
+      "variation": "over_budget",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "half-horizontal-balance",
+        "capped-percentage-copy"
+      ],
+      "assessment": "The 3h 55m usage total is present. The trend chart sits at the far right of the slot. The percentage copy caps at 100%."
+    },
+    {
+      "image": "over_budget-v2-portrait-half_vertical.png",
+      "variation": "over_budget",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "capped-percentage-copy"
+      ],
+      "assessment": "The 3h 55m usage total is present. The percentage copy caps at 100%."
+    },
+    {
+      "image": "over_budget-v2-portrait-quadrant.png",
+      "variation": "over_budget",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "The 3h 55m usage total is present. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "over_budget-frame-landscape-full.png",
+      "variation": "over_budget",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The 3h 55m usage total is present. Content occupies a narrow band of the large canvas."
+    },
+    {
+      "image": "over_budget-frame-landscape-half_horizontal.png",
+      "variation": "over_budget",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "half-horizontal-balance",
+        "capped-percentage-copy"
+      ],
+      "assessment": "The 3h 55m usage total is present. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot. The percentage copy caps at 100%."
+    },
+    {
+      "image": "over_budget-frame-landscape-half_vertical.png",
+      "variation": "over_budget",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "capped-percentage-copy"
+      ],
+      "assessment": "The 3h 55m usage total is present. The content block uses little of the active column height. The percentage copy caps at 100%."
+    },
+    {
+      "image": "over_budget-frame-landscape-quadrant.png",
+      "variation": "over_budget",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "The 3h 55m usage total is present. Type is small relative to the quadrant. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "over_budget-frame-portrait-full.png",
+      "variation": "over_budget",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale"
+      ],
+      "assessment": "The 3h 55m usage total is present. Content occupies a narrow band of the large canvas."
+    },
+    {
+      "image": "over_budget-frame-portrait-half_horizontal.png",
+      "variation": "over_budget",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "half-horizontal-balance",
+        "capped-percentage-copy"
+      ],
+      "assessment": "The 3h 55m usage total is present. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot. The percentage copy caps at 100%."
+    },
+    {
+      "image": "over_budget-frame-portrait-half_vertical.png",
+      "variation": "over_budget",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "capped-percentage-copy"
+      ],
+      "assessment": "The 3h 55m usage total is present. The content block uses little of the active column height. The percentage copy caps at 100%."
+    },
+    {
+      "image": "over_budget-frame-portrait-quadrant.png",
+      "variation": "over_budget",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "The 3h 55m usage total is present. Type is small relative to the quadrant. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "over_budget-dark-landscape-full.png",
+      "variation": "over_budget",
+      "device": "og_png",
+      "dark_mode": true,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "pass",
+      "issue_ids": [],
+      "assessment": "The 3h 55m usage total is present. Values, chart marks, and footer text are legible in dark mode."
+    },
+    {
+      "image": "sparse-og_png-landscape-full.png",
+      "variation": "sparse",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. The percentage copy caps at 100%."
+    },
+    {
+      "image": "sparse-og_png-landscape-half_horizontal.png",
+      "variation": "sparse",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. The percentage copy caps at 100%."
+    },
+    {
+      "image": "sparse-og_png-landscape-half_vertical.png",
+      "variation": "sparse",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. The percentage copy caps at 100%."
+    },
+    {
+      "image": "sparse-og_png-landscape-quadrant.png",
+      "variation": "sparse",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "sparse-og_png-portrait-full.png",
+      "variation": "sparse",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. The percentage copy caps at 100%. Daily Progress and Screen Categories stack with the full progress labels visible."
+    },
+    {
+      "image": "sparse-og_png-portrait-half_horizontal.png",
+      "variation": "sparse",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. The percentage copy caps at 100%."
+    },
+    {
+      "image": "sparse-og_png-portrait-half_vertical.png",
+      "variation": "sparse",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "compact-portrait-spacing",
+        "portrait-footer-date",
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. Hours and minutes wrap in the narrow value cell. The footer date is ellipsized. The percentage copy caps at 100%."
+    },
+    {
+      "image": "sparse-og_png-portrait-quadrant.png",
+      "variation": "sparse",
+      "device": "og_png",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "sparse-og_bwry-landscape-full.png",
+      "variation": "sparse",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. The percentage copy caps at 100%."
+    },
+    {
+      "image": "sparse-og_bwry-landscape-half_horizontal.png",
+      "variation": "sparse",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. The percentage copy caps at 100%."
+    },
+    {
+      "image": "sparse-og_bwry-landscape-half_vertical.png",
+      "variation": "sparse",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. The percentage copy caps at 100%."
+    },
+    {
+      "image": "sparse-og_bwry-landscape-quadrant.png",
+      "variation": "sparse",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "sparse-og_bwry-portrait-full.png",
+      "variation": "sparse",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. The percentage copy caps at 100%. Daily Progress and Screen Categories stack with the full progress labels visible."
+    },
+    {
+      "image": "sparse-og_bwry-portrait-half_horizontal.png",
+      "variation": "sparse",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. The percentage copy caps at 100%."
+    },
+    {
+      "image": "sparse-og_bwry-portrait-half_vertical.png",
+      "variation": "sparse",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "compact-portrait-spacing",
+        "portrait-footer-date",
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. Hours and minutes wrap in the narrow value cell. The footer date is ellipsized. The percentage copy caps at 100%."
+    },
+    {
+      "image": "sparse-og_bwry-portrait-quadrant.png",
+      "variation": "sparse",
+      "device": "og_bwry",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "sparse-v2-landscape-full.png",
+      "variation": "sparse",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. The percentage copy caps at 100%."
+    },
+    {
+      "image": "sparse-v2-landscape-half_horizontal.png",
+      "variation": "sparse",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. The percentage copy caps at 100%."
+    },
+    {
+      "image": "sparse-v2-landscape-half_vertical.png",
+      "variation": "sparse",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. The percentage copy caps at 100%."
+    },
+    {
+      "image": "sparse-v2-landscape-quadrant.png",
+      "variation": "sparse",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "sparse-v2-portrait-full.png",
+      "variation": "sparse",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. The percentage copy caps at 100%. Daily Progress and Screen Categories stack with the full progress labels visible."
+    },
+    {
+      "image": "sparse-v2-portrait-half_horizontal.png",
+      "variation": "sparse",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. The percentage copy caps at 100%."
+    },
+    {
+      "image": "sparse-v2-portrait-half_vertical.png",
+      "variation": "sparse",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. The percentage copy caps at 100%."
+    },
+    {
+      "image": "sparse-v2-portrait-quadrant.png",
+      "variation": "sparse",
+      "device": "v2",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "sparse-frame-landscape-full.png",
+      "variation": "sparse",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. Content occupies a narrow band of the large canvas. The percentage copy caps at 100%."
+    },
+    {
+      "image": "sparse-frame-landscape-half_horizontal.png",
+      "variation": "sparse",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. Small type leaves most of the active strip empty. The percentage copy caps at 100%."
+    },
+    {
+      "image": "sparse-frame-landscape-half_vertical.png",
+      "variation": "sparse",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. The content block uses little of the active column height. The percentage copy caps at 100%."
+    },
+    {
+      "image": "sparse-frame-landscape-quadrant.png",
+      "variation": "sparse",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "landscape",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. Type is small relative to the quadrant. Four equally sized cells compete for attention."
+    },
+    {
+      "image": "sparse-frame-portrait-full.png",
+      "variation": "sparse",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "full",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. Content occupies a narrow band of the large canvas. The percentage copy caps at 100%. Daily Progress and Screen Categories stack with the full progress labels visible."
+    },
+    {
+      "image": "sparse-frame-portrait-half_horizontal.png",
+      "variation": "sparse",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_horizontal",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. Small type leaves most of the active strip empty. The percentage copy caps at 100%."
+    },
+    {
+      "image": "sparse-frame-portrait-half_vertical.png",
+      "variation": "sparse",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "half_vertical",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "capped-percentage-copy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. The content block uses little of the active column height. The percentage copy caps at 100%."
+    },
+    {
+      "image": "sparse-frame-portrait-quadrant.png",
+      "variation": "sparse",
+      "device": "frame",
+      "dark_mode": false,
+      "orientation": "portrait",
+      "view": "quadrant",
+      "status": "warning",
+      "issue_ids": [
+        "frame-scale",
+        "combined-quadrant-hierarchy"
+      ],
+      "assessment": "The single-day steps and screen-time readings are present. Type is small relative to the quadrant. Four equally sized cells compete for attention."
+    }
+  ]
+}
