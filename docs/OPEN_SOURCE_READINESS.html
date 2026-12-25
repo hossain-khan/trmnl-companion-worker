@@ -142,9 +142,9 @@ input{margin-left:0}
 <section id="before-offering-self-hosting"><h2>Before offering self-hosting</h2><div class="meter" hidden><progress aria-label="Before offering self-hosting"></progress><output aria-live="polite"></output></div>
 <p>Each operator needs their own Cloudflare account, Worker, D1 database, HTTPS address, secrets and TRMNL plugin. The <a href="https://docs.trmnl.com/go/plugin-marketplace/plugin-creation">TRMNL plugin creation guide</a> lists Developer Edition as a prerequisite. This is a constraint on independent deployment.</p>
 <ul class="task-list">
-<li><label><input type="checkbox"><span><strong>Provide a configuration template.</strong> Use placeholders for Worker names and D1 IDs in the example. Explain how to create the database and apply migrations. Keep the official deployment working.</span></label></li>
-<li><label><input type="checkbox"><span><strong>Remove assumptions about the official host.</strong> Configure page metadata in <code>src/routes/healthcheck.ts</code> and point <code>scripts/smoke.mjs</code> at the operator's URL. Confirm a self-hosted smoke test contacts only that instance.</span></label></li>
-<li><label><input type="checkbox"><span><strong>Document independent credentials.</strong> In <code>docs/SELF_HOSTING.md</code>, show how to register a plugin, configure callback URLs and generate fresh session and encryption keys. Never distribute official credentials.</span></label></li>
+<li><label><input type="checkbox" checked><span><strong>Provide a configuration template.</strong> <code>wrangler.self-hosted.example.json</code> defines the Worker and D1 binding. All three migrations and a Wrangler dry run passed locally.</span></label></li>
+<li><label><input type="checkbox" checked><span><strong>Use the instance origin.</strong> <code>PUBLIC_ORIGIN</code> controls metadata and pairing links. Local smoke checks passed and offline tests verified target selection. Validate the real deployment separately.</span></label></li>
+<li><label><input type="checkbox" checked><span><strong>Document independent credentials.</strong> <code>docs/SELF_HOSTING.md</code> covers plugin registration, callback URLs, fresh keys, deployment and upgrades.</span></label></li>
 <li><label><input type="checkbox"><span><strong>Verify Android consent.</strong> Keep the official server as the default. Show the exact custom HTTPS origin and get approval before sending a code or data. Bind credentials to that origin and require fresh pairing when switching.</span></label></li>
 <li><label><input type="checkbox"><span><strong>Test a clean deployment.</strong> Use a separate account and synthetic data. Install, pair, sync both sources, render the dashboard, revoke the phone and test deletion. Confirm the official Worker receives no requests or data from this flow.</span></label></li>
 </ul>
@@ -179,9 +179,10 @@ input{margin-left:0}
 </section>
 <section id="maintenance"><h2>Maintenance</h2><div class="meter" hidden><progress aria-label="Maintenance"></progress><output aria-live="polite"></output></div>
 <ul class="task-list">
-<li><label><input type="checkbox"><span>Add <code>SECURITY.md</code> and a private reporting channel so users can report sensitive issues without posting them publicly.</span></label></li>
-<li><label><input type="checkbox"><span>Enable dependency alerts and document the contribution review process.</span></label></li>
-<li><label><input type="checkbox"><span>Publish Worker upgrade steps, migration instructions and compatible Android versions.</span></label></li>
+<li><label><input type="checkbox" checked><span>Publish private reporting instructions in <code>SECURITY.md</code>. Verify mailbox delivery separately.</span></label></li>
+<li><label><input type="checkbox" checked><span>Document the contribution review process in <code>CONTRIBUTING.md</code> and add issue and pull request templates.</span></label></li>
+<li><label><input type="checkbox"><span>Enable Dependabot alerts in the repository settings. GitHub reported alerts disabled during this review.</span></label></li>
+<li><label><input type="checkbox"><span>Publish a tested Android compatibility matrix after device validation.</span></label></li>
 </ul>
 <p><strong>Review limits.</strong> This checklist reflects repository inspection and the deployment guide. Public content, redistribution rights, production settings, Android source and independent deployment still need review.</p>
 </section>

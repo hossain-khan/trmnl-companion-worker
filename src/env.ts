@@ -3,6 +3,7 @@ import type { JWTVerifyGetKey } from "jose";
 export interface Env {
   DB: D1Database;
   ENVIRONMENT: string;
+  PUBLIC_ORIGIN?: string;
   TRMNL_BASE_URL: string;
   APP_SCHEME: string;
   RETENTION_DAYS: string;
@@ -37,6 +38,17 @@ export type AppContextEnv = {
   Bindings: Env;
   Variables: AppVariables;
 };
+
+/** Public links may use a custom domain even when the request came through an alias. */
+export function getPublicOrigin(env: Env, requestUrl: string): string {
+  if (env.PUBLIC_ORIGIN === undefined) return new URL(requestUrl).origin;
+
+  const url = new URL(env.PUBLIC_ORIGIN);
+  if (url.protocol !== "https:" || url.href !== `${url.origin}/`) {
+    throw new Error("PUBLIC_ORIGIN must be an HTTPS origin without credentials, path, query or fragment");
+  }
+  return url.origin;
+}
 
 export function getRetentionDays(env: Env): number {
   const parsed = Number.parseInt(env.RETENTION_DAYS, 10);

@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "my-companion",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-04-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false }
+  },
+  "triggers": { "crons": ["0 4 * * *"] },
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  "assets": { "directory": "./public" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "my-companion-db",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "production",
+    "PUBLIC_ORIGIN": "https://my-companion.example",
+    "TRMNL_BASE_URL": "https://trmnl.com",
+    "APP_SCHEME": "trmnlcompanion",
+    "RETENTION_DAYS": "30",
+    "PAIR_CODE_TTL_SECONDS": "600"
+  }
+}

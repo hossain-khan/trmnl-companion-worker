@@ -3,6 +3,8 @@ node_modules/
 
 # Cloudflare Wrangler
 .wrangler/
+/wrangler.self-hosted.json
+/.self-hosted.secrets.json
 .dev.vars
 .dev.vars.*
 !.dev.vars.example

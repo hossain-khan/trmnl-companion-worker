@@ -1,7 +1,8 @@
 import { Hono } from "hono";
 import { getCookie } from "hono/cookie";
 import pkg from "../../package.json";
-import type { AppContextEnv, AppRuntimeDeps } from "../env.js";
+import { getPublicOrigin, type AppContextEnv, type AppRuntimeDeps } from "../env.js";
+import { escapeHtml } from "../lib/http.js";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "../lib/crypto.js";
 import { COMPANION_FAVICON_SVG, ICONS, TRMNL_THEME_CSS, WORKS_WITH_TRMNL_BADGE_HTML } from "../portal/theme.js";
 
@@ -43,15 +44,14 @@ const APP_FLOW_STEPS = [
   },
 ] as const;
 
-const SITE_ORIGIN = "https://companion.trmnl.us";
-const OG_IMAGE_URL = `${SITE_ORIGIN}/assets/og-banner.jpg`;
-
 function renderSeoHead(params: {
+  origin: string;
   title: string;
   description: string;
   canonicalPath: string;
 }): string {
-  const canonicalUrl = `${SITE_ORIGIN}${params.canonicalPath}`;
+  const canonicalUrl = escapeHtml(`${params.origin}${params.canonicalPath}`);
+  const imageUrl = escapeHtml(`${params.origin}/assets/og-banner.jpg`);
   return `<meta name="description" content="${params.description}">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#F2EFE9" media="(prefers-color-scheme: light)">
@@ -62,7 +62,7 @@ function renderSeoHead(params: {
   <meta property="og:title" content="${params.title}">
   <meta property="og:description" content="${params.description}">
   <meta property="og:url" content="${canonicalUrl}">
-  <meta property="og:image" content="${OG_IMAGE_URL}">
+  <meta property="og:image" content="${imageUrl}">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
@@ -70,7 +70,7 @@ function renderSeoHead(params: {
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${params.title}">
   <meta name="twitter:description" content="${params.description}">
-  <meta name="twitter:image" content="${OG_IMAGE_URL}">
+  <meta name="twitter:image" content="${imageUrl}">
   <meta name="twitter:image:alt" content="TRMNL Companion - Privacy-first Health Connect and Screen Time sync for your e-paper display">`;
 }
 
@@ -116,6 +116,7 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title>TRMNL Companion - Daily Wellbeing on E-Paper</title>
   ${renderSeoHead({
+    origin: getPublicOrigin(c.env, c.req.url),
     title: "TRMNL Companion - Daily Wellbeing on E-Paper",
     description:
       "Sync opt-in Health Connect and Android Screen Time summaries from your phone to your TRMNL e-paper display. Zero ads, zero tracking, rolling 30-day retention.",
@@ -296,6 +297,7 @@ export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppCont
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title>TRMNL Companion - Documentation</title>
   ${renderSeoHead({
+    origin: getPublicOrigin(c.env, c.req.url),
     title: "TRMNL Companion - Setup &amp; Privacy Guide",
     description:
       "Learn how to pair the TRMNL Companion Android app with your TRMNL e-paper display, review what is synced, and manage your privacy controls.",

@@ -1,5 +1,7 @@
 # Deployment & Operations Guide
 
+This guide describes the official service. For an independent deployment, follow [Self-hosting](SELF_HOSTING.md) with a separate Wrangler config, database and plugin.
+
 This guide covers provisioning Cloudflare D1, connecting GitHub for auto-deployments via **Cloudflare Workers Builds**, managing secrets, and wiring the plugin URLs in the TRMNL Developer Portal.
 
 ---

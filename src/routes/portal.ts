@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { getPairCodeTtlSeconds, type AppContextEnv, type AppRuntimeDeps } from "../env.js";
+import { getPairCodeTtlSeconds, getPublicOrigin, type AppContextEnv, type AppRuntimeDeps } from "../env.js";
 import { generatePairCode, sha256Hex } from "../lib/crypto.js";
 import { readTextWithLimit } from "../lib/http.js";
 import { buildPairUri, renderQrSvg } from "../lib/qr.js";
@@ -126,6 +126,7 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
 
   router.post("/pair-code", async (c) => {
     const accountId = c.get("accountId")!;
+    const origin = getPublicOrigin(c.env, c.req.url);
     const ttlSeconds = getPairCodeTtlSeconds(c.env);
     const { raw, formatted } = generatePairCode();
     const codeHash = await sha256Hex(raw);
@@ -139,7 +140,6 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
     ]);
     if (!account) return c.text("Account not found", 404);
 
-    const origin = new URL(c.req.url).origin;
     const pairUri = buildPairUri({
       scheme: c.env.APP_SCHEME,
       formattedCode: formatted,

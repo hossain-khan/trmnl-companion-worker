@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Documented independent Worker deployments, upgrades and verification with a separate Wrangler template and contribution guides.
+- Added optional `PUBLIC_ORIGIN` for instance page metadata and Android pairing links. Smoke checks now use the local self-hosted configuration when no explicit target is supplied.
 - Adopted the Apache License 2.0 for the Worker source code.
 
 ### Changed
