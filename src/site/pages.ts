@@ -20,7 +20,7 @@ const APP_FLOW_STEPS = [
 
 function seo(origin: string, path: string, title: string, description: string): string {
   const url = escapeHtml(origin + path);
-  const image = escapeHtml(origin + "/assets/og-dashboard.jpg");
+  const image = escapeHtml(origin + "/assets/og-dashboard-white-frame.jpg");
   return `<meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="TRMNL Companion">

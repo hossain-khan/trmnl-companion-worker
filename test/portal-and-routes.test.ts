@@ -25,7 +25,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(homeHtml).toContain("Your data, at a glance.");
     expect(homeHtml).not.toContain("One dashboard, every TRMNL layout.");
     expect(homeHtml).toContain('property="og:image"');
-    expect(homeHtml).toContain("https://companion.trmnl.us/assets/og-dashboard.jpg");
+    expect(homeHtml).toContain("https://companion.trmnl.us/assets/og-dashboard-white-frame.jpg");
     expect(homeHtml).toContain('name="twitter:card" content="summary_large_image"');
     expect(homeHtml).toContain('rel="canonical" href="https://companion.trmnl.us/"');
     expect(homeHtml).not.toContain("—");
@@ -89,8 +89,8 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
       const html = await res.text();
       expect(html).toContain(`rel="canonical" href="${origin}${path}"`);
       expect(html).toContain(`property="og:url" content="${origin}${path}"`);
-      expect(html).toContain(`property="og:image" content="${origin}/assets/og-dashboard.jpg"`);
-      expect(html).toContain(`name="twitter:image" content="${origin}/assets/og-dashboard.jpg"`);
+      expect(html).toContain(`property="og:image" content="${origin}/assets/og-dashboard-white-frame.jpg"`);
+      expect(html).toContain(`name="twitter:image" content="${origin}/assets/og-dashboard-white-frame.jpg"`);
       expect(html).not.toContain("companion.trmnl.us");
     }
 

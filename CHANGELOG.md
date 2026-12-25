@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Updated the homepage and setup guide social preview to show the combined dashboard in a white TRMNL device frame.
+
 ## [0.7.0] - 2026-12-25
 
 ### Changed
