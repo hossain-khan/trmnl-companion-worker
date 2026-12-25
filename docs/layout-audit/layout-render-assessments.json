@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "title": "TRMNL Companion - Layout Render Audit",
-  "subtitle": "Framework 3.4 visual review of 560 current OG, OG Color, TRMNL X, Frame, and dark-mode screenshots across 17 scenarios.",
+  "subtitle": "Framework 3.4 review of 424 OG, OG Color, TRMNL X, and dark-mode screenshots across 17 scenarios. The 136 Frame screenshots were regenerated, with prior Frame assessments retained.",
   "updated_at": "2026-12-25",
-  "audited_commit": "0b8c389",
+  "audited_commit": "03b9852 (with local dashboard changes)",
   "variations": [
     "empty",
     "combined",
@@ -3458,7 +3458,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps are the primary value and health details fit the slot. Primary and supporting information fit in the full view."
+      "assessment": "Step and sleep goals, four sleep stages, the weekly step bars, and the activity line fit without clipping."
     },
     {
       "image": "health-og_png-landscape-half_horizontal.png",
@@ -3469,7 +3469,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps fits on one line and is centered alongside the wider trend chart."
+      "assessment": "Steps and sleep sit side by side in the shallow slot with the Health Connect footer visible."
     },
     {
       "image": "health-og_png-landscape-half_vertical.png",
@@ -3480,7 +3480,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps and inset progress track fit in the vertical column above the trend. The short footer date is fully visible."
+      "assessment": "Step and sleep totals sit above four labeled sleep-stage bars. The short Health footer fits."
     },
     {
       "image": "health-og_png-landscape-quadrant.png",
@@ -3491,7 +3491,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps are the primary value and health details fit the slot. The compact content fits above the footer."
+      "assessment": "Steps and sleep fit side by side above the compact Health footer."
     },
     {
       "image": "health-og_png-portrait-full.png",
@@ -3502,7 +3502,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps are the primary value and health details fit the slot. The full view stacks its main sections within the frame."
+      "assessment": "Step and sleep goals, four sleep stages, the weekly step bars, and the activity line fit without clipping."
     },
     {
       "image": "health-og_png-portrait-half_horizontal.png",
@@ -3513,7 +3513,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps fits on one line and is centered alongside the wider trend chart."
+      "assessment": "Steps and sleep sit side by side in the shallow slot with the Health Connect footer visible."
     },
     {
       "image": "health-og_png-portrait-half_vertical.png",
@@ -3524,7 +3524,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps and inset progress track fit in the vertical column above the trend. The short footer date is fully visible."
+      "assessment": "Step and sleep totals sit above four labeled sleep-stage bars. The short Health footer fits."
     },
     {
       "image": "health-og_png-portrait-quadrant.png",
@@ -3535,7 +3535,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps are the primary value and health details fit the slot. The compact content fits above the footer."
+      "assessment": "Steps and sleep fit side by side above the compact Health footer."
     },
     {
       "image": "health-og_bwry-landscape-full.png",
@@ -3546,7 +3546,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps are the primary value and health details fit the slot. Primary and supporting information fit in the full view."
+      "assessment": "Step and sleep goals, four sleep stages, the weekly step bars, and the activity line fit without clipping."
     },
     {
       "image": "health-og_bwry-landscape-half_horizontal.png",
@@ -3557,7 +3557,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps fits on one line and is centered alongside the wider trend chart."
+      "assessment": "Steps and sleep sit side by side in the shallow slot with the Health Connect footer visible."
     },
     {
       "image": "health-og_bwry-landscape-half_vertical.png",
@@ -3568,7 +3568,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps and inset progress track fit in the vertical column above the trend. The short footer date is fully visible."
+      "assessment": "Step and sleep totals sit above four labeled sleep-stage bars. The short Health footer fits."
     },
     {
       "image": "health-og_bwry-landscape-quadrant.png",
@@ -3579,7 +3579,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps are the primary value and health details fit the slot. The compact content fits above the footer."
+      "assessment": "Steps and sleep fit side by side above the compact Health footer."
     },
     {
       "image": "health-og_bwry-portrait-full.png",
@@ -3590,7 +3590,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps are the primary value and health details fit the slot. The full view stacks its main sections within the frame."
+      "assessment": "Step and sleep goals, four sleep stages, the weekly step bars, and the activity line fit without clipping."
     },
     {
       "image": "health-og_bwry-portrait-half_horizontal.png",
@@ -3601,7 +3601,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps fits on one line and is centered alongside the wider trend chart."
+      "assessment": "Steps and sleep sit side by side in the shallow slot with the Health Connect footer visible."
     },
     {
       "image": "health-og_bwry-portrait-half_vertical.png",
@@ -3612,7 +3612,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps and inset progress track fit in the vertical column above the trend. The short footer date is fully visible."
+      "assessment": "Step and sleep totals sit above four labeled sleep-stage bars. The short Health footer fits."
     },
     {
       "image": "health-og_bwry-portrait-quadrant.png",
@@ -3623,7 +3623,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps are the primary value and health details fit the slot. The compact content fits above the footer."
+      "assessment": "Steps and sleep fit side by side above the compact Health footer."
     },
     {
       "image": "health-v2-landscape-full.png",
@@ -3634,7 +3634,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps are the primary value and health details fit the slot. Primary and supporting information fit in the full view."
+      "assessment": "Step and sleep goals, four sleep stages, the weekly step bars, and the activity line fit without clipping."
     },
     {
       "image": "health-v2-landscape-half_horizontal.png",
@@ -3645,7 +3645,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps fits on one line and is centered alongside the wider trend chart."
+      "assessment": "Steps and sleep sit side by side in the shallow slot with the Health Connect footer visible."
     },
     {
       "image": "health-v2-landscape-half_vertical.png",
@@ -3656,7 +3656,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps and inset progress track fit in the vertical column above the trend. The short footer date is fully visible."
+      "assessment": "Step and sleep totals sit above four labeled sleep-stage bars. The short Health footer fits."
     },
     {
       "image": "health-v2-landscape-quadrant.png",
@@ -3667,7 +3667,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps are the primary value and health details fit the slot. The compact content fits above the footer."
+      "assessment": "Steps and sleep fit side by side above the compact Health footer."
     },
     {
       "image": "health-v2-portrait-full.png",
@@ -3678,7 +3678,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps are the primary value and health details fit the slot. The full view stacks its main sections within the frame."
+      "assessment": "Step and sleep goals, four sleep stages, the weekly step bars, and the activity line fit without clipping."
     },
     {
       "image": "health-v2-portrait-half_horizontal.png",
@@ -3689,7 +3689,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps fits on one line and is centered alongside the wider trend chart."
+      "assessment": "Steps and sleep sit side by side in the shallow slot with the Health Connect footer visible."
     },
     {
       "image": "health-v2-portrait-half_vertical.png",
@@ -3700,7 +3700,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps and inset progress track fit in the vertical column above the trend. The short footer date is fully visible."
+      "assessment": "Step and sleep totals sit above four labeled sleep-stage bars. The short Health footer fits."
     },
     {
       "image": "health-v2-portrait-quadrant.png",
@@ -3711,7 +3711,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps are the primary value and health details fit the slot. The compact content fits above the footer."
+      "assessment": "Steps and sleep fit side by side above the compact Health footer."
     },
     {
       "image": "health-frame-landscape-full.png",
@@ -3826,7 +3826,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps are the primary value and health details fit the slot. Values and labels remain readable in dark mode."
+      "assessment": "Step and sleep goals, four sleep stages, the weekly step bars, and the activity line fit without clipping. Labels, values, and bars remain legible with inverted colors."
     },
     {
       "image": "health_no_sleep_stages-og_png-landscape-full.png",
@@ -3837,7 +3837,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. Primary and supporting information fit in the full view."
+      "assessment": "Step and sleep goals stay visible above the wider weekly steps panel when sleep stages are unavailable."
     },
     {
       "image": "health_no_sleep_stages-og_png-landscape-half_horizontal.png",
@@ -3848,7 +3848,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps fits on one line and is centered alongside the wider trend chart."
+      "assessment": "Steps and total sleep remain visible even without stage data."
     },
     {
       "image": "health_no_sleep_stages-og_png-landscape-half_vertical.png",
@@ -3859,7 +3859,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps and inset progress track fit in the vertical column above the trend. The short footer date is fully visible."
+      "assessment": "Resting heart rate and distance appear beneath steps and sleep in place of the stage breakdown."
     },
     {
       "image": "health_no_sleep_stages-og_png-landscape-quadrant.png",
@@ -3870,7 +3870,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. The compact content fits above the footer."
+      "assessment": "The two primary values remain readable without relying on sleep-stage data."
     },
     {
       "image": "health_no_sleep_stages-og_png-portrait-full.png",
@@ -3881,7 +3881,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. The full view stacks its main sections within the frame."
+      "assessment": "Step and sleep goals stay visible above the wider weekly steps panel when sleep stages are unavailable."
     },
     {
       "image": "health_no_sleep_stages-og_png-portrait-half_horizontal.png",
@@ -3892,7 +3892,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps fits on one line and is centered alongside the wider trend chart."
+      "assessment": "Steps and total sleep remain visible even without stage data."
     },
     {
       "image": "health_no_sleep_stages-og_png-portrait-half_vertical.png",
@@ -3903,7 +3903,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps and inset progress track fit in the vertical column above the trend. The short footer date is fully visible."
+      "assessment": "Resting heart rate and distance appear beneath steps and sleep in place of the stage breakdown."
     },
     {
       "image": "health_no_sleep_stages-og_png-portrait-quadrant.png",
@@ -3914,7 +3914,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. The compact content fits above the footer."
+      "assessment": "The two primary values remain readable without relying on sleep-stage data."
     },
     {
       "image": "health_no_sleep_stages-og_bwry-landscape-full.png",
@@ -3925,7 +3925,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. Primary and supporting information fit in the full view."
+      "assessment": "Step and sleep goals stay visible above the wider weekly steps panel when sleep stages are unavailable."
     },
     {
       "image": "health_no_sleep_stages-og_bwry-landscape-half_horizontal.png",
@@ -3936,7 +3936,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps fits on one line and is centered alongside the wider trend chart."
+      "assessment": "Steps and total sleep remain visible even without stage data."
     },
     {
       "image": "health_no_sleep_stages-og_bwry-landscape-half_vertical.png",
@@ -3947,7 +3947,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps and inset progress track fit in the vertical column above the trend. The short footer date is fully visible."
+      "assessment": "Resting heart rate and distance appear beneath steps and sleep in place of the stage breakdown."
     },
     {
       "image": "health_no_sleep_stages-og_bwry-landscape-quadrant.png",
@@ -3958,7 +3958,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. The compact content fits above the footer."
+      "assessment": "The two primary values remain readable without relying on sleep-stage data."
     },
     {
       "image": "health_no_sleep_stages-og_bwry-portrait-full.png",
@@ -3969,7 +3969,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. The full view stacks its main sections within the frame."
+      "assessment": "Step and sleep goals stay visible above the wider weekly steps panel when sleep stages are unavailable."
     },
     {
       "image": "health_no_sleep_stages-og_bwry-portrait-half_horizontal.png",
@@ -3980,7 +3980,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps fits on one line and is centered alongside the wider trend chart."
+      "assessment": "Steps and total sleep remain visible even without stage data."
     },
     {
       "image": "health_no_sleep_stages-og_bwry-portrait-half_vertical.png",
@@ -3991,7 +3991,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps and inset progress track fit in the vertical column above the trend. The short footer date is fully visible."
+      "assessment": "Resting heart rate and distance appear beneath steps and sleep in place of the stage breakdown."
     },
     {
       "image": "health_no_sleep_stages-og_bwry-portrait-quadrant.png",
@@ -4002,7 +4002,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. The compact content fits above the footer."
+      "assessment": "The two primary values remain readable without relying on sleep-stage data."
     },
     {
       "image": "health_no_sleep_stages-v2-landscape-full.png",
@@ -4013,7 +4013,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. Primary and supporting information fit in the full view."
+      "assessment": "Step and sleep goals stay visible above the wider weekly steps panel when sleep stages are unavailable."
     },
     {
       "image": "health_no_sleep_stages-v2-landscape-half_horizontal.png",
@@ -4024,7 +4024,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps fits on one line and is centered alongside the wider trend chart."
+      "assessment": "Steps and total sleep remain visible even without stage data."
     },
     {
       "image": "health_no_sleep_stages-v2-landscape-half_vertical.png",
@@ -4035,7 +4035,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps and inset progress track fit in the vertical column above the trend. The short footer date is fully visible."
+      "assessment": "Resting heart rate and distance appear beneath steps and sleep in place of the stage breakdown."
     },
     {
       "image": "health_no_sleep_stages-v2-landscape-quadrant.png",
@@ -4046,7 +4046,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. The compact content fits above the footer."
+      "assessment": "The two primary values remain readable without relying on sleep-stage data."
     },
     {
       "image": "health_no_sleep_stages-v2-portrait-full.png",
@@ -4057,7 +4057,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. The full view stacks its main sections within the frame."
+      "assessment": "Step and sleep goals stay visible above the wider weekly steps panel when sleep stages are unavailable."
     },
     {
       "image": "health_no_sleep_stages-v2-portrait-half_horizontal.png",
@@ -4068,7 +4068,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps fits on one line and is centered alongside the wider trend chart."
+      "assessment": "Steps and total sleep remain visible even without stage data."
     },
     {
       "image": "health_no_sleep_stages-v2-portrait-half_vertical.png",
@@ -4079,7 +4079,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The steps and inset progress track fit in the vertical column above the trend. The short footer date is fully visible."
+      "assessment": "Resting heart rate and distance appear beneath steps and sleep in place of the stage breakdown."
     },
     {
       "image": "health_no_sleep_stages-v2-portrait-quadrant.png",
@@ -4090,7 +4090,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. The compact content fits above the footer."
+      "assessment": "The two primary values remain readable without relying on sleep-stage data."
     },
     {
       "image": "health_no_sleep_stages-frame-landscape-full.png",
@@ -4205,7 +4205,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "Steps and sleep totals remain visible when stages are unavailable. Values and labels remain readable in dark mode."
+      "assessment": "Step and sleep goals stay visible above the wider weekly steps panel when sleep stages are unavailable. Labels, values, and bars remain legible with inverted colors."
     },
     {
       "image": "screen_time-og_png-landscape-full.png",
@@ -4216,7 +4216,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total and budget remain visible. Primary and supporting information fit in the full view."
+      "assessment": "The daily total and budget sit beside ranked category bars. Activity and seven-day bars fit beneath them."
     },
     {
       "image": "screen_time-og_png-landscape-half_horizontal.png",
@@ -4227,7 +4227,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total fits on one line and is centered alongside the wider trend chart."
+      "assessment": "The daily total and budget sit beside separately readable unlock, notification, and rhythm lines."
     },
     {
       "image": "screen_time-og_png-landscape-half_vertical.png",
@@ -4238,7 +4238,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total and inset progress track fit in the vertical column above the trend."
+      "assessment": "The total and budget stack above the top two category bars."
     },
     {
       "image": "screen_time-og_png-landscape-quadrant.png",
@@ -4249,7 +4249,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total and budget remain visible. The compact content fits above the footer."
+      "assessment": "A single contrasting panel keeps the screen time total and budget status visible."
     },
     {
       "image": "screen_time-og_png-portrait-full.png",
@@ -4260,7 +4260,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total and budget remain visible. The full view stacks its main sections within the frame."
+      "assessment": "The daily total and budget sit beside ranked category bars. Activity and seven-day bars fit beneath them."
     },
     {
       "image": "screen_time-og_png-portrait-half_horizontal.png",
@@ -4271,7 +4271,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total fits on one line and is centered alongside the wider trend chart."
+      "assessment": "The daily total and budget sit beside separately readable unlock, notification, and rhythm lines."
     },
     {
       "image": "screen_time-og_png-portrait-half_vertical.png",
@@ -4282,7 +4282,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total and inset progress track fit in the vertical column above the trend."
+      "assessment": "The total and budget stack above the top two category bars."
     },
     {
       "image": "screen_time-og_png-portrait-quadrant.png",
@@ -4293,7 +4293,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total and budget remain visible. The compact content fits above the footer."
+      "assessment": "A single contrasting panel keeps the screen time total and budget status visible."
     },
     {
       "image": "screen_time-og_bwry-landscape-full.png",
@@ -4304,7 +4304,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total and budget remain visible. Primary and supporting information fit in the full view."
+      "assessment": "The daily total and budget sit beside ranked category bars. Activity and seven-day bars fit beneath them."
     },
     {
       "image": "screen_time-og_bwry-landscape-half_horizontal.png",
@@ -4315,7 +4315,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total fits on one line and is centered alongside the wider trend chart."
+      "assessment": "The daily total and budget sit beside separately readable unlock, notification, and rhythm lines."
     },
     {
       "image": "screen_time-og_bwry-landscape-half_vertical.png",
@@ -4326,7 +4326,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total and inset progress track fit in the vertical column above the trend."
+      "assessment": "The total and budget stack above the top two category bars."
     },
     {
       "image": "screen_time-og_bwry-landscape-quadrant.png",
@@ -4337,7 +4337,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total and budget remain visible. The compact content fits above the footer."
+      "assessment": "A single contrasting panel keeps the screen time total and budget status visible."
     },
     {
       "image": "screen_time-og_bwry-portrait-full.png",
@@ -4348,7 +4348,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total and budget remain visible. The full view stacks its main sections within the frame."
+      "assessment": "The daily total and budget sit beside ranked category bars. Activity and seven-day bars fit beneath them."
     },
     {
       "image": "screen_time-og_bwry-portrait-half_horizontal.png",
@@ -4359,7 +4359,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total fits on one line and is centered alongside the wider trend chart."
+      "assessment": "The daily total and budget sit beside separately readable unlock, notification, and rhythm lines."
     },
     {
       "image": "screen_time-og_bwry-portrait-half_vertical.png",
@@ -4370,7 +4370,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total and inset progress track fit in the vertical column above the trend."
+      "assessment": "The total and budget stack above the top two category bars."
     },
     {
       "image": "screen_time-og_bwry-portrait-quadrant.png",
@@ -4381,7 +4381,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total and budget remain visible. The compact content fits above the footer."
+      "assessment": "A single contrasting panel keeps the screen time total and budget status visible."
     },
     {
       "image": "screen_time-v2-landscape-full.png",
@@ -4392,7 +4392,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total and budget remain visible. Primary and supporting information fit in the full view."
+      "assessment": "The daily total and budget sit beside ranked category bars. Activity and seven-day bars fit beneath them."
     },
     {
       "image": "screen_time-v2-landscape-half_horizontal.png",
@@ -4403,7 +4403,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total fits on one line and is centered alongside the wider trend chart."
+      "assessment": "The daily total and budget sit beside separately readable unlock, notification, and rhythm lines."
     },
     {
       "image": "screen_time-v2-landscape-half_vertical.png",
@@ -4414,7 +4414,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total and inset progress track fit in the vertical column above the trend."
+      "assessment": "The total and budget stack above the top two category bars."
     },
     {
       "image": "screen_time-v2-landscape-quadrant.png",
@@ -4425,7 +4425,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total and budget remain visible. The compact content fits above the footer."
+      "assessment": "A single contrasting panel keeps the screen time total and budget status visible."
     },
     {
       "image": "screen_time-v2-portrait-full.png",
@@ -4436,7 +4436,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total and budget remain visible. The full view stacks its main sections within the frame."
+      "assessment": "The daily total and budget sit beside ranked category bars. Activity and seven-day bars fit beneath them."
     },
     {
       "image": "screen_time-v2-portrait-half_horizontal.png",
@@ -4447,7 +4447,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total fits on one line and is centered alongside the wider trend chart."
+      "assessment": "The daily total and budget sit beside separately readable unlock, notification, and rhythm lines."
     },
     {
       "image": "screen_time-v2-portrait-half_vertical.png",
@@ -4458,7 +4458,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total and inset progress track fit in the vertical column above the trend."
+      "assessment": "The total and budget stack above the top two category bars."
     },
     {
       "image": "screen_time-v2-portrait-quadrant.png",
@@ -4469,7 +4469,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total and budget remain visible. The compact content fits above the footer."
+      "assessment": "A single contrasting panel keeps the screen time total and budget status visible."
     },
     {
       "image": "screen_time-frame-landscape-full.png",
@@ -4584,7 +4584,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total and budget remain visible. Values and labels remain readable in dark mode."
+      "assessment": "The daily total and budget sit beside ranked category bars. Activity and seven-day bars fit beneath them. Labels, values, and bars remain legible with inverted colors."
     },
     {
       "image": "screen_time_no_categories-og_png-landscape-full.png",
@@ -4595,7 +4595,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total is visible when category totals are unavailable. Primary and supporting information fit in the full view."
+      "assessment": "The budget panel uses the full width. The missing-category notice and weekly usage bars remain visible."
     },
     {
       "image": "screen_time_no_categories-og_png-landscape-half_horizontal.png",
@@ -4606,7 +4606,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total fits on one line and is centered alongside the wider trend chart."
+      "assessment": "The budget and daily activity lines fit independently of category data."
     },
     {
       "image": "screen_time_no_categories-og_png-landscape-half_vertical.png",
@@ -4617,7 +4617,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total and inset progress track fit in the vertical column above the trend."
+      "assessment": "The total and budget stay prominent above the missing-category notice."
     },
     {
       "image": "screen_time_no_categories-og_png-landscape-quadrant.png",
@@ -4628,7 +4628,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total is visible when category totals are unavailable. The compact content fits above the footer."
+      "assessment": "The total and budget status remain readable without category data."
     },
     {
       "image": "screen_time_no_categories-og_png-portrait-full.png",
@@ -4639,7 +4639,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total is visible when category totals are unavailable. The full view stacks its main sections within the frame."
+      "assessment": "The budget panel uses the full width. The missing-category notice and weekly usage bars remain visible."
     },
     {
       "image": "screen_time_no_categories-og_png-portrait-half_horizontal.png",
@@ -4650,7 +4650,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total fits on one line and is centered alongside the wider trend chart."
+      "assessment": "The budget and daily activity lines fit independently of category data."
     },
     {
       "image": "screen_time_no_categories-og_png-portrait-half_vertical.png",
@@ -4661,7 +4661,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total and inset progress track fit in the vertical column above the trend."
+      "assessment": "The total and budget stay prominent above the missing-category notice."
     },
     {
       "image": "screen_time_no_categories-og_png-portrait-quadrant.png",
@@ -4672,7 +4672,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total is visible when category totals are unavailable. The compact content fits above the footer."
+      "assessment": "The total and budget status remain readable without category data."
     },
     {
       "image": "screen_time_no_categories-og_bwry-landscape-full.png",
@@ -4683,7 +4683,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total is visible when category totals are unavailable. Primary and supporting information fit in the full view."
+      "assessment": "The budget panel uses the full width. The missing-category notice and weekly usage bars remain visible."
     },
     {
       "image": "screen_time_no_categories-og_bwry-landscape-half_horizontal.png",
@@ -4694,7 +4694,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total fits on one line and is centered alongside the wider trend chart."
+      "assessment": "The budget and daily activity lines fit independently of category data."
     },
     {
       "image": "screen_time_no_categories-og_bwry-landscape-half_vertical.png",
@@ -4705,7 +4705,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total and inset progress track fit in the vertical column above the trend."
+      "assessment": "The total and budget stay prominent above the missing-category notice."
     },
     {
       "image": "screen_time_no_categories-og_bwry-landscape-quadrant.png",
@@ -4716,7 +4716,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total is visible when category totals are unavailable. The compact content fits above the footer."
+      "assessment": "The total and budget status remain readable without category data."
     },
     {
       "image": "screen_time_no_categories-og_bwry-portrait-full.png",
@@ -4727,7 +4727,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total is visible when category totals are unavailable. The full view stacks its main sections within the frame."
+      "assessment": "The budget panel uses the full width. The missing-category notice and weekly usage bars remain visible."
     },
     {
       "image": "screen_time_no_categories-og_bwry-portrait-half_horizontal.png",
@@ -4738,7 +4738,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total fits on one line and is centered alongside the wider trend chart."
+      "assessment": "The budget and daily activity lines fit independently of category data."
     },
     {
       "image": "screen_time_no_categories-og_bwry-portrait-half_vertical.png",
@@ -4749,7 +4749,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total and inset progress track fit in the vertical column above the trend."
+      "assessment": "The total and budget stay prominent above the missing-category notice."
     },
     {
       "image": "screen_time_no_categories-og_bwry-portrait-quadrant.png",
@@ -4760,7 +4760,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total is visible when category totals are unavailable. The compact content fits above the footer."
+      "assessment": "The total and budget status remain readable without category data."
     },
     {
       "image": "screen_time_no_categories-v2-landscape-full.png",
@@ -4771,7 +4771,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total is visible when category totals are unavailable. Primary and supporting information fit in the full view."
+      "assessment": "The budget panel uses the full width. The missing-category notice and weekly usage bars remain visible."
     },
     {
       "image": "screen_time_no_categories-v2-landscape-half_horizontal.png",
@@ -4782,7 +4782,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total fits on one line and is centered alongside the wider trend chart."
+      "assessment": "The budget and daily activity lines fit independently of category data."
     },
     {
       "image": "screen_time_no_categories-v2-landscape-half_vertical.png",
@@ -4793,7 +4793,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total and inset progress track fit in the vertical column above the trend."
+      "assessment": "The total and budget stay prominent above the missing-category notice."
     },
     {
       "image": "screen_time_no_categories-v2-landscape-quadrant.png",
@@ -4804,7 +4804,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total is visible when category totals are unavailable. The compact content fits above the footer."
+      "assessment": "The total and budget status remain readable without category data."
     },
     {
       "image": "screen_time_no_categories-v2-portrait-full.png",
@@ -4815,7 +4815,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total is visible when category totals are unavailable. The full view stacks its main sections within the frame."
+      "assessment": "The budget panel uses the full width. The missing-category notice and weekly usage bars remain visible."
     },
     {
       "image": "screen_time_no_categories-v2-portrait-half_horizontal.png",
@@ -4826,7 +4826,7 @@
       "view": "half_horizontal",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total fits on one line and is centered alongside the wider trend chart."
+      "assessment": "The budget and daily activity lines fit independently of category data."
     },
     {
       "image": "screen_time_no_categories-v2-portrait-half_vertical.png",
@@ -4837,7 +4837,7 @@
       "view": "half_vertical",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The screen-time total and inset progress track fit in the vertical column above the trend."
+      "assessment": "The total and budget stay prominent above the missing-category notice."
     },
     {
       "image": "screen_time_no_categories-v2-portrait-quadrant.png",
@@ -4848,7 +4848,7 @@
       "view": "quadrant",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total is visible when category totals are unavailable. The compact content fits above the footer."
+      "assessment": "The total and budget status remain readable without category data."
     },
     {
       "image": "screen_time_no_categories-frame-landscape-full.png",
@@ -4963,7 +4963,7 @@
       "view": "full",
       "status": "pass",
       "issue_ids": [],
-      "assessment": "The usage total is visible when category totals are unavailable. Values and labels remain readable in dark mode."
+      "assessment": "The budget panel uses the full width. The missing-category notice and weekly usage bars remain visible. Labels, values, and bars remain legible with inverted colors."
     },
     {
       "image": "over_budget-og_png-landscape-full.png",

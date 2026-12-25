@@ -428,7 +428,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
         expect(bundle.markup).toContain("1d goal streak");
         expect(bundle.markup).toContain("walking");
       } else if (mode === "screen_time") {
-        expect(bundle.markup).toContain("Over");
+        expect(bundle.markup).toContain("1h over budget");
         expect(bundle.markup).toContain("No category breakdown synced");
       } else if (style === "daily_goals") {
         expect(bundle.markup).toContain("Goal reached");

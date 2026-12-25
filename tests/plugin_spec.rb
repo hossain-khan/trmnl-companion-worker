@@ -34,13 +34,6 @@ RSpec.describe 'TRMNL Companion 3P Plugin' do
     }
   end
 
-  def wait_for_view(scenario_id, view)
-    return nil unless %w[health health_no_sleep_stages screen_time screen_time_no_categories].include?(scenario_id)
-    return nil if view == 'quadrant'
-
-    "document.querySelectorAll('.highcharts-container svg').length >= 1"
-  end
-
   scenario_list = [
     { id: 'empty', expected_text: 'Pair' },
     { id: 'combined', expected_text: '8,420' },
@@ -82,11 +75,6 @@ RSpec.describe 'TRMNL Companion 3P Plugin' do
                   mocks: mock_for(scenario_id)
                 }
                 opts[:palette] = 'color-6a' if device == 'frame'
-                wait_expr = wait_for_view(scenario_id, view)
-                if wait_expr
-                  opts[:wait_for] = wait_expr
-                  opts[:wait_for_timeout] = 15
-                end
                 screen = trmnl.render(**opts)
                 save_image("#{scenario_id}-#{device}-#{orientation}-#{view}.png", screen)
                 expect(screen.text.gsub(/\s+/, ' ')).to include(expected_text)
@@ -110,8 +98,6 @@ RSpec.describe 'TRMNL Companion 3P Plugin' do
           device: 'og_png',
           orientation: 'landscape',
           dark_mode: true,
-          wait_for: wait_for_view(scenario_id, 'full'),
-          wait_for_timeout: 15,
           mocks: mock_for(scenario_id)
         )
         save_image("#{scenario_id}-dark-landscape-full.png", screen)
