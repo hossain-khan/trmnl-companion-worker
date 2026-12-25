@@ -21,6 +21,27 @@ export function clampPct(value: number, goal: number): number {
   return Math.min(100, rawPct(value, goal));
 }
 
+export function renderProgressBar(percent: number, size: "small" | "xsmall" = "small"): string {
+  return `<div class="progress-bar progress-bar--${size} w--full" aria-hidden="true">
+    <div class="track"><div class="fill" style="width: ${percent}%"></div></div>
+  </div>`;
+}
+
+export function renderHorizontalTrend(
+  metric: string,
+  chart?: { id: string; label: string },
+): string {
+  return `<div class="layout layout--col layout--center-y layout--stretch-x">
+    ${chart ? `<div class="grid grid--cols-5 gap--medium portrait:gap--small w--full">
+      <div class="col--span-2 self--center">${metric}</div>
+      <div class="col--span-3 outline p--2 flex flex--col gap--xsmall flex--center-x">
+        <span class="label">${escapeHtml(chart.label)}</span>
+        <div id="${escapeHtml(chart.id)}" class="w--full"></div>
+      </div>
+    </div>` : `<div class="w--full w--max-80 self--center">${metric}</div>`}
+  </div>`;
+}
+
 export function renderProgressBarSvg(pct: number, width = 220, height = 12): string {
   const clamped = Math.max(0, Math.min(100, pct));
   const fillWidth = Math.round((width * clamped) / 100);

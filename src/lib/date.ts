@@ -15,6 +15,16 @@ export function formatUtcDate(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+const shortDateFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
+export function formatShortDate(date: string): string {
+  return shortDateFormatter.format(new Date(`${date}T00:00:00Z`));
+}
+
 export function addDaysToIsoDate(dateStr: string, deltaDays: number): string {
   const [y, m, d] = dateStr.split("-").map(Number);
   const dt = new Date(Date.UTC(y!, m! - 1, d! + deltaDays));

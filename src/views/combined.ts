@@ -1,11 +1,12 @@
-import { formatDurationMinutes } from "../lib/date.js";
+import { formatDurationMinutes, formatShortDate } from "../lib/date.js";
 import { escapeHtml } from "../lib/http.js";
 import type { AccountRow } from "../repositories/accounts.js";
 import type { HealthDailyRow } from "../repositories/health.js";
 import { parseCategoriesJson, type ScreenTimeDailyRow } from "../repositories/screen-time.js";
+import type { ScreenTimeCategory } from "../schemas/screen-time.js";
 import { renderEmptyViews } from "./empty.js";
 import { renderHealthViews } from "./health.js";
-import { clampPct, formatNumber, type TrmnlMarkupBundle } from "./layout.js";
+import { clampPct, formatNumber, renderProgressBar, type TrmnlMarkupBundle } from "./layout.js";
 
 const ICONS = {
   steps: '<ellipse cx="7.8" cy="8.1" rx="3" ry="4.5" transform="rotate(-18 7.8 8.1)"/><path d="m6.7 14.5 2.9-.7.5 2a1.5 1.5 0 0 1-2.9.7Z"/><ellipse cx="17.6" cy="12.8" rx="3" ry="4.3" transform="rotate(20 17.6 12.8)"/><path d="m15 19.1 2.9.8-.5 1.8a1.5 1.5 0 0 1-2.9-.8Z"/>',
@@ -22,16 +23,6 @@ type IconName = keyof typeof ICONS;
 type Metric = { icon: IconName; label: string; value: string };
 type Goal = Metric & { target: string; progress: number; status: string };
 
-const shortDateFormatter = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-
-function shortDate(date: string): string {
-  return shortDateFormatter.format(new Date(`${date}T00:00:00Z`));
-}
-
 function icon(name: IconName, size = 6): string {
   return `<svg class="w--${size} h--${size} no-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 }
@@ -41,18 +32,12 @@ function layout(content: string, date: string, title = "TRMNL Companion"): strin
     <div class="title_bar">${icon("pulse", 4)}<span class="title">${title}</span><span class="instance">${date}</span></div>`;
 }
 
-function progress(percent: number, size = "small"): string {
-  return `<div class="progress-bar progress-bar--${size} w--full" aria-hidden="true">
-    <div class="track"><div class="fill" style="width: ${percent}%"></div></div>
-  </div>`;
-}
-
 function value(text: string, size: string): string {
   return `<span class="value ${size}" data-fit-value="true">${escapeHtml(text)}</span>`;
 }
 
 function sourceLabel(label: string, date: string, latestDate: string): string {
-  return date === latestDate ? label : `${label} · ${shortDate(date)}`;
+  return date === latestDate ? label : `${label} · ${formatShortDate(date)}`;
 }
 
 function goalStatus(remaining: number, minutes = false): string {
@@ -71,7 +56,7 @@ function goalCard(goal: Goal, compact: boolean): string {
   return `<div class="outline flex flex--col flex--center-x ${padding}">
     <div class="flex flex--row flex--center-y gap--xsmall">${icon(goal.icon, compact ? 5 : 7)}<span class="label">${escapeHtml(goal.label)}</span></div>
     ${value(goal.value, size)}
-    ${progress(goal.progress, compact ? "xsmall" : "small")}
+    ${renderProgressBar(goal.progress, compact ? "xsmall" : "small")}
     <span class="label label--small">${escapeHtml(compact ? goal.status : goal.target)}</span>
     ${compact ? "" : `<span class="label label--small">${escapeHtml(goal.status)}</span>`}
   </div>`;
@@ -113,32 +98,22 @@ function dailyGoals(goals: Goal[], details: Metric[], date: string): TrmnlMarkup
   };
 }
 
-function categoryPanel(screen: ScreenTimeDailyRow, compact = false): string {
-  const categories = parseCategoriesJson(screen.categories_json)
-    .filter((entry) => entry && typeof entry.name === "string" && Number.isFinite(entry.minutes) && entry.minutes > 0)
-    .sort((a, b) => b.minutes - a.minutes)
-    .slice(0, compact ? 2 : 4);
-  if (categories.length === 0) {
-    return `<div class="outline p--2 flex flex--col gap--xsmall">
-      <span class="title title--small">Time by category</span>
-      <span class="description">No category data yet</span>
-    </div>`;
-  }
-
-  const scale = Math.max(60, ...categories.map((category) => category.minutes));
+function categoryPanel(categories: ScreenTimeCategory[], compact: boolean): string {
+  const scale = Math.max(60, categories[0]!.minutes);
   return `<div class="outline ${compact ? "p--2" : "p--4 portrait:p--2"} flex flex--col gap--xsmall">
     <span class="title title--small">Time by category</span>
-    ${categories.map((category) => {
+    ${categories.slice(0, compact ? 2 : 4).map((category) => {
       const name = category.name.toLowerCase();
       const symbol = name === "social" || name === "video" || name === "productivity" ? name : "other";
+      const duration = compact ? `${formatNumber(category.minutes)}m` : formatDurationMinutes(category.minutes);
       return `<div class="flex flex--col gap--xsmall w--full">
-        <div class="grid grid--cols-5 gap--xsmall">
-          <div class="col--span-4 flex flex--row flex--center-y gap--xsmall">
+        <div class="grid grid--cols-3 gap--xsmall">
+          <div class="col--span-2 flex flex--row flex--center-y gap--xsmall">
             ${icon(symbol, 4)}<span class="label label--small" data-clamp="1">${escapeHtml(category.name)}</span>
           </div>
-          <span class="label label--small">${formatDurationMinutes(category.minutes)}</span>
+          <span class="label label--small text--right">${duration}</span>
         </div>
-        ${progress(clampPct(category.minutes, scale), compact ? "xsmall" : "small")}
+        ${renderProgressBar(clampPct(category.minutes, scale), compact ? "xsmall" : "small")}
       </div>`;
     }).join("")}
   </div>`;
@@ -150,11 +125,15 @@ function screenBreakdown(
   healthMetrics: Metric[],
   date: string,
 ): TrmnlMarkupBundle {
+  const categories = parseCategoriesJson(screen.categories_json)
+    .filter((entry) => entry && typeof entry.name === "string" && Number.isFinite(entry.minutes) && entry.minutes > 0)
+    .sort((a, b) => b.minutes - a.minutes);
+  const categoryStatus = '<span class="description text--center">No category data yet</span>';
   const counters = [
     screen.unlocks == null ? null : `${formatNumber(screen.unlocks)} unlocks`,
     screen.notifications_count == null ? null : `${formatNumber(screen.notifications_count)} notifications`,
   ].filter(Boolean).join(" · ");
-  const hero = (size: string, compact: boolean) => `<div class="inverse flex flex--col flex--center ${compact ? "p--2 gap--xsmall" : "p--4 gap--medium portrait:gap--small"}">
+  const hero = (size: string, compact: boolean) => `<div class="inverse flex flex--col flex--center w--full ${compact ? "p--2 gap--xsmall" : "p--4 gap--medium portrait:gap--small"}">
     <div class="flex flex--row flex--center-y gap--xsmall">${icon("screen", compact ? 5 : 8)}
       <span class="label">${escapeHtml(screenGoal.label)}</span>
     </div>
@@ -162,18 +141,21 @@ function screenBreakdown(
     <span class="label label--small">${escapeHtml(screenGoal.status)}</span>
     ${!compact && counters ? `<span class="label label--small">${escapeHtml(counters)}</span>` : ""}
   </div>`;
+  const heroWithCategories = (size: string, compact: boolean) => categories.length
+    ? `<div class="grid grid--cols-2 ${compact ? "" : "portrait:grid--cols-1"} gap--small w--full">
+        ${hero(size, compact)}${categoryPanel(categories, compact)}
+      </div>`
+    : `<div class="flex flex--col gap--small w--full">
+        ${hero(size, compact)}${categoryStatus}
+      </div>`;
 
   return {
     markup: layout(`<span class="title title--xlarge">Screen time breakdown</span>
-      <div class="grid grid--cols-2 portrait:grid--cols-1 gap--small w--full">
-        ${hero("value--xxlarge portrait:value--large", false)}
-        ${categoryPanel(screen)}
-      </div>${metricStrip(healthMetrics)}`, date),
-    markup_half_horizontal: layout(`<div class="grid grid--cols-2 gap--small w--full">
-      ${hero("value--large portrait:value--small", true)}${categoryPanel(screen, true)}
-    </div>`, date, "Screen Time"),
+      ${heroWithCategories("value--xxlarge portrait:value--large", false)}${metricStrip(healthMetrics)}`, date),
+    markup_half_horizontal: layout(heroWithCategories("value--large portrait:value--small", true), date, "Screen Time"),
     markup_half_vertical: layout(`${hero("value--large portrait:value--base", true)}
-      ${categoryPanel(screen, true)}${metricStrip(healthMetrics.slice(0, 2), true)}`, date, "Screen Time"),
+      ${categories.length ? categoryPanel(categories, true) : categoryStatus}
+      ${metricStrip(healthMetrics.slice(0, 2), true)}`, date, "Screen Time"),
     markup_quadrant: layout(hero("value--base", true), date, "Screen Time"),
   };
 }
@@ -188,7 +170,7 @@ export function renderCombinedViews(
   const latestDate = [health?.date, screen?.date].filter((date): date is string => !!date).sort().at(-1);
   if (!latestDate) return renderEmptyViews();
 
-  const date = shortDate(latestDate);
+  const date = formatShortDate(latestDate);
   const goals: Goal[] = [];
   const details: Metric[] = [];
   if (health?.steps != null) {
