@@ -44,7 +44,14 @@ npm run serve          # Local hot-reload e-paper preview via trmnlp (pair with 
 
 ## Changelog & Releases
 - Keep `CHANGELOG.md` (Keep a Changelog 1.1.0 + SemVer) updated under `[Unreleased]` when working on features, fixes, security changes, or other notable updates.
-- When cutting a release, move `[Unreleased]` entries under the new version heading with the release date, update the compare links at the bottom, and keep `e-paper` / ASCII hyphen conventions.
+- **Release checklist** (`main` requires a PR + `Typecheck, Markup Check & Coverage` CI pass):
+  1. Run `npm run smoke` against `https://companion.trmnl.us` to verify current production health.
+  2. Create a branch `chore/release-X.Y.Z` from `main`.
+  3. Bump version in `package.json`, `package-lock.json` (root + `packages[""]`), and the `/healthz` version assertion in `test/markup.test.ts`.
+  4. Move `[Unreleased]` entries in `CHANGELOG.md` under `## [X.Y.Z] - YYYY-MM-DD`, update the compare links at the bottom, and keep `e-paper` / ASCII hyphen conventions.
+  5. Run `npm run check` (`typecheck` + `check:markup` + `test:coverage`), commit, push, and open the release PR.
+  6. After the PR merges, pull `main`, tag `git tag -a vX.Y.Z -m "Release vX.Y.Z"`, push the tag, and publish the GitHub Release (`gh release create vX.Y.Z --title "vX.Y.Z" --notes-file -`).
+  7. After Cloudflare Workers Builds finishes deploying, run `npm run smoke` to confirm `/healthz` reports `"version":"X.Y.Z"`.
 
 ## Reference Skills & Docs
 - `.claude/skills/trmnl/` - Official TRMNL Framework 3.4 & 3P plugin guide (`references/framework_v3_guide.md`).

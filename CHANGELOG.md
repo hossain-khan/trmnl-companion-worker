@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-25
+
 ### Changed
-- Refresh the public homepage and setup guide with dashboard previews, privacy details, self-hosting information, and open-source links.
-- Add responsive social preview imagery and a sitemap for the public site.
+- Refreshed the public homepage and `/docs` setup guide with dark/light e-paper dashboard previews and lightboxes, section icon badges, pure-CSS animated FAQ accordions, open-source links, and a 4-column footer (#37).
+- Added responsive social preview imagery (`og-dashboard.jpg`) and `/sitemap.xml` for the public site (#37).
 
 ## [0.6.0] - 2026-12-25
 
@@ -87,7 +89,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Redirected GET requests on POST-only portal action routes to `/portal`.
 - Upgraded `zod` to `^4.6.7` to resolve a production dependency audit advisory.
 
-[Unreleased]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.3.0...v0.4.0
