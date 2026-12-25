@@ -1,0 +1,2005 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRMNL Companion - Layout Render Audit</title>
+<style>
+  body { font: 1rem/1.5 system-ui, sans-serif; margin: 2rem auto; padding: 0 1rem; max-width: 76rem; color: #222; background: #f8fafc; }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 1rem; }
+  article { background: white; border: 1px solid #cbd5e1; padding: .85rem; }
+  h3 { font-size: 1rem; overflow-wrap: anywhere; }
+  img { width: 100%; height: 13rem; object-fit: contain; background: #eef2f6; }
+  .pass { color: #166534; } .warning { color: #854d0e; } .broken { color: #991b1b; }
+</style>
+<h1>TRMNL Companion - Layout Render Audit</h1>
+<p>Framework 3.4 visual review of the native plugin fixtures across four devices, two orientations, four slots, and seven OG dark-mode cases.</p>
+<p>Reviewed 2026-12-24 · Commit <code>7b8b231</code></p>
+<p>327 renderings · 143 pass · 184 warning · 0 broken</p>
+<h2>Findings</h2>
+<ul><li id="frame-scale"><strong>Frame content is too small for the active slot</strong>
+    <span class="warning">Warning · 80 renderings</span>
+    <p>On the Frame, hero values, supporting copy and chart labels occupy a small part of the active slot. Full views leave broad empty bands, and half-horizontal charts are especially small.</p><p>Use larger framework value classes and size charts from the active slot using container-relative utilities and the TRMNL chart runtime. The native Worker returns the same markup bundle for all devices. Verify both Frame orientations with npm run layout:report.</p>
+    <a href="#empty-frame-landscape-full.png">View an affected rendering</a></li><li id="compact-portrait-spacing"><strong>Portrait metric columns crowd the numbers</strong>
+    <span class="warning">Warning · 16 renderings</span>
+    <p>On the OG, portrait halves wrap durations onto separate hour and minute lines. In Combined views, the steps count and the first line of the sleep duration can read as a single value.</p><p>Use a portrait layout with wider metric cells, framework gaps, and data-fit-value on dynamic values. Verify with npm run layout:report.</p>
+    <a href="#combined-og_png-portrait-half_horizontal.png">View an affected rendering</a></li><li id="half-horizontal-balance"><strong>Half-horizontal trend is isolated at the right edge</strong>
+    <span class="warning">Warning · 64 renderings</span>
+    <p>The small trend chart sits at the far right of the active slot, separated from the values by a broad gap. In single-mode views, the hero value also sits higher than the chart.</p><p>Use a framework grid with explicit spans for metrics and the chart, align the blocks vertically, and fill the chart column with the chart container. Verify with npm run layout:report.</p>
+    <a href="#combined-og_png-landscape-half_horizontal.png">View an affected rendering</a></li><li id="portrait-footer-date"><strong>Date is truncated in narrow portrait title bars</strong>
+    <span class="warning">Warning · 12 renderings</span>
+    <p>On the OG portrait vertical half, the Android Wellness and Health Connect titles leave the date showing only a prefix followed by an ellipsis.</p><p>Use the shorter quadrant title and a compact, unambiguous date in portrait vertical halves. Verify the footer with npm run layout:report.</p>
+    <a href="#combined-og_png-portrait-half_vertical.png">View an affected rendering</a></li><li id="portrait-progress-track"><strong>Compact portrait progress track meets the slot edge</strong>
+    <span class="warning">Warning · 12 renderings</span>
+    <p>On the OG portrait vertical half, the fixed-width progress track reaches the slot boundary and loses its inset. The steps or screen-time value remains readable.</p><p>Use the framework progress bar with a track constrained to the available width. Verify both OG palettes with npm run layout:report.</p>
+    <a href="#combined_health_only-og_png-portrait-half_vertical.png">View an affected rendering</a></li><li id="combined-quadrant-hierarchy"><strong>Combined quadrant gives four metrics equal weight</strong>
+    <span class="warning">Warning · 24 renderings</span>
+    <p>The quadrant shows steps, sleep, screen time, and unlocks in the same small type. In the sparse state, unavailable metrics still take up two of the four cells.</p><p>Use larger framework values for steps and screen time in the quadrant and omit unavailable secondary metrics. Verify the Combined and sparse cases with npm run layout:report.</p>
+    <a href="#combined-og_png-landscape-quadrant.png">View an affected rendering</a></li><li id="capped-percentage-copy"><strong>Visible percentages stop at 100%</strong>
+    <span class="warning">Warning · 40 renderings</span>
+    <p>The over-budget scenario shows 131% in the full view and 100% in both half views. The sparse full view pairs 113% and 125% badges with 100% progress labels, and the half views also show the capped values.</p><p>Keep the fill capped and use the raw percentage in the visible label. Verify the sparse and over-budget scenarios with npm run layout:report.</p>
+    <a href="#over_budget-og_png-landscape-half_horizontal.png">View an affected rendering</a></li></ul>
+<h2>Renderings</h2>
+<main>
+<article id="empty-og_png-landscape-full.png">
+  <a href="../../tests/images/empty-og_png-landscape-full.png"><img loading="lazy" src="../../tests/images/empty-og_png-landscape-full.png" alt="empty-og_png-landscape-full.png"></a>
+  <h3>empty-og_png-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The footer shows pairing status.</p>
+  <p></p>
+</article>
+<article id="empty-og_png-landscape-half_horizontal.png">
+  <a href="../../tests/images/empty-og_png-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/empty-og_png-landscape-half_horizontal.png" alt="empty-og_png-landscape-half_horizontal.png"></a>
+  <h3>empty-og_png-landscape-half_horizontal</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The footer shows pairing status.</p>
+  <p></p>
+</article>
+<article id="empty-og_png-landscape-half_vertical.png">
+  <a href="../../tests/images/empty-og_png-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/empty-og_png-landscape-half_vertical.png" alt="empty-og_png-landscape-half_vertical.png"></a>
+  <h3>empty-og_png-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The footer shows pairing status.</p>
+  <p></p>
+</article>
+<article id="empty-og_png-landscape-quadrant.png">
+  <a href="../../tests/images/empty-og_png-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/empty-og_png-landscape-quadrant.png" alt="empty-og_png-landscape-quadrant.png"></a>
+  <h3>empty-og_png-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="empty-og_png-portrait-full.png">
+  <a href="../../tests/images/empty-og_png-portrait-full.png"><img loading="lazy" src="../../tests/images/empty-og_png-portrait-full.png" alt="empty-og_png-portrait-full.png"></a>
+  <h3>empty-og_png-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The footer shows pairing status.</p>
+  <p></p>
+</article>
+<article id="empty-og_png-portrait-half_horizontal.png">
+  <a href="../../tests/images/empty-og_png-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/empty-og_png-portrait-half_horizontal.png" alt="empty-og_png-portrait-half_horizontal.png"></a>
+  <h3>empty-og_png-portrait-half_horizontal</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The footer shows pairing status.</p>
+  <p></p>
+</article>
+<article id="empty-og_png-portrait-half_vertical.png">
+  <a href="../../tests/images/empty-og_png-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/empty-og_png-portrait-half_vertical.png" alt="empty-og_png-portrait-half_vertical.png"></a>
+  <h3>empty-og_png-portrait-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The footer shows pairing status.</p>
+  <p></p>
+</article>
+<article id="empty-og_png-portrait-quadrant.png">
+  <a href="../../tests/images/empty-og_png-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/empty-og_png-portrait-quadrant.png" alt="empty-og_png-portrait-quadrant.png"></a>
+  <h3>empty-og_png-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="empty-og_bwry-landscape-full.png">
+  <a href="../../tests/images/empty-og_bwry-landscape-full.png"><img loading="lazy" src="../../tests/images/empty-og_bwry-landscape-full.png" alt="empty-og_bwry-landscape-full.png"></a>
+  <h3>empty-og_bwry-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The footer shows pairing status.</p>
+  <p></p>
+</article>
+<article id="empty-og_bwry-landscape-half_horizontal.png">
+  <a href="../../tests/images/empty-og_bwry-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/empty-og_bwry-landscape-half_horizontal.png" alt="empty-og_bwry-landscape-half_horizontal.png"></a>
+  <h3>empty-og_bwry-landscape-half_horizontal</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The footer shows pairing status.</p>
+  <p></p>
+</article>
+<article id="empty-og_bwry-landscape-half_vertical.png">
+  <a href="../../tests/images/empty-og_bwry-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/empty-og_bwry-landscape-half_vertical.png" alt="empty-og_bwry-landscape-half_vertical.png"></a>
+  <h3>empty-og_bwry-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The footer shows pairing status.</p>
+  <p></p>
+</article>
+<article id="empty-og_bwry-landscape-quadrant.png">
+  <a href="../../tests/images/empty-og_bwry-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/empty-og_bwry-landscape-quadrant.png" alt="empty-og_bwry-landscape-quadrant.png"></a>
+  <h3>empty-og_bwry-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="empty-og_bwry-portrait-full.png">
+  <a href="../../tests/images/empty-og_bwry-portrait-full.png"><img loading="lazy" src="../../tests/images/empty-og_bwry-portrait-full.png" alt="empty-og_bwry-portrait-full.png"></a>
+  <h3>empty-og_bwry-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The footer shows pairing status.</p>
+  <p></p>
+</article>
+<article id="empty-og_bwry-portrait-half_horizontal.png">
+  <a href="../../tests/images/empty-og_bwry-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/empty-og_bwry-portrait-half_horizontal.png" alt="empty-og_bwry-portrait-half_horizontal.png"></a>
+  <h3>empty-og_bwry-portrait-half_horizontal</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The footer shows pairing status.</p>
+  <p></p>
+</article>
+<article id="empty-og_bwry-portrait-half_vertical.png">
+  <a href="../../tests/images/empty-og_bwry-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/empty-og_bwry-portrait-half_vertical.png" alt="empty-og_bwry-portrait-half_vertical.png"></a>
+  <h3>empty-og_bwry-portrait-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The footer shows pairing status.</p>
+  <p></p>
+</article>
+<article id="empty-og_bwry-portrait-quadrant.png">
+  <a href="../../tests/images/empty-og_bwry-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/empty-og_bwry-portrait-quadrant.png" alt="empty-og_bwry-portrait-quadrant.png"></a>
+  <h3>empty-og_bwry-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="empty-v2-landscape-full.png">
+  <a href="../../tests/images/empty-v2-landscape-full.png"><img loading="lazy" src="../../tests/images/empty-v2-landscape-full.png" alt="empty-v2-landscape-full.png"></a>
+  <h3>empty-v2-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The footer shows pairing status.</p>
+  <p></p>
+</article>
+<article id="empty-v2-landscape-half_horizontal.png">
+  <a href="../../tests/images/empty-v2-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/empty-v2-landscape-half_horizontal.png" alt="empty-v2-landscape-half_horizontal.png"></a>
+  <h3>empty-v2-landscape-half_horizontal</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The footer shows pairing status.</p>
+  <p></p>
+</article>
+<article id="empty-v2-landscape-half_vertical.png">
+  <a href="../../tests/images/empty-v2-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/empty-v2-landscape-half_vertical.png" alt="empty-v2-landscape-half_vertical.png"></a>
+  <h3>empty-v2-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The footer shows pairing status.</p>
+  <p></p>
+</article>
+<article id="empty-v2-landscape-quadrant.png">
+  <a href="../../tests/images/empty-v2-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/empty-v2-landscape-quadrant.png" alt="empty-v2-landscape-quadrant.png"></a>
+  <h3>empty-v2-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="empty-v2-portrait-full.png">
+  <a href="../../tests/images/empty-v2-portrait-full.png"><img loading="lazy" src="../../tests/images/empty-v2-portrait-full.png" alt="empty-v2-portrait-full.png"></a>
+  <h3>empty-v2-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The footer shows pairing status.</p>
+  <p></p>
+</article>
+<article id="empty-v2-portrait-half_horizontal.png">
+  <a href="../../tests/images/empty-v2-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/empty-v2-portrait-half_horizontal.png" alt="empty-v2-portrait-half_horizontal.png"></a>
+  <h3>empty-v2-portrait-half_horizontal</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The footer shows pairing status.</p>
+  <p></p>
+</article>
+<article id="empty-v2-portrait-half_vertical.png">
+  <a href="../../tests/images/empty-v2-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/empty-v2-portrait-half_vertical.png" alt="empty-v2-portrait-half_vertical.png"></a>
+  <h3>empty-v2-portrait-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The footer shows pairing status.</p>
+  <p></p>
+</article>
+<article id="empty-v2-portrait-quadrant.png">
+  <a href="../../tests/images/empty-v2-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/empty-v2-portrait-quadrant.png" alt="empty-v2-portrait-quadrant.png"></a>
+  <h3>empty-v2-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The pairing instructions and setup footer are present. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="empty-frame-landscape-full.png">
+  <a href="../../tests/images/empty-frame-landscape-full.png"><img loading="lazy" src="../../tests/images/empty-frame-landscape-full.png" alt="empty-frame-landscape-full.png"></a>
+  <h3>empty-frame-landscape-full</h3>
+  <p><strong class="warning">Warning</strong> The pairing instructions and setup footer are present. Content occupies a narrow band of the large canvas.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="empty-frame-landscape-half_horizontal.png">
+  <a href="../../tests/images/empty-frame-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/empty-frame-landscape-half_horizontal.png" alt="empty-frame-landscape-half_horizontal.png"></a>
+  <h3>empty-frame-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The pairing instructions and setup footer are present. Small type leaves most of the active strip empty.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="empty-frame-landscape-half_vertical.png">
+  <a href="../../tests/images/empty-frame-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/empty-frame-landscape-half_vertical.png" alt="empty-frame-landscape-half_vertical.png"></a>
+  <h3>empty-frame-landscape-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The pairing instructions and setup footer are present. The content block uses little of the active column height.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="empty-frame-landscape-quadrant.png">
+  <a href="../../tests/images/empty-frame-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/empty-frame-landscape-quadrant.png" alt="empty-frame-landscape-quadrant.png"></a>
+  <h3>empty-frame-landscape-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The pairing instructions and setup footer are present. Type is small relative to the quadrant.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="empty-frame-portrait-full.png">
+  <a href="../../tests/images/empty-frame-portrait-full.png"><img loading="lazy" src="../../tests/images/empty-frame-portrait-full.png" alt="empty-frame-portrait-full.png"></a>
+  <h3>empty-frame-portrait-full</h3>
+  <p><strong class="warning">Warning</strong> The pairing instructions and setup footer are present. Content occupies a narrow band of the large canvas.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="empty-frame-portrait-half_horizontal.png">
+  <a href="../../tests/images/empty-frame-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/empty-frame-portrait-half_horizontal.png" alt="empty-frame-portrait-half_horizontal.png"></a>
+  <h3>empty-frame-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The pairing instructions and setup footer are present. Small type leaves most of the active strip empty.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="empty-frame-portrait-half_vertical.png">
+  <a href="../../tests/images/empty-frame-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/empty-frame-portrait-half_vertical.png" alt="empty-frame-portrait-half_vertical.png"></a>
+  <h3>empty-frame-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The pairing instructions and setup footer are present. The content block uses little of the active column height.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="empty-frame-portrait-quadrant.png">
+  <a href="../../tests/images/empty-frame-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/empty-frame-portrait-quadrant.png" alt="empty-frame-portrait-quadrant.png"></a>
+  <h3>empty-frame-portrait-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The pairing instructions and setup footer are present. Type is small relative to the quadrant.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="combined-og_png-landscape-full.png">
+  <a href="../../tests/images/combined-og_png-landscape-full.png"><img loading="lazy" src="../../tests/images/combined-og_png-landscape-full.png" alt="combined-og_png-landscape-full.png"></a>
+  <h3>combined-og_png-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> Steps, sleep, and screen-time readings are present. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="combined-og_png-landscape-half_horizontal.png">
+  <a href="../../tests/images/combined-og_png-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined-og_png-landscape-half_horizontal.png" alt="combined-og_png-landscape-half_horizontal.png"></a>
+  <h3>combined-og_png-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined-og_png-landscape-half_vertical.png">
+  <a href="../../tests/images/combined-og_png-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/combined-og_png-landscape-half_vertical.png" alt="combined-og_png-landscape-half_vertical.png"></a>
+  <h3>combined-og_png-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> Steps, sleep, and screen-time readings are present. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="combined-og_png-landscape-quadrant.png">
+  <a href="../../tests/images/combined-og_png-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/combined-og_png-landscape-quadrant.png" alt="combined-og_png-landscape-quadrant.png"></a>
+  <h3>combined-og_png-landscape-quadrant</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. Four equally sized cells compete for attention.</p>
+  <p><a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="combined-og_png-portrait-full.png">
+  <a href="../../tests/images/combined-og_png-portrait-full.png"><img loading="lazy" src="../../tests/images/combined-og_png-portrait-full.png" alt="combined-og_png-portrait-full.png"></a>
+  <h3>combined-og_png-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> Steps, sleep, and screen-time readings are present. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="combined-og_png-portrait-half_horizontal.png">
+  <a href="../../tests/images/combined-og_png-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined-og_png-portrait-half_horizontal.png" alt="combined-og_png-portrait-half_horizontal.png"></a>
+  <h3>combined-og_png-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. Hours and minutes wrap in the narrow value cell. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#compact-portrait-spacing">compact-portrait-spacing</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined-og_png-portrait-half_vertical.png">
+  <a href="../../tests/images/combined-og_png-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/combined-og_png-portrait-half_vertical.png" alt="combined-og_png-portrait-half_vertical.png"></a>
+  <h3>combined-og_png-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. Hours and minutes wrap in the narrow value cell. The footer date is ellipsized.</p>
+  <p><a href="#compact-portrait-spacing">compact-portrait-spacing</a>, <a href="#portrait-footer-date">portrait-footer-date</a></p>
+</article>
+<article id="combined-og_png-portrait-quadrant.png">
+  <a href="../../tests/images/combined-og_png-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/combined-og_png-portrait-quadrant.png" alt="combined-og_png-portrait-quadrant.png"></a>
+  <h3>combined-og_png-portrait-quadrant</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. Four equally sized cells compete for attention.</p>
+  <p><a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="combined-og_bwry-landscape-full.png">
+  <a href="../../tests/images/combined-og_bwry-landscape-full.png"><img loading="lazy" src="../../tests/images/combined-og_bwry-landscape-full.png" alt="combined-og_bwry-landscape-full.png"></a>
+  <h3>combined-og_bwry-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> Steps, sleep, and screen-time readings are present. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="combined-og_bwry-landscape-half_horizontal.png">
+  <a href="../../tests/images/combined-og_bwry-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined-og_bwry-landscape-half_horizontal.png" alt="combined-og_bwry-landscape-half_horizontal.png"></a>
+  <h3>combined-og_bwry-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined-og_bwry-landscape-half_vertical.png">
+  <a href="../../tests/images/combined-og_bwry-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/combined-og_bwry-landscape-half_vertical.png" alt="combined-og_bwry-landscape-half_vertical.png"></a>
+  <h3>combined-og_bwry-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> Steps, sleep, and screen-time readings are present. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="combined-og_bwry-landscape-quadrant.png">
+  <a href="../../tests/images/combined-og_bwry-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/combined-og_bwry-landscape-quadrant.png" alt="combined-og_bwry-landscape-quadrant.png"></a>
+  <h3>combined-og_bwry-landscape-quadrant</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. Four equally sized cells compete for attention.</p>
+  <p><a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="combined-og_bwry-portrait-full.png">
+  <a href="../../tests/images/combined-og_bwry-portrait-full.png"><img loading="lazy" src="../../tests/images/combined-og_bwry-portrait-full.png" alt="combined-og_bwry-portrait-full.png"></a>
+  <h3>combined-og_bwry-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> Steps, sleep, and screen-time readings are present. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="combined-og_bwry-portrait-half_horizontal.png">
+  <a href="../../tests/images/combined-og_bwry-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined-og_bwry-portrait-half_horizontal.png" alt="combined-og_bwry-portrait-half_horizontal.png"></a>
+  <h3>combined-og_bwry-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. Hours and minutes wrap in the narrow value cell. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#compact-portrait-spacing">compact-portrait-spacing</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined-og_bwry-portrait-half_vertical.png">
+  <a href="../../tests/images/combined-og_bwry-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/combined-og_bwry-portrait-half_vertical.png" alt="combined-og_bwry-portrait-half_vertical.png"></a>
+  <h3>combined-og_bwry-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. Hours and minutes wrap in the narrow value cell. The footer date is ellipsized.</p>
+  <p><a href="#compact-portrait-spacing">compact-portrait-spacing</a>, <a href="#portrait-footer-date">portrait-footer-date</a></p>
+</article>
+<article id="combined-og_bwry-portrait-quadrant.png">
+  <a href="../../tests/images/combined-og_bwry-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/combined-og_bwry-portrait-quadrant.png" alt="combined-og_bwry-portrait-quadrant.png"></a>
+  <h3>combined-og_bwry-portrait-quadrant</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. Four equally sized cells compete for attention.</p>
+  <p><a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="combined-v2-landscape-full.png">
+  <a href="../../tests/images/combined-v2-landscape-full.png"><img loading="lazy" src="../../tests/images/combined-v2-landscape-full.png" alt="combined-v2-landscape-full.png"></a>
+  <h3>combined-v2-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> Steps, sleep, and screen-time readings are present. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="combined-v2-landscape-half_horizontal.png">
+  <a href="../../tests/images/combined-v2-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined-v2-landscape-half_horizontal.png" alt="combined-v2-landscape-half_horizontal.png"></a>
+  <h3>combined-v2-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined-v2-landscape-half_vertical.png">
+  <a href="../../tests/images/combined-v2-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/combined-v2-landscape-half_vertical.png" alt="combined-v2-landscape-half_vertical.png"></a>
+  <h3>combined-v2-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> Steps, sleep, and screen-time readings are present. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="combined-v2-landscape-quadrant.png">
+  <a href="../../tests/images/combined-v2-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/combined-v2-landscape-quadrant.png" alt="combined-v2-landscape-quadrant.png"></a>
+  <h3>combined-v2-landscape-quadrant</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. Four equally sized cells compete for attention.</p>
+  <p><a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="combined-v2-portrait-full.png">
+  <a href="../../tests/images/combined-v2-portrait-full.png"><img loading="lazy" src="../../tests/images/combined-v2-portrait-full.png" alt="combined-v2-portrait-full.png"></a>
+  <h3>combined-v2-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> Steps, sleep, and screen-time readings are present. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="combined-v2-portrait-half_horizontal.png">
+  <a href="../../tests/images/combined-v2-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined-v2-portrait-half_horizontal.png" alt="combined-v2-portrait-half_horizontal.png"></a>
+  <h3>combined-v2-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined-v2-portrait-half_vertical.png">
+  <a href="../../tests/images/combined-v2-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/combined-v2-portrait-half_vertical.png" alt="combined-v2-portrait-half_vertical.png"></a>
+  <h3>combined-v2-portrait-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> Steps, sleep, and screen-time readings are present. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="combined-v2-portrait-quadrant.png">
+  <a href="../../tests/images/combined-v2-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/combined-v2-portrait-quadrant.png" alt="combined-v2-portrait-quadrant.png"></a>
+  <h3>combined-v2-portrait-quadrant</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. Four equally sized cells compete for attention.</p>
+  <p><a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="combined-frame-landscape-full.png">
+  <a href="../../tests/images/combined-frame-landscape-full.png"><img loading="lazy" src="../../tests/images/combined-frame-landscape-full.png" alt="combined-frame-landscape-full.png"></a>
+  <h3>combined-frame-landscape-full</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. Content occupies a narrow band of the large canvas.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="combined-frame-landscape-half_horizontal.png">
+  <a href="../../tests/images/combined-frame-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined-frame-landscape-half_horizontal.png" alt="combined-frame-landscape-half_horizontal.png"></a>
+  <h3>combined-frame-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined-frame-landscape-half_vertical.png">
+  <a href="../../tests/images/combined-frame-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/combined-frame-landscape-half_vertical.png" alt="combined-frame-landscape-half_vertical.png"></a>
+  <h3>combined-frame-landscape-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. The content block uses little of the active column height.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="combined-frame-landscape-quadrant.png">
+  <a href="../../tests/images/combined-frame-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/combined-frame-landscape-quadrant.png" alt="combined-frame-landscape-quadrant.png"></a>
+  <h3>combined-frame-landscape-quadrant</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. Type is small relative to the quadrant. Four equally sized cells compete for attention.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="combined-frame-portrait-full.png">
+  <a href="../../tests/images/combined-frame-portrait-full.png"><img loading="lazy" src="../../tests/images/combined-frame-portrait-full.png" alt="combined-frame-portrait-full.png"></a>
+  <h3>combined-frame-portrait-full</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. Content occupies a narrow band of the large canvas.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="combined-frame-portrait-half_horizontal.png">
+  <a href="../../tests/images/combined-frame-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined-frame-portrait-half_horizontal.png" alt="combined-frame-portrait-half_horizontal.png"></a>
+  <h3>combined-frame-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined-frame-portrait-half_vertical.png">
+  <a href="../../tests/images/combined-frame-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/combined-frame-portrait-half_vertical.png" alt="combined-frame-portrait-half_vertical.png"></a>
+  <h3>combined-frame-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. The content block uses little of the active column height.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="combined-frame-portrait-quadrant.png">
+  <a href="../../tests/images/combined-frame-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/combined-frame-portrait-quadrant.png" alt="combined-frame-portrait-quadrant.png"></a>
+  <h3>combined-frame-portrait-quadrant</h3>
+  <p><strong class="warning">Warning</strong> Steps, sleep, and screen-time readings are present. Type is small relative to the quadrant. Four equally sized cells compete for attention.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="combined-dark-landscape-full.png">
+  <a href="../../tests/images/combined-dark-landscape-full.png"><img loading="lazy" src="../../tests/images/combined-dark-landscape-full.png" alt="combined-dark-landscape-full.png"></a>
+  <h3>combined-dark-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> Steps, sleep, and screen-time readings are present. Values, chart marks, and footer text are legible in dark mode.</p>
+  <p></p>
+</article>
+<article id="combined_health_only-og_png-landscape-full.png">
+  <a href="../../tests/images/combined_health_only-og_png-landscape-full.png"><img loading="lazy" src="../../tests/images/combined_health_only-og_png-landscape-full.png" alt="combined_health_only-og_png-landscape-full.png"></a>
+  <h3>combined_health_only-og_png-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the health metrics and Health Connect footer. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="combined_health_only-og_png-landscape-half_horizontal.png">
+  <a href="../../tests/images/combined_health_only-og_png-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined_health_only-og_png-landscape-half_horizontal.png" alt="combined_health_only-og_png-landscape-half_horizontal.png"></a>
+  <h3>combined_health_only-og_png-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the health metrics and Health Connect footer. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined_health_only-og_png-landscape-half_vertical.png">
+  <a href="../../tests/images/combined_health_only-og_png-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/combined_health_only-og_png-landscape-half_vertical.png" alt="combined_health_only-og_png-landscape-half_vertical.png"></a>
+  <h3>combined_health_only-og_png-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the health metrics and Health Connect footer. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="combined_health_only-og_png-landscape-quadrant.png">
+  <a href="../../tests/images/combined_health_only-og_png-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/combined_health_only-og_png-landscape-quadrant.png" alt="combined_health_only-og_png-landscape-quadrant.png"></a>
+  <h3>combined_health_only-og_png-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the health metrics and Health Connect footer. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="combined_health_only-og_png-portrait-full.png">
+  <a href="../../tests/images/combined_health_only-og_png-portrait-full.png"><img loading="lazy" src="../../tests/images/combined_health_only-og_png-portrait-full.png" alt="combined_health_only-og_png-portrait-full.png"></a>
+  <h3>combined_health_only-og_png-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the health metrics and Health Connect footer. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="combined_health_only-og_png-portrait-half_horizontal.png">
+  <a href="../../tests/images/combined_health_only-og_png-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined_health_only-og_png-portrait-half_horizontal.png" alt="combined_health_only-og_png-portrait-half_horizontal.png"></a>
+  <h3>combined_health_only-og_png-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the health metrics and Health Connect footer. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined_health_only-og_png-portrait-half_vertical.png">
+  <a href="../../tests/images/combined_health_only-og_png-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/combined_health_only-og_png-portrait-half_vertical.png" alt="combined_health_only-og_png-portrait-half_vertical.png"></a>
+  <h3>combined_health_only-og_png-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the health metrics and Health Connect footer. The footer date is ellipsized. The progress track runs into the slot edge.</p>
+  <p><a href="#portrait-footer-date">portrait-footer-date</a>, <a href="#portrait-progress-track">portrait-progress-track</a></p>
+</article>
+<article id="combined_health_only-og_png-portrait-quadrant.png">
+  <a href="../../tests/images/combined_health_only-og_png-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/combined_health_only-og_png-portrait-quadrant.png" alt="combined_health_only-og_png-portrait-quadrant.png"></a>
+  <h3>combined_health_only-og_png-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the health metrics and Health Connect footer. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="combined_health_only-og_bwry-landscape-full.png">
+  <a href="../../tests/images/combined_health_only-og_bwry-landscape-full.png"><img loading="lazy" src="../../tests/images/combined_health_only-og_bwry-landscape-full.png" alt="combined_health_only-og_bwry-landscape-full.png"></a>
+  <h3>combined_health_only-og_bwry-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the health metrics and Health Connect footer. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="combined_health_only-og_bwry-landscape-half_horizontal.png">
+  <a href="../../tests/images/combined_health_only-og_bwry-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined_health_only-og_bwry-landscape-half_horizontal.png" alt="combined_health_only-og_bwry-landscape-half_horizontal.png"></a>
+  <h3>combined_health_only-og_bwry-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the health metrics and Health Connect footer. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined_health_only-og_bwry-landscape-half_vertical.png">
+  <a href="../../tests/images/combined_health_only-og_bwry-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/combined_health_only-og_bwry-landscape-half_vertical.png" alt="combined_health_only-og_bwry-landscape-half_vertical.png"></a>
+  <h3>combined_health_only-og_bwry-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the health metrics and Health Connect footer. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="combined_health_only-og_bwry-landscape-quadrant.png">
+  <a href="../../tests/images/combined_health_only-og_bwry-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/combined_health_only-og_bwry-landscape-quadrant.png" alt="combined_health_only-og_bwry-landscape-quadrant.png"></a>
+  <h3>combined_health_only-og_bwry-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the health metrics and Health Connect footer. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="combined_health_only-og_bwry-portrait-full.png">
+  <a href="../../tests/images/combined_health_only-og_bwry-portrait-full.png"><img loading="lazy" src="../../tests/images/combined_health_only-og_bwry-portrait-full.png" alt="combined_health_only-og_bwry-portrait-full.png"></a>
+  <h3>combined_health_only-og_bwry-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the health metrics and Health Connect footer. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="combined_health_only-og_bwry-portrait-half_horizontal.png">
+  <a href="../../tests/images/combined_health_only-og_bwry-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined_health_only-og_bwry-portrait-half_horizontal.png" alt="combined_health_only-og_bwry-portrait-half_horizontal.png"></a>
+  <h3>combined_health_only-og_bwry-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the health metrics and Health Connect footer. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined_health_only-og_bwry-portrait-half_vertical.png">
+  <a href="../../tests/images/combined_health_only-og_bwry-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/combined_health_only-og_bwry-portrait-half_vertical.png" alt="combined_health_only-og_bwry-portrait-half_vertical.png"></a>
+  <h3>combined_health_only-og_bwry-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the health metrics and Health Connect footer. The footer date is ellipsized. The progress track runs into the slot edge.</p>
+  <p><a href="#portrait-footer-date">portrait-footer-date</a>, <a href="#portrait-progress-track">portrait-progress-track</a></p>
+</article>
+<article id="combined_health_only-og_bwry-portrait-quadrant.png">
+  <a href="../../tests/images/combined_health_only-og_bwry-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/combined_health_only-og_bwry-portrait-quadrant.png" alt="combined_health_only-og_bwry-portrait-quadrant.png"></a>
+  <h3>combined_health_only-og_bwry-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the health metrics and Health Connect footer. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="combined_health_only-v2-landscape-full.png">
+  <a href="../../tests/images/combined_health_only-v2-landscape-full.png"><img loading="lazy" src="../../tests/images/combined_health_only-v2-landscape-full.png" alt="combined_health_only-v2-landscape-full.png"></a>
+  <h3>combined_health_only-v2-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the health metrics and Health Connect footer. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="combined_health_only-v2-landscape-half_horizontal.png">
+  <a href="../../tests/images/combined_health_only-v2-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined_health_only-v2-landscape-half_horizontal.png" alt="combined_health_only-v2-landscape-half_horizontal.png"></a>
+  <h3>combined_health_only-v2-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the health metrics and Health Connect footer. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined_health_only-v2-landscape-half_vertical.png">
+  <a href="../../tests/images/combined_health_only-v2-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/combined_health_only-v2-landscape-half_vertical.png" alt="combined_health_only-v2-landscape-half_vertical.png"></a>
+  <h3>combined_health_only-v2-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the health metrics and Health Connect footer. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="combined_health_only-v2-landscape-quadrant.png">
+  <a href="../../tests/images/combined_health_only-v2-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/combined_health_only-v2-landscape-quadrant.png" alt="combined_health_only-v2-landscape-quadrant.png"></a>
+  <h3>combined_health_only-v2-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the health metrics and Health Connect footer. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="combined_health_only-v2-portrait-full.png">
+  <a href="../../tests/images/combined_health_only-v2-portrait-full.png"><img loading="lazy" src="../../tests/images/combined_health_only-v2-portrait-full.png" alt="combined_health_only-v2-portrait-full.png"></a>
+  <h3>combined_health_only-v2-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the health metrics and Health Connect footer. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="combined_health_only-v2-portrait-half_horizontal.png">
+  <a href="../../tests/images/combined_health_only-v2-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined_health_only-v2-portrait-half_horizontal.png" alt="combined_health_only-v2-portrait-half_horizontal.png"></a>
+  <h3>combined_health_only-v2-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the health metrics and Health Connect footer. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined_health_only-v2-portrait-half_vertical.png">
+  <a href="../../tests/images/combined_health_only-v2-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/combined_health_only-v2-portrait-half_vertical.png" alt="combined_health_only-v2-portrait-half_vertical.png"></a>
+  <h3>combined_health_only-v2-portrait-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the health metrics and Health Connect footer. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="combined_health_only-v2-portrait-quadrant.png">
+  <a href="../../tests/images/combined_health_only-v2-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/combined_health_only-v2-portrait-quadrant.png" alt="combined_health_only-v2-portrait-quadrant.png"></a>
+  <h3>combined_health_only-v2-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the health metrics and Health Connect footer. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="combined_health_only-frame-landscape-full.png">
+  <a href="../../tests/images/combined_health_only-frame-landscape-full.png"><img loading="lazy" src="../../tests/images/combined_health_only-frame-landscape-full.png" alt="combined_health_only-frame-landscape-full.png"></a>
+  <h3>combined_health_only-frame-landscape-full</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the health metrics and Health Connect footer. Content occupies a narrow band of the large canvas.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="combined_health_only-frame-landscape-half_horizontal.png">
+  <a href="../../tests/images/combined_health_only-frame-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined_health_only-frame-landscape-half_horizontal.png" alt="combined_health_only-frame-landscape-half_horizontal.png"></a>
+  <h3>combined_health_only-frame-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the health metrics and Health Connect footer. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined_health_only-frame-landscape-half_vertical.png">
+  <a href="../../tests/images/combined_health_only-frame-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/combined_health_only-frame-landscape-half_vertical.png" alt="combined_health_only-frame-landscape-half_vertical.png"></a>
+  <h3>combined_health_only-frame-landscape-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the health metrics and Health Connect footer. The content block uses little of the active column height.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="combined_health_only-frame-landscape-quadrant.png">
+  <a href="../../tests/images/combined_health_only-frame-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/combined_health_only-frame-landscape-quadrant.png" alt="combined_health_only-frame-landscape-quadrant.png"></a>
+  <h3>combined_health_only-frame-landscape-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the health metrics and Health Connect footer. Type is small relative to the quadrant.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="combined_health_only-frame-portrait-full.png">
+  <a href="../../tests/images/combined_health_only-frame-portrait-full.png"><img loading="lazy" src="../../tests/images/combined_health_only-frame-portrait-full.png" alt="combined_health_only-frame-portrait-full.png"></a>
+  <h3>combined_health_only-frame-portrait-full</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the health metrics and Health Connect footer. Content occupies a narrow band of the large canvas.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="combined_health_only-frame-portrait-half_horizontal.png">
+  <a href="../../tests/images/combined_health_only-frame-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined_health_only-frame-portrait-half_horizontal.png" alt="combined_health_only-frame-portrait-half_horizontal.png"></a>
+  <h3>combined_health_only-frame-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the health metrics and Health Connect footer. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined_health_only-frame-portrait-half_vertical.png">
+  <a href="../../tests/images/combined_health_only-frame-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/combined_health_only-frame-portrait-half_vertical.png" alt="combined_health_only-frame-portrait-half_vertical.png"></a>
+  <h3>combined_health_only-frame-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the health metrics and Health Connect footer. The content block uses little of the active column height.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="combined_health_only-frame-portrait-quadrant.png">
+  <a href="../../tests/images/combined_health_only-frame-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/combined_health_only-frame-portrait-quadrant.png" alt="combined_health_only-frame-portrait-quadrant.png"></a>
+  <h3>combined_health_only-frame-portrait-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the health metrics and Health Connect footer. Type is small relative to the quadrant.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="combined_health_only-dark-landscape-full.png">
+  <a href="../../tests/images/combined_health_only-dark-landscape-full.png"><img loading="lazy" src="../../tests/images/combined_health_only-dark-landscape-full.png" alt="combined_health_only-dark-landscape-full.png"></a>
+  <h3>combined_health_only-dark-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the health metrics and Health Connect footer. Values, chart marks, and footer text are legible in dark mode.</p>
+  <p></p>
+</article>
+<article id="combined_screen_only-og_png-landscape-full.png">
+  <a href="../../tests/images/combined_screen_only-og_png-landscape-full.png"><img loading="lazy" src="../../tests/images/combined_screen_only-og_png-landscape-full.png" alt="combined_screen_only-og_png-landscape-full.png"></a>
+  <h3>combined_screen_only-og_png-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the usage metrics and Screen Time footer. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="combined_screen_only-og_png-landscape-half_horizontal.png">
+  <a href="../../tests/images/combined_screen_only-og_png-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined_screen_only-og_png-landscape-half_horizontal.png" alt="combined_screen_only-og_png-landscape-half_horizontal.png"></a>
+  <h3>combined_screen_only-og_png-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the usage metrics and Screen Time footer. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined_screen_only-og_png-landscape-half_vertical.png">
+  <a href="../../tests/images/combined_screen_only-og_png-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/combined_screen_only-og_png-landscape-half_vertical.png" alt="combined_screen_only-og_png-landscape-half_vertical.png"></a>
+  <h3>combined_screen_only-og_png-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the usage metrics and Screen Time footer. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="combined_screen_only-og_png-landscape-quadrant.png">
+  <a href="../../tests/images/combined_screen_only-og_png-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/combined_screen_only-og_png-landscape-quadrant.png" alt="combined_screen_only-og_png-landscape-quadrant.png"></a>
+  <h3>combined_screen_only-og_png-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the usage metrics and Screen Time footer. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="combined_screen_only-og_png-portrait-full.png">
+  <a href="../../tests/images/combined_screen_only-og_png-portrait-full.png"><img loading="lazy" src="../../tests/images/combined_screen_only-og_png-portrait-full.png" alt="combined_screen_only-og_png-portrait-full.png"></a>
+  <h3>combined_screen_only-og_png-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the usage metrics and Screen Time footer. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="combined_screen_only-og_png-portrait-half_horizontal.png">
+  <a href="../../tests/images/combined_screen_only-og_png-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined_screen_only-og_png-portrait-half_horizontal.png" alt="combined_screen_only-og_png-portrait-half_horizontal.png"></a>
+  <h3>combined_screen_only-og_png-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the usage metrics and Screen Time footer. Hours and minutes wrap in the narrow value cell. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#compact-portrait-spacing">compact-portrait-spacing</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined_screen_only-og_png-portrait-half_vertical.png">
+  <a href="../../tests/images/combined_screen_only-og_png-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/combined_screen_only-og_png-portrait-half_vertical.png" alt="combined_screen_only-og_png-portrait-half_vertical.png"></a>
+  <h3>combined_screen_only-og_png-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the usage metrics and Screen Time footer. The progress track runs into the slot edge.</p>
+  <p><a href="#portrait-progress-track">portrait-progress-track</a></p>
+</article>
+<article id="combined_screen_only-og_png-portrait-quadrant.png">
+  <a href="../../tests/images/combined_screen_only-og_png-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/combined_screen_only-og_png-portrait-quadrant.png" alt="combined_screen_only-og_png-portrait-quadrant.png"></a>
+  <h3>combined_screen_only-og_png-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the usage metrics and Screen Time footer. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="combined_screen_only-og_bwry-landscape-full.png">
+  <a href="../../tests/images/combined_screen_only-og_bwry-landscape-full.png"><img loading="lazy" src="../../tests/images/combined_screen_only-og_bwry-landscape-full.png" alt="combined_screen_only-og_bwry-landscape-full.png"></a>
+  <h3>combined_screen_only-og_bwry-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the usage metrics and Screen Time footer. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="combined_screen_only-og_bwry-landscape-half_horizontal.png">
+  <a href="../../tests/images/combined_screen_only-og_bwry-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined_screen_only-og_bwry-landscape-half_horizontal.png" alt="combined_screen_only-og_bwry-landscape-half_horizontal.png"></a>
+  <h3>combined_screen_only-og_bwry-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the usage metrics and Screen Time footer. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined_screen_only-og_bwry-landscape-half_vertical.png">
+  <a href="../../tests/images/combined_screen_only-og_bwry-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/combined_screen_only-og_bwry-landscape-half_vertical.png" alt="combined_screen_only-og_bwry-landscape-half_vertical.png"></a>
+  <h3>combined_screen_only-og_bwry-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the usage metrics and Screen Time footer. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="combined_screen_only-og_bwry-landscape-quadrant.png">
+  <a href="../../tests/images/combined_screen_only-og_bwry-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/combined_screen_only-og_bwry-landscape-quadrant.png" alt="combined_screen_only-og_bwry-landscape-quadrant.png"></a>
+  <h3>combined_screen_only-og_bwry-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the usage metrics and Screen Time footer. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="combined_screen_only-og_bwry-portrait-full.png">
+  <a href="../../tests/images/combined_screen_only-og_bwry-portrait-full.png"><img loading="lazy" src="../../tests/images/combined_screen_only-og_bwry-portrait-full.png" alt="combined_screen_only-og_bwry-portrait-full.png"></a>
+  <h3>combined_screen_only-og_bwry-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the usage metrics and Screen Time footer. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="combined_screen_only-og_bwry-portrait-half_horizontal.png">
+  <a href="../../tests/images/combined_screen_only-og_bwry-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined_screen_only-og_bwry-portrait-half_horizontal.png" alt="combined_screen_only-og_bwry-portrait-half_horizontal.png"></a>
+  <h3>combined_screen_only-og_bwry-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the usage metrics and Screen Time footer. Hours and minutes wrap in the narrow value cell. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#compact-portrait-spacing">compact-portrait-spacing</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined_screen_only-og_bwry-portrait-half_vertical.png">
+  <a href="../../tests/images/combined_screen_only-og_bwry-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/combined_screen_only-og_bwry-portrait-half_vertical.png" alt="combined_screen_only-og_bwry-portrait-half_vertical.png"></a>
+  <h3>combined_screen_only-og_bwry-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the usage metrics and Screen Time footer. The progress track runs into the slot edge.</p>
+  <p><a href="#portrait-progress-track">portrait-progress-track</a></p>
+</article>
+<article id="combined_screen_only-og_bwry-portrait-quadrant.png">
+  <a href="../../tests/images/combined_screen_only-og_bwry-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/combined_screen_only-og_bwry-portrait-quadrant.png" alt="combined_screen_only-og_bwry-portrait-quadrant.png"></a>
+  <h3>combined_screen_only-og_bwry-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the usage metrics and Screen Time footer. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="combined_screen_only-v2-landscape-full.png">
+  <a href="../../tests/images/combined_screen_only-v2-landscape-full.png"><img loading="lazy" src="../../tests/images/combined_screen_only-v2-landscape-full.png" alt="combined_screen_only-v2-landscape-full.png"></a>
+  <h3>combined_screen_only-v2-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the usage metrics and Screen Time footer. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="combined_screen_only-v2-landscape-half_horizontal.png">
+  <a href="../../tests/images/combined_screen_only-v2-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined_screen_only-v2-landscape-half_horizontal.png" alt="combined_screen_only-v2-landscape-half_horizontal.png"></a>
+  <h3>combined_screen_only-v2-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the usage metrics and Screen Time footer. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined_screen_only-v2-landscape-half_vertical.png">
+  <a href="../../tests/images/combined_screen_only-v2-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/combined_screen_only-v2-landscape-half_vertical.png" alt="combined_screen_only-v2-landscape-half_vertical.png"></a>
+  <h3>combined_screen_only-v2-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the usage metrics and Screen Time footer. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="combined_screen_only-v2-landscape-quadrant.png">
+  <a href="../../tests/images/combined_screen_only-v2-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/combined_screen_only-v2-landscape-quadrant.png" alt="combined_screen_only-v2-landscape-quadrant.png"></a>
+  <h3>combined_screen_only-v2-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the usage metrics and Screen Time footer. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="combined_screen_only-v2-portrait-full.png">
+  <a href="../../tests/images/combined_screen_only-v2-portrait-full.png"><img loading="lazy" src="../../tests/images/combined_screen_only-v2-portrait-full.png" alt="combined_screen_only-v2-portrait-full.png"></a>
+  <h3>combined_screen_only-v2-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the usage metrics and Screen Time footer. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="combined_screen_only-v2-portrait-half_horizontal.png">
+  <a href="../../tests/images/combined_screen_only-v2-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined_screen_only-v2-portrait-half_horizontal.png" alt="combined_screen_only-v2-portrait-half_horizontal.png"></a>
+  <h3>combined_screen_only-v2-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the usage metrics and Screen Time footer. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined_screen_only-v2-portrait-half_vertical.png">
+  <a href="../../tests/images/combined_screen_only-v2-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/combined_screen_only-v2-portrait-half_vertical.png" alt="combined_screen_only-v2-portrait-half_vertical.png"></a>
+  <h3>combined_screen_only-v2-portrait-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the usage metrics and Screen Time footer. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="combined_screen_only-v2-portrait-quadrant.png">
+  <a href="../../tests/images/combined_screen_only-v2-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/combined_screen_only-v2-portrait-quadrant.png" alt="combined_screen_only-v2-portrait-quadrant.png"></a>
+  <h3>combined_screen_only-v2-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the usage metrics and Screen Time footer. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="combined_screen_only-frame-landscape-full.png">
+  <a href="../../tests/images/combined_screen_only-frame-landscape-full.png"><img loading="lazy" src="../../tests/images/combined_screen_only-frame-landscape-full.png" alt="combined_screen_only-frame-landscape-full.png"></a>
+  <h3>combined_screen_only-frame-landscape-full</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the usage metrics and Screen Time footer. Content occupies a narrow band of the large canvas.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="combined_screen_only-frame-landscape-half_horizontal.png">
+  <a href="../../tests/images/combined_screen_only-frame-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined_screen_only-frame-landscape-half_horizontal.png" alt="combined_screen_only-frame-landscape-half_horizontal.png"></a>
+  <h3>combined_screen_only-frame-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the usage metrics and Screen Time footer. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined_screen_only-frame-landscape-half_vertical.png">
+  <a href="../../tests/images/combined_screen_only-frame-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/combined_screen_only-frame-landscape-half_vertical.png" alt="combined_screen_only-frame-landscape-half_vertical.png"></a>
+  <h3>combined_screen_only-frame-landscape-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the usage metrics and Screen Time footer. The content block uses little of the active column height.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="combined_screen_only-frame-landscape-quadrant.png">
+  <a href="../../tests/images/combined_screen_only-frame-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/combined_screen_only-frame-landscape-quadrant.png" alt="combined_screen_only-frame-landscape-quadrant.png"></a>
+  <h3>combined_screen_only-frame-landscape-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the usage metrics and Screen Time footer. Type is small relative to the quadrant.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="combined_screen_only-frame-portrait-full.png">
+  <a href="../../tests/images/combined_screen_only-frame-portrait-full.png"><img loading="lazy" src="../../tests/images/combined_screen_only-frame-portrait-full.png" alt="combined_screen_only-frame-portrait-full.png"></a>
+  <h3>combined_screen_only-frame-portrait-full</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the usage metrics and Screen Time footer. Content occupies a narrow band of the large canvas.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="combined_screen_only-frame-portrait-half_horizontal.png">
+  <a href="../../tests/images/combined_screen_only-frame-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/combined_screen_only-frame-portrait-half_horizontal.png" alt="combined_screen_only-frame-portrait-half_horizontal.png"></a>
+  <h3>combined_screen_only-frame-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the usage metrics and Screen Time footer. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="combined_screen_only-frame-portrait-half_vertical.png">
+  <a href="../../tests/images/combined_screen_only-frame-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/combined_screen_only-frame-portrait-half_vertical.png" alt="combined_screen_only-frame-portrait-half_vertical.png"></a>
+  <h3>combined_screen_only-frame-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the usage metrics and Screen Time footer. The content block uses little of the active column height.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="combined_screen_only-frame-portrait-quadrant.png">
+  <a href="../../tests/images/combined_screen_only-frame-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/combined_screen_only-frame-portrait-quadrant.png" alt="combined_screen_only-frame-portrait-quadrant.png"></a>
+  <h3>combined_screen_only-frame-portrait-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The fallback renders the usage metrics and Screen Time footer. Type is small relative to the quadrant.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="combined_screen_only-dark-landscape-full.png">
+  <a href="../../tests/images/combined_screen_only-dark-landscape-full.png"><img loading="lazy" src="../../tests/images/combined_screen_only-dark-landscape-full.png" alt="combined_screen_only-dark-landscape-full.png"></a>
+  <h3>combined_screen_only-dark-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The fallback renders the usage metrics and Screen Time footer. Values, chart marks, and footer text are legible in dark mode.</p>
+  <p></p>
+</article>
+<article id="health-og_png-landscape-full.png">
+  <a href="../../tests/images/health-og_png-landscape-full.png"><img loading="lazy" src="../../tests/images/health-og_png-landscape-full.png" alt="health-og_png-landscape-full.png"></a>
+  <h3>health-og_png-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The steps count and goal context are present. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="health-og_png-landscape-half_horizontal.png">
+  <a href="../../tests/images/health-og_png-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/health-og_png-landscape-half_horizontal.png" alt="health-og_png-landscape-half_horizontal.png"></a>
+  <h3>health-og_png-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The steps count and goal context are present. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="health-og_png-landscape-half_vertical.png">
+  <a href="../../tests/images/health-og_png-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/health-og_png-landscape-half_vertical.png" alt="health-og_png-landscape-half_vertical.png"></a>
+  <h3>health-og_png-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The steps count and goal context are present. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="health-og_png-landscape-quadrant.png">
+  <a href="../../tests/images/health-og_png-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/health-og_png-landscape-quadrant.png" alt="health-og_png-landscape-quadrant.png"></a>
+  <h3>health-og_png-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The steps count and goal context are present. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="health-og_png-portrait-full.png">
+  <a href="../../tests/images/health-og_png-portrait-full.png"><img loading="lazy" src="../../tests/images/health-og_png-portrait-full.png" alt="health-og_png-portrait-full.png"></a>
+  <h3>health-og_png-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The steps count and goal context are present. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="health-og_png-portrait-half_horizontal.png">
+  <a href="../../tests/images/health-og_png-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/health-og_png-portrait-half_horizontal.png" alt="health-og_png-portrait-half_horizontal.png"></a>
+  <h3>health-og_png-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The steps count and goal context are present. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="health-og_png-portrait-half_vertical.png">
+  <a href="../../tests/images/health-og_png-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/health-og_png-portrait-half_vertical.png" alt="health-og_png-portrait-half_vertical.png"></a>
+  <h3>health-og_png-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The steps count and goal context are present. The footer date is ellipsized. The progress track runs into the slot edge.</p>
+  <p><a href="#portrait-footer-date">portrait-footer-date</a>, <a href="#portrait-progress-track">portrait-progress-track</a></p>
+</article>
+<article id="health-og_png-portrait-quadrant.png">
+  <a href="../../tests/images/health-og_png-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/health-og_png-portrait-quadrant.png" alt="health-og_png-portrait-quadrant.png"></a>
+  <h3>health-og_png-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The steps count and goal context are present. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="health-og_bwry-landscape-full.png">
+  <a href="../../tests/images/health-og_bwry-landscape-full.png"><img loading="lazy" src="../../tests/images/health-og_bwry-landscape-full.png" alt="health-og_bwry-landscape-full.png"></a>
+  <h3>health-og_bwry-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The steps count and goal context are present. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="health-og_bwry-landscape-half_horizontal.png">
+  <a href="../../tests/images/health-og_bwry-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/health-og_bwry-landscape-half_horizontal.png" alt="health-og_bwry-landscape-half_horizontal.png"></a>
+  <h3>health-og_bwry-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The steps count and goal context are present. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="health-og_bwry-landscape-half_vertical.png">
+  <a href="../../tests/images/health-og_bwry-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/health-og_bwry-landscape-half_vertical.png" alt="health-og_bwry-landscape-half_vertical.png"></a>
+  <h3>health-og_bwry-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The steps count and goal context are present. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="health-og_bwry-landscape-quadrant.png">
+  <a href="../../tests/images/health-og_bwry-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/health-og_bwry-landscape-quadrant.png" alt="health-og_bwry-landscape-quadrant.png"></a>
+  <h3>health-og_bwry-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The steps count and goal context are present. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="health-og_bwry-portrait-full.png">
+  <a href="../../tests/images/health-og_bwry-portrait-full.png"><img loading="lazy" src="../../tests/images/health-og_bwry-portrait-full.png" alt="health-og_bwry-portrait-full.png"></a>
+  <h3>health-og_bwry-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The steps count and goal context are present. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="health-og_bwry-portrait-half_horizontal.png">
+  <a href="../../tests/images/health-og_bwry-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/health-og_bwry-portrait-half_horizontal.png" alt="health-og_bwry-portrait-half_horizontal.png"></a>
+  <h3>health-og_bwry-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The steps count and goal context are present. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="health-og_bwry-portrait-half_vertical.png">
+  <a href="../../tests/images/health-og_bwry-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/health-og_bwry-portrait-half_vertical.png" alt="health-og_bwry-portrait-half_vertical.png"></a>
+  <h3>health-og_bwry-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The steps count and goal context are present. The footer date is ellipsized. The progress track runs into the slot edge.</p>
+  <p><a href="#portrait-footer-date">portrait-footer-date</a>, <a href="#portrait-progress-track">portrait-progress-track</a></p>
+</article>
+<article id="health-og_bwry-portrait-quadrant.png">
+  <a href="../../tests/images/health-og_bwry-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/health-og_bwry-portrait-quadrant.png" alt="health-og_bwry-portrait-quadrant.png"></a>
+  <h3>health-og_bwry-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The steps count and goal context are present. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="health-v2-landscape-full.png">
+  <a href="../../tests/images/health-v2-landscape-full.png"><img loading="lazy" src="../../tests/images/health-v2-landscape-full.png" alt="health-v2-landscape-full.png"></a>
+  <h3>health-v2-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The steps count and goal context are present. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="health-v2-landscape-half_horizontal.png">
+  <a href="../../tests/images/health-v2-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/health-v2-landscape-half_horizontal.png" alt="health-v2-landscape-half_horizontal.png"></a>
+  <h3>health-v2-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The steps count and goal context are present. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="health-v2-landscape-half_vertical.png">
+  <a href="../../tests/images/health-v2-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/health-v2-landscape-half_vertical.png" alt="health-v2-landscape-half_vertical.png"></a>
+  <h3>health-v2-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The steps count and goal context are present. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="health-v2-landscape-quadrant.png">
+  <a href="../../tests/images/health-v2-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/health-v2-landscape-quadrant.png" alt="health-v2-landscape-quadrant.png"></a>
+  <h3>health-v2-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The steps count and goal context are present. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="health-v2-portrait-full.png">
+  <a href="../../tests/images/health-v2-portrait-full.png"><img loading="lazy" src="../../tests/images/health-v2-portrait-full.png" alt="health-v2-portrait-full.png"></a>
+  <h3>health-v2-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The steps count and goal context are present. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="health-v2-portrait-half_horizontal.png">
+  <a href="../../tests/images/health-v2-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/health-v2-portrait-half_horizontal.png" alt="health-v2-portrait-half_horizontal.png"></a>
+  <h3>health-v2-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The steps count and goal context are present. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="health-v2-portrait-half_vertical.png">
+  <a href="../../tests/images/health-v2-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/health-v2-portrait-half_vertical.png" alt="health-v2-portrait-half_vertical.png"></a>
+  <h3>health-v2-portrait-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The steps count and goal context are present. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="health-v2-portrait-quadrant.png">
+  <a href="../../tests/images/health-v2-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/health-v2-portrait-quadrant.png" alt="health-v2-portrait-quadrant.png"></a>
+  <h3>health-v2-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The steps count and goal context are present. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="health-frame-landscape-full.png">
+  <a href="../../tests/images/health-frame-landscape-full.png"><img loading="lazy" src="../../tests/images/health-frame-landscape-full.png" alt="health-frame-landscape-full.png"></a>
+  <h3>health-frame-landscape-full</h3>
+  <p><strong class="warning">Warning</strong> The steps count and goal context are present. Content occupies a narrow band of the large canvas.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="health-frame-landscape-half_horizontal.png">
+  <a href="../../tests/images/health-frame-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/health-frame-landscape-half_horizontal.png" alt="health-frame-landscape-half_horizontal.png"></a>
+  <h3>health-frame-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The steps count and goal context are present. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="health-frame-landscape-half_vertical.png">
+  <a href="../../tests/images/health-frame-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/health-frame-landscape-half_vertical.png" alt="health-frame-landscape-half_vertical.png"></a>
+  <h3>health-frame-landscape-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The steps count and goal context are present. The content block uses little of the active column height.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="health-frame-landscape-quadrant.png">
+  <a href="../../tests/images/health-frame-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/health-frame-landscape-quadrant.png" alt="health-frame-landscape-quadrant.png"></a>
+  <h3>health-frame-landscape-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The steps count and goal context are present. Type is small relative to the quadrant.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="health-frame-portrait-full.png">
+  <a href="../../tests/images/health-frame-portrait-full.png"><img loading="lazy" src="../../tests/images/health-frame-portrait-full.png" alt="health-frame-portrait-full.png"></a>
+  <h3>health-frame-portrait-full</h3>
+  <p><strong class="warning">Warning</strong> The steps count and goal context are present. Content occupies a narrow band of the large canvas.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="health-frame-portrait-half_horizontal.png">
+  <a href="../../tests/images/health-frame-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/health-frame-portrait-half_horizontal.png" alt="health-frame-portrait-half_horizontal.png"></a>
+  <h3>health-frame-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The steps count and goal context are present. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="health-frame-portrait-half_vertical.png">
+  <a href="../../tests/images/health-frame-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/health-frame-portrait-half_vertical.png" alt="health-frame-portrait-half_vertical.png"></a>
+  <h3>health-frame-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The steps count and goal context are present. The content block uses little of the active column height.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="health-frame-portrait-quadrant.png">
+  <a href="../../tests/images/health-frame-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/health-frame-portrait-quadrant.png" alt="health-frame-portrait-quadrant.png"></a>
+  <h3>health-frame-portrait-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The steps count and goal context are present. Type is small relative to the quadrant.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="health-dark-landscape-full.png">
+  <a href="../../tests/images/health-dark-landscape-full.png"><img loading="lazy" src="../../tests/images/health-dark-landscape-full.png" alt="health-dark-landscape-full.png"></a>
+  <h3>health-dark-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The steps count and goal context are present. Values, chart marks, and footer text are legible in dark mode.</p>
+  <p></p>
+</article>
+<article id="health_no_sleep_stages-og_png-landscape-full.png">
+  <a href="../../tests/images/health_no_sleep_stages-og_png-landscape-full.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-og_png-landscape-full.png" alt="health_no_sleep_stages-og_png-landscape-full.png"></a>
+  <h3>health_no_sleep_stages-og_png-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The steps count and sleep total remain available without stage data. The unavailable-stages message replaces the sleep chart.</p>
+  <p></p>
+</article>
+<article id="health_no_sleep_stages-og_png-landscape-half_horizontal.png">
+  <a href="../../tests/images/health_no_sleep_stages-og_png-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-og_png-landscape-half_horizontal.png" alt="health_no_sleep_stages-og_png-landscape-half_horizontal.png"></a>
+  <h3>health_no_sleep_stages-og_png-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The steps count and sleep total remain available without stage data. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="health_no_sleep_stages-og_png-landscape-half_vertical.png">
+  <a href="../../tests/images/health_no_sleep_stages-og_png-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-og_png-landscape-half_vertical.png" alt="health_no_sleep_stages-og_png-landscape-half_vertical.png"></a>
+  <h3>health_no_sleep_stages-og_png-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The steps count and sleep total remain available without stage data. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="health_no_sleep_stages-og_png-landscape-quadrant.png">
+  <a href="../../tests/images/health_no_sleep_stages-og_png-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-og_png-landscape-quadrant.png" alt="health_no_sleep_stages-og_png-landscape-quadrant.png"></a>
+  <h3>health_no_sleep_stages-og_png-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The steps count and sleep total remain available without stage data. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="health_no_sleep_stages-og_png-portrait-full.png">
+  <a href="../../tests/images/health_no_sleep_stages-og_png-portrait-full.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-og_png-portrait-full.png" alt="health_no_sleep_stages-og_png-portrait-full.png"></a>
+  <h3>health_no_sleep_stages-og_png-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The steps count and sleep total remain available without stage data. The unavailable-stages message replaces the sleep chart.</p>
+  <p></p>
+</article>
+<article id="health_no_sleep_stages-og_png-portrait-half_horizontal.png">
+  <a href="../../tests/images/health_no_sleep_stages-og_png-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-og_png-portrait-half_horizontal.png" alt="health_no_sleep_stages-og_png-portrait-half_horizontal.png"></a>
+  <h3>health_no_sleep_stages-og_png-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The steps count and sleep total remain available without stage data. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="health_no_sleep_stages-og_png-portrait-half_vertical.png">
+  <a href="../../tests/images/health_no_sleep_stages-og_png-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-og_png-portrait-half_vertical.png" alt="health_no_sleep_stages-og_png-portrait-half_vertical.png"></a>
+  <h3>health_no_sleep_stages-og_png-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The steps count and sleep total remain available without stage data. The footer date is ellipsized. The progress track runs into the slot edge.</p>
+  <p><a href="#portrait-footer-date">portrait-footer-date</a>, <a href="#portrait-progress-track">portrait-progress-track</a></p>
+</article>
+<article id="health_no_sleep_stages-og_png-portrait-quadrant.png">
+  <a href="../../tests/images/health_no_sleep_stages-og_png-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-og_png-portrait-quadrant.png" alt="health_no_sleep_stages-og_png-portrait-quadrant.png"></a>
+  <h3>health_no_sleep_stages-og_png-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The steps count and sleep total remain available without stage data. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="health_no_sleep_stages-og_bwry-landscape-full.png">
+  <a href="../../tests/images/health_no_sleep_stages-og_bwry-landscape-full.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-og_bwry-landscape-full.png" alt="health_no_sleep_stages-og_bwry-landscape-full.png"></a>
+  <h3>health_no_sleep_stages-og_bwry-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The steps count and sleep total remain available without stage data. The unavailable-stages message replaces the sleep chart.</p>
+  <p></p>
+</article>
+<article id="health_no_sleep_stages-og_bwry-landscape-half_horizontal.png">
+  <a href="../../tests/images/health_no_sleep_stages-og_bwry-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-og_bwry-landscape-half_horizontal.png" alt="health_no_sleep_stages-og_bwry-landscape-half_horizontal.png"></a>
+  <h3>health_no_sleep_stages-og_bwry-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The steps count and sleep total remain available without stage data. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="health_no_sleep_stages-og_bwry-landscape-half_vertical.png">
+  <a href="../../tests/images/health_no_sleep_stages-og_bwry-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-og_bwry-landscape-half_vertical.png" alt="health_no_sleep_stages-og_bwry-landscape-half_vertical.png"></a>
+  <h3>health_no_sleep_stages-og_bwry-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The steps count and sleep total remain available without stage data. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="health_no_sleep_stages-og_bwry-landscape-quadrant.png">
+  <a href="../../tests/images/health_no_sleep_stages-og_bwry-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-og_bwry-landscape-quadrant.png" alt="health_no_sleep_stages-og_bwry-landscape-quadrant.png"></a>
+  <h3>health_no_sleep_stages-og_bwry-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The steps count and sleep total remain available without stage data. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="health_no_sleep_stages-og_bwry-portrait-full.png">
+  <a href="../../tests/images/health_no_sleep_stages-og_bwry-portrait-full.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-og_bwry-portrait-full.png" alt="health_no_sleep_stages-og_bwry-portrait-full.png"></a>
+  <h3>health_no_sleep_stages-og_bwry-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The steps count and sleep total remain available without stage data. The unavailable-stages message replaces the sleep chart.</p>
+  <p></p>
+</article>
+<article id="health_no_sleep_stages-og_bwry-portrait-half_horizontal.png">
+  <a href="../../tests/images/health_no_sleep_stages-og_bwry-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-og_bwry-portrait-half_horizontal.png" alt="health_no_sleep_stages-og_bwry-portrait-half_horizontal.png"></a>
+  <h3>health_no_sleep_stages-og_bwry-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The steps count and sleep total remain available without stage data. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="health_no_sleep_stages-og_bwry-portrait-half_vertical.png">
+  <a href="../../tests/images/health_no_sleep_stages-og_bwry-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-og_bwry-portrait-half_vertical.png" alt="health_no_sleep_stages-og_bwry-portrait-half_vertical.png"></a>
+  <h3>health_no_sleep_stages-og_bwry-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The steps count and sleep total remain available without stage data. The footer date is ellipsized. The progress track runs into the slot edge.</p>
+  <p><a href="#portrait-footer-date">portrait-footer-date</a>, <a href="#portrait-progress-track">portrait-progress-track</a></p>
+</article>
+<article id="health_no_sleep_stages-og_bwry-portrait-quadrant.png">
+  <a href="../../tests/images/health_no_sleep_stages-og_bwry-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-og_bwry-portrait-quadrant.png" alt="health_no_sleep_stages-og_bwry-portrait-quadrant.png"></a>
+  <h3>health_no_sleep_stages-og_bwry-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The steps count and sleep total remain available without stage data. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="health_no_sleep_stages-v2-landscape-full.png">
+  <a href="../../tests/images/health_no_sleep_stages-v2-landscape-full.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-v2-landscape-full.png" alt="health_no_sleep_stages-v2-landscape-full.png"></a>
+  <h3>health_no_sleep_stages-v2-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The steps count and sleep total remain available without stage data. The unavailable-stages message replaces the sleep chart.</p>
+  <p></p>
+</article>
+<article id="health_no_sleep_stages-v2-landscape-half_horizontal.png">
+  <a href="../../tests/images/health_no_sleep_stages-v2-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-v2-landscape-half_horizontal.png" alt="health_no_sleep_stages-v2-landscape-half_horizontal.png"></a>
+  <h3>health_no_sleep_stages-v2-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The steps count and sleep total remain available without stage data. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="health_no_sleep_stages-v2-landscape-half_vertical.png">
+  <a href="../../tests/images/health_no_sleep_stages-v2-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-v2-landscape-half_vertical.png" alt="health_no_sleep_stages-v2-landscape-half_vertical.png"></a>
+  <h3>health_no_sleep_stages-v2-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The steps count and sleep total remain available without stage data. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="health_no_sleep_stages-v2-landscape-quadrant.png">
+  <a href="../../tests/images/health_no_sleep_stages-v2-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-v2-landscape-quadrant.png" alt="health_no_sleep_stages-v2-landscape-quadrant.png"></a>
+  <h3>health_no_sleep_stages-v2-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The steps count and sleep total remain available without stage data. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="health_no_sleep_stages-v2-portrait-full.png">
+  <a href="../../tests/images/health_no_sleep_stages-v2-portrait-full.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-v2-portrait-full.png" alt="health_no_sleep_stages-v2-portrait-full.png"></a>
+  <h3>health_no_sleep_stages-v2-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The steps count and sleep total remain available without stage data. The unavailable-stages message replaces the sleep chart.</p>
+  <p></p>
+</article>
+<article id="health_no_sleep_stages-v2-portrait-half_horizontal.png">
+  <a href="../../tests/images/health_no_sleep_stages-v2-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-v2-portrait-half_horizontal.png" alt="health_no_sleep_stages-v2-portrait-half_horizontal.png"></a>
+  <h3>health_no_sleep_stages-v2-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The steps count and sleep total remain available without stage data. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="health_no_sleep_stages-v2-portrait-half_vertical.png">
+  <a href="../../tests/images/health_no_sleep_stages-v2-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-v2-portrait-half_vertical.png" alt="health_no_sleep_stages-v2-portrait-half_vertical.png"></a>
+  <h3>health_no_sleep_stages-v2-portrait-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The steps count and sleep total remain available without stage data. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="health_no_sleep_stages-v2-portrait-quadrant.png">
+  <a href="../../tests/images/health_no_sleep_stages-v2-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-v2-portrait-quadrant.png" alt="health_no_sleep_stages-v2-portrait-quadrant.png"></a>
+  <h3>health_no_sleep_stages-v2-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The steps count and sleep total remain available without stage data. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="health_no_sleep_stages-frame-landscape-full.png">
+  <a href="../../tests/images/health_no_sleep_stages-frame-landscape-full.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-frame-landscape-full.png" alt="health_no_sleep_stages-frame-landscape-full.png"></a>
+  <h3>health_no_sleep_stages-frame-landscape-full</h3>
+  <p><strong class="warning">Warning</strong> The steps count and sleep total remain available without stage data. Content occupies a narrow band of the large canvas.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="health_no_sleep_stages-frame-landscape-half_horizontal.png">
+  <a href="../../tests/images/health_no_sleep_stages-frame-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-frame-landscape-half_horizontal.png" alt="health_no_sleep_stages-frame-landscape-half_horizontal.png"></a>
+  <h3>health_no_sleep_stages-frame-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The steps count and sleep total remain available without stage data. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="health_no_sleep_stages-frame-landscape-half_vertical.png">
+  <a href="../../tests/images/health_no_sleep_stages-frame-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-frame-landscape-half_vertical.png" alt="health_no_sleep_stages-frame-landscape-half_vertical.png"></a>
+  <h3>health_no_sleep_stages-frame-landscape-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The steps count and sleep total remain available without stage data. The content block uses little of the active column height.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="health_no_sleep_stages-frame-landscape-quadrant.png">
+  <a href="../../tests/images/health_no_sleep_stages-frame-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-frame-landscape-quadrant.png" alt="health_no_sleep_stages-frame-landscape-quadrant.png"></a>
+  <h3>health_no_sleep_stages-frame-landscape-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The steps count and sleep total remain available without stage data. Type is small relative to the quadrant.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="health_no_sleep_stages-frame-portrait-full.png">
+  <a href="../../tests/images/health_no_sleep_stages-frame-portrait-full.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-frame-portrait-full.png" alt="health_no_sleep_stages-frame-portrait-full.png"></a>
+  <h3>health_no_sleep_stages-frame-portrait-full</h3>
+  <p><strong class="warning">Warning</strong> The steps count and sleep total remain available without stage data. Content occupies a narrow band of the large canvas.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="health_no_sleep_stages-frame-portrait-half_horizontal.png">
+  <a href="../../tests/images/health_no_sleep_stages-frame-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-frame-portrait-half_horizontal.png" alt="health_no_sleep_stages-frame-portrait-half_horizontal.png"></a>
+  <h3>health_no_sleep_stages-frame-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The steps count and sleep total remain available without stage data. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="health_no_sleep_stages-frame-portrait-half_vertical.png">
+  <a href="../../tests/images/health_no_sleep_stages-frame-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-frame-portrait-half_vertical.png" alt="health_no_sleep_stages-frame-portrait-half_vertical.png"></a>
+  <h3>health_no_sleep_stages-frame-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The steps count and sleep total remain available without stage data. The content block uses little of the active column height.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="health_no_sleep_stages-frame-portrait-quadrant.png">
+  <a href="../../tests/images/health_no_sleep_stages-frame-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/health_no_sleep_stages-frame-portrait-quadrant.png" alt="health_no_sleep_stages-frame-portrait-quadrant.png"></a>
+  <h3>health_no_sleep_stages-frame-portrait-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The steps count and sleep total remain available without stage data. Type is small relative to the quadrant.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="screen_time-og_png-landscape-full.png">
+  <a href="../../tests/images/screen_time-og_png-landscape-full.png"><img loading="lazy" src="../../tests/images/screen_time-og_png-landscape-full.png" alt="screen_time-og_png-landscape-full.png"></a>
+  <h3>screen_time-og_png-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total and budget context are present. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="screen_time-og_png-landscape-half_horizontal.png">
+  <a href="../../tests/images/screen_time-og_png-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/screen_time-og_png-landscape-half_horizontal.png" alt="screen_time-og_png-landscape-half_horizontal.png"></a>
+  <h3>screen_time-og_png-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total and budget context are present. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="screen_time-og_png-landscape-half_vertical.png">
+  <a href="../../tests/images/screen_time-og_png-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/screen_time-og_png-landscape-half_vertical.png" alt="screen_time-og_png-landscape-half_vertical.png"></a>
+  <h3>screen_time-og_png-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total and budget context are present. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="screen_time-og_png-landscape-quadrant.png">
+  <a href="../../tests/images/screen_time-og_png-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/screen_time-og_png-landscape-quadrant.png" alt="screen_time-og_png-landscape-quadrant.png"></a>
+  <h3>screen_time-og_png-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total and budget context are present. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="screen_time-og_png-portrait-full.png">
+  <a href="../../tests/images/screen_time-og_png-portrait-full.png"><img loading="lazy" src="../../tests/images/screen_time-og_png-portrait-full.png" alt="screen_time-og_png-portrait-full.png"></a>
+  <h3>screen_time-og_png-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total and budget context are present. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="screen_time-og_png-portrait-half_horizontal.png">
+  <a href="../../tests/images/screen_time-og_png-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/screen_time-og_png-portrait-half_horizontal.png" alt="screen_time-og_png-portrait-half_horizontal.png"></a>
+  <h3>screen_time-og_png-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total and budget context are present. Hours and minutes wrap in the narrow value cell. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#compact-portrait-spacing">compact-portrait-spacing</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="screen_time-og_png-portrait-half_vertical.png">
+  <a href="../../tests/images/screen_time-og_png-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/screen_time-og_png-portrait-half_vertical.png" alt="screen_time-og_png-portrait-half_vertical.png"></a>
+  <h3>screen_time-og_png-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total and budget context are present. The progress track runs into the slot edge.</p>
+  <p><a href="#portrait-progress-track">portrait-progress-track</a></p>
+</article>
+<article id="screen_time-og_png-portrait-quadrant.png">
+  <a href="../../tests/images/screen_time-og_png-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/screen_time-og_png-portrait-quadrant.png" alt="screen_time-og_png-portrait-quadrant.png"></a>
+  <h3>screen_time-og_png-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total and budget context are present. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="screen_time-og_bwry-landscape-full.png">
+  <a href="../../tests/images/screen_time-og_bwry-landscape-full.png"><img loading="lazy" src="../../tests/images/screen_time-og_bwry-landscape-full.png" alt="screen_time-og_bwry-landscape-full.png"></a>
+  <h3>screen_time-og_bwry-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total and budget context are present. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="screen_time-og_bwry-landscape-half_horizontal.png">
+  <a href="../../tests/images/screen_time-og_bwry-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/screen_time-og_bwry-landscape-half_horizontal.png" alt="screen_time-og_bwry-landscape-half_horizontal.png"></a>
+  <h3>screen_time-og_bwry-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total and budget context are present. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="screen_time-og_bwry-landscape-half_vertical.png">
+  <a href="../../tests/images/screen_time-og_bwry-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/screen_time-og_bwry-landscape-half_vertical.png" alt="screen_time-og_bwry-landscape-half_vertical.png"></a>
+  <h3>screen_time-og_bwry-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total and budget context are present. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="screen_time-og_bwry-landscape-quadrant.png">
+  <a href="../../tests/images/screen_time-og_bwry-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/screen_time-og_bwry-landscape-quadrant.png" alt="screen_time-og_bwry-landscape-quadrant.png"></a>
+  <h3>screen_time-og_bwry-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total and budget context are present. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="screen_time-og_bwry-portrait-full.png">
+  <a href="../../tests/images/screen_time-og_bwry-portrait-full.png"><img loading="lazy" src="../../tests/images/screen_time-og_bwry-portrait-full.png" alt="screen_time-og_bwry-portrait-full.png"></a>
+  <h3>screen_time-og_bwry-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total and budget context are present. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="screen_time-og_bwry-portrait-half_horizontal.png">
+  <a href="../../tests/images/screen_time-og_bwry-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/screen_time-og_bwry-portrait-half_horizontal.png" alt="screen_time-og_bwry-portrait-half_horizontal.png"></a>
+  <h3>screen_time-og_bwry-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total and budget context are present. Hours and minutes wrap in the narrow value cell. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#compact-portrait-spacing">compact-portrait-spacing</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="screen_time-og_bwry-portrait-half_vertical.png">
+  <a href="../../tests/images/screen_time-og_bwry-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/screen_time-og_bwry-portrait-half_vertical.png" alt="screen_time-og_bwry-portrait-half_vertical.png"></a>
+  <h3>screen_time-og_bwry-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total and budget context are present. The progress track runs into the slot edge.</p>
+  <p><a href="#portrait-progress-track">portrait-progress-track</a></p>
+</article>
+<article id="screen_time-og_bwry-portrait-quadrant.png">
+  <a href="../../tests/images/screen_time-og_bwry-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/screen_time-og_bwry-portrait-quadrant.png" alt="screen_time-og_bwry-portrait-quadrant.png"></a>
+  <h3>screen_time-og_bwry-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total and budget context are present. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="screen_time-v2-landscape-full.png">
+  <a href="../../tests/images/screen_time-v2-landscape-full.png"><img loading="lazy" src="../../tests/images/screen_time-v2-landscape-full.png" alt="screen_time-v2-landscape-full.png"></a>
+  <h3>screen_time-v2-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total and budget context are present. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="screen_time-v2-landscape-half_horizontal.png">
+  <a href="../../tests/images/screen_time-v2-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/screen_time-v2-landscape-half_horizontal.png" alt="screen_time-v2-landscape-half_horizontal.png"></a>
+  <h3>screen_time-v2-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total and budget context are present. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="screen_time-v2-landscape-half_vertical.png">
+  <a href="../../tests/images/screen_time-v2-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/screen_time-v2-landscape-half_vertical.png" alt="screen_time-v2-landscape-half_vertical.png"></a>
+  <h3>screen_time-v2-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total and budget context are present. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="screen_time-v2-landscape-quadrant.png">
+  <a href="../../tests/images/screen_time-v2-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/screen_time-v2-landscape-quadrant.png" alt="screen_time-v2-landscape-quadrant.png"></a>
+  <h3>screen_time-v2-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total and budget context are present. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="screen_time-v2-portrait-full.png">
+  <a href="../../tests/images/screen_time-v2-portrait-full.png"><img loading="lazy" src="../../tests/images/screen_time-v2-portrait-full.png" alt="screen_time-v2-portrait-full.png"></a>
+  <h3>screen_time-v2-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total and budget context are present. Values and chart content fit within the slot.</p>
+  <p></p>
+</article>
+<article id="screen_time-v2-portrait-half_horizontal.png">
+  <a href="../../tests/images/screen_time-v2-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/screen_time-v2-portrait-half_horizontal.png" alt="screen_time-v2-portrait-half_horizontal.png"></a>
+  <h3>screen_time-v2-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total and budget context are present. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="screen_time-v2-portrait-half_vertical.png">
+  <a href="../../tests/images/screen_time-v2-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/screen_time-v2-portrait-half_vertical.png" alt="screen_time-v2-portrait-half_vertical.png"></a>
+  <h3>screen_time-v2-portrait-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total and budget context are present. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="screen_time-v2-portrait-quadrant.png">
+  <a href="../../tests/images/screen_time-v2-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/screen_time-v2-portrait-quadrant.png" alt="screen_time-v2-portrait-quadrant.png"></a>
+  <h3>screen_time-v2-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total and budget context are present. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="screen_time-frame-landscape-full.png">
+  <a href="../../tests/images/screen_time-frame-landscape-full.png"><img loading="lazy" src="../../tests/images/screen_time-frame-landscape-full.png" alt="screen_time-frame-landscape-full.png"></a>
+  <h3>screen_time-frame-landscape-full</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total and budget context are present. Content occupies a narrow band of the large canvas.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="screen_time-frame-landscape-half_horizontal.png">
+  <a href="../../tests/images/screen_time-frame-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/screen_time-frame-landscape-half_horizontal.png" alt="screen_time-frame-landscape-half_horizontal.png"></a>
+  <h3>screen_time-frame-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total and budget context are present. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="screen_time-frame-landscape-half_vertical.png">
+  <a href="../../tests/images/screen_time-frame-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/screen_time-frame-landscape-half_vertical.png" alt="screen_time-frame-landscape-half_vertical.png"></a>
+  <h3>screen_time-frame-landscape-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total and budget context are present. The content block uses little of the active column height.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="screen_time-frame-landscape-quadrant.png">
+  <a href="../../tests/images/screen_time-frame-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/screen_time-frame-landscape-quadrant.png" alt="screen_time-frame-landscape-quadrant.png"></a>
+  <h3>screen_time-frame-landscape-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total and budget context are present. Type is small relative to the quadrant.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="screen_time-frame-portrait-full.png">
+  <a href="../../tests/images/screen_time-frame-portrait-full.png"><img loading="lazy" src="../../tests/images/screen_time-frame-portrait-full.png" alt="screen_time-frame-portrait-full.png"></a>
+  <h3>screen_time-frame-portrait-full</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total and budget context are present. Content occupies a narrow band of the large canvas.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="screen_time-frame-portrait-half_horizontal.png">
+  <a href="../../tests/images/screen_time-frame-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/screen_time-frame-portrait-half_horizontal.png" alt="screen_time-frame-portrait-half_horizontal.png"></a>
+  <h3>screen_time-frame-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total and budget context are present. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="screen_time-frame-portrait-half_vertical.png">
+  <a href="../../tests/images/screen_time-frame-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/screen_time-frame-portrait-half_vertical.png" alt="screen_time-frame-portrait-half_vertical.png"></a>
+  <h3>screen_time-frame-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total and budget context are present. The content block uses little of the active column height.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="screen_time-frame-portrait-quadrant.png">
+  <a href="../../tests/images/screen_time-frame-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/screen_time-frame-portrait-quadrant.png" alt="screen_time-frame-portrait-quadrant.png"></a>
+  <h3>screen_time-frame-portrait-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total and budget context are present. Type is small relative to the quadrant.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="screen_time-dark-landscape-full.png">
+  <a href="../../tests/images/screen_time-dark-landscape-full.png"><img loading="lazy" src="../../tests/images/screen_time-dark-landscape-full.png" alt="screen_time-dark-landscape-full.png"></a>
+  <h3>screen_time-dark-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total and budget context are present. Values, chart marks, and footer text are legible in dark mode.</p>
+  <p></p>
+</article>
+<article id="screen_time_no_categories-og_png-landscape-full.png">
+  <a href="../../tests/images/screen_time_no_categories-og_png-landscape-full.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-og_png-landscape-full.png" alt="screen_time_no_categories-og_png-landscape-full.png"></a>
+  <h3>screen_time_no_categories-og_png-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total remains available without category data. The unlocks chart replaces the category donut.</p>
+  <p></p>
+</article>
+<article id="screen_time_no_categories-og_png-landscape-half_horizontal.png">
+  <a href="../../tests/images/screen_time_no_categories-og_png-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-og_png-landscape-half_horizontal.png" alt="screen_time_no_categories-og_png-landscape-half_horizontal.png"></a>
+  <h3>screen_time_no_categories-og_png-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total remains available without category data. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="screen_time_no_categories-og_png-landscape-half_vertical.png">
+  <a href="../../tests/images/screen_time_no_categories-og_png-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-og_png-landscape-half_vertical.png" alt="screen_time_no_categories-og_png-landscape-half_vertical.png"></a>
+  <h3>screen_time_no_categories-og_png-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total remains available without category data. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="screen_time_no_categories-og_png-landscape-quadrant.png">
+  <a href="../../tests/images/screen_time_no_categories-og_png-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-og_png-landscape-quadrant.png" alt="screen_time_no_categories-og_png-landscape-quadrant.png"></a>
+  <h3>screen_time_no_categories-og_png-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total remains available without category data. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="screen_time_no_categories-og_png-portrait-full.png">
+  <a href="../../tests/images/screen_time_no_categories-og_png-portrait-full.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-og_png-portrait-full.png" alt="screen_time_no_categories-og_png-portrait-full.png"></a>
+  <h3>screen_time_no_categories-og_png-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total remains available without category data. The unlocks chart replaces the category donut.</p>
+  <p></p>
+</article>
+<article id="screen_time_no_categories-og_png-portrait-half_horizontal.png">
+  <a href="../../tests/images/screen_time_no_categories-og_png-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-og_png-portrait-half_horizontal.png" alt="screen_time_no_categories-og_png-portrait-half_horizontal.png"></a>
+  <h3>screen_time_no_categories-og_png-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total remains available without category data. Hours and minutes wrap in the narrow value cell. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#compact-portrait-spacing">compact-portrait-spacing</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="screen_time_no_categories-og_png-portrait-half_vertical.png">
+  <a href="../../tests/images/screen_time_no_categories-og_png-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-og_png-portrait-half_vertical.png" alt="screen_time_no_categories-og_png-portrait-half_vertical.png"></a>
+  <h3>screen_time_no_categories-og_png-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total remains available without category data. The progress track runs into the slot edge.</p>
+  <p><a href="#portrait-progress-track">portrait-progress-track</a></p>
+</article>
+<article id="screen_time_no_categories-og_png-portrait-quadrant.png">
+  <a href="../../tests/images/screen_time_no_categories-og_png-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-og_png-portrait-quadrant.png" alt="screen_time_no_categories-og_png-portrait-quadrant.png"></a>
+  <h3>screen_time_no_categories-og_png-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total remains available without category data. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="screen_time_no_categories-og_bwry-landscape-full.png">
+  <a href="../../tests/images/screen_time_no_categories-og_bwry-landscape-full.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-og_bwry-landscape-full.png" alt="screen_time_no_categories-og_bwry-landscape-full.png"></a>
+  <h3>screen_time_no_categories-og_bwry-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total remains available without category data. The unlocks chart replaces the category donut.</p>
+  <p></p>
+</article>
+<article id="screen_time_no_categories-og_bwry-landscape-half_horizontal.png">
+  <a href="../../tests/images/screen_time_no_categories-og_bwry-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-og_bwry-landscape-half_horizontal.png" alt="screen_time_no_categories-og_bwry-landscape-half_horizontal.png"></a>
+  <h3>screen_time_no_categories-og_bwry-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total remains available without category data. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="screen_time_no_categories-og_bwry-landscape-half_vertical.png">
+  <a href="../../tests/images/screen_time_no_categories-og_bwry-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-og_bwry-landscape-half_vertical.png" alt="screen_time_no_categories-og_bwry-landscape-half_vertical.png"></a>
+  <h3>screen_time_no_categories-og_bwry-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total remains available without category data. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="screen_time_no_categories-og_bwry-landscape-quadrant.png">
+  <a href="../../tests/images/screen_time_no_categories-og_bwry-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-og_bwry-landscape-quadrant.png" alt="screen_time_no_categories-og_bwry-landscape-quadrant.png"></a>
+  <h3>screen_time_no_categories-og_bwry-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total remains available without category data. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="screen_time_no_categories-og_bwry-portrait-full.png">
+  <a href="../../tests/images/screen_time_no_categories-og_bwry-portrait-full.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-og_bwry-portrait-full.png" alt="screen_time_no_categories-og_bwry-portrait-full.png"></a>
+  <h3>screen_time_no_categories-og_bwry-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total remains available without category data. The unlocks chart replaces the category donut.</p>
+  <p></p>
+</article>
+<article id="screen_time_no_categories-og_bwry-portrait-half_horizontal.png">
+  <a href="../../tests/images/screen_time_no_categories-og_bwry-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-og_bwry-portrait-half_horizontal.png" alt="screen_time_no_categories-og_bwry-portrait-half_horizontal.png"></a>
+  <h3>screen_time_no_categories-og_bwry-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total remains available without category data. Hours and minutes wrap in the narrow value cell. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#compact-portrait-spacing">compact-portrait-spacing</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="screen_time_no_categories-og_bwry-portrait-half_vertical.png">
+  <a href="../../tests/images/screen_time_no_categories-og_bwry-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-og_bwry-portrait-half_vertical.png" alt="screen_time_no_categories-og_bwry-portrait-half_vertical.png"></a>
+  <h3>screen_time_no_categories-og_bwry-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total remains available without category data. The progress track runs into the slot edge.</p>
+  <p><a href="#portrait-progress-track">portrait-progress-track</a></p>
+</article>
+<article id="screen_time_no_categories-og_bwry-portrait-quadrant.png">
+  <a href="../../tests/images/screen_time_no_categories-og_bwry-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-og_bwry-portrait-quadrant.png" alt="screen_time_no_categories-og_bwry-portrait-quadrant.png"></a>
+  <h3>screen_time_no_categories-og_bwry-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total remains available without category data. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="screen_time_no_categories-v2-landscape-full.png">
+  <a href="../../tests/images/screen_time_no_categories-v2-landscape-full.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-v2-landscape-full.png" alt="screen_time_no_categories-v2-landscape-full.png"></a>
+  <h3>screen_time_no_categories-v2-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total remains available without category data. The unlocks chart replaces the category donut.</p>
+  <p></p>
+</article>
+<article id="screen_time_no_categories-v2-landscape-half_horizontal.png">
+  <a href="../../tests/images/screen_time_no_categories-v2-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-v2-landscape-half_horizontal.png" alt="screen_time_no_categories-v2-landscape-half_horizontal.png"></a>
+  <h3>screen_time_no_categories-v2-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total remains available without category data. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="screen_time_no_categories-v2-landscape-half_vertical.png">
+  <a href="../../tests/images/screen_time_no_categories-v2-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-v2-landscape-half_vertical.png" alt="screen_time_no_categories-v2-landscape-half_vertical.png"></a>
+  <h3>screen_time_no_categories-v2-landscape-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total remains available without category data. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="screen_time_no_categories-v2-landscape-quadrant.png">
+  <a href="../../tests/images/screen_time_no_categories-v2-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-v2-landscape-quadrant.png" alt="screen_time_no_categories-v2-landscape-quadrant.png"></a>
+  <h3>screen_time_no_categories-v2-landscape-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total remains available without category data. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="screen_time_no_categories-v2-portrait-full.png">
+  <a href="../../tests/images/screen_time_no_categories-v2-portrait-full.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-v2-portrait-full.png" alt="screen_time_no_categories-v2-portrait-full.png"></a>
+  <h3>screen_time_no_categories-v2-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total remains available without category data. The unlocks chart replaces the category donut.</p>
+  <p></p>
+</article>
+<article id="screen_time_no_categories-v2-portrait-half_horizontal.png">
+  <a href="../../tests/images/screen_time_no_categories-v2-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-v2-portrait-half_horizontal.png" alt="screen_time_no_categories-v2-portrait-half_horizontal.png"></a>
+  <h3>screen_time_no_categories-v2-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total remains available without category data. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="screen_time_no_categories-v2-portrait-half_vertical.png">
+  <a href="../../tests/images/screen_time_no_categories-v2-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-v2-portrait-half_vertical.png" alt="screen_time_no_categories-v2-portrait-half_vertical.png"></a>
+  <h3>screen_time_no_categories-v2-portrait-half_vertical</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total remains available without category data. The trend sits below the metrics within the active column.</p>
+  <p></p>
+</article>
+<article id="screen_time_no_categories-v2-portrait-quadrant.png">
+  <a href="../../tests/images/screen_time_no_categories-v2-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-v2-portrait-quadrant.png" alt="screen_time_no_categories-v2-portrait-quadrant.png"></a>
+  <h3>screen_time_no_categories-v2-portrait-quadrant</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total remains available without category data. The compact summary fits above the title bar.</p>
+  <p></p>
+</article>
+<article id="screen_time_no_categories-frame-landscape-full.png">
+  <a href="../../tests/images/screen_time_no_categories-frame-landscape-full.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-frame-landscape-full.png" alt="screen_time_no_categories-frame-landscape-full.png"></a>
+  <h3>screen_time_no_categories-frame-landscape-full</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total remains available without category data. Content occupies a narrow band of the large canvas.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="screen_time_no_categories-frame-landscape-half_horizontal.png">
+  <a href="../../tests/images/screen_time_no_categories-frame-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-frame-landscape-half_horizontal.png" alt="screen_time_no_categories-frame-landscape-half_horizontal.png"></a>
+  <h3>screen_time_no_categories-frame-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total remains available without category data. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="screen_time_no_categories-frame-landscape-half_vertical.png">
+  <a href="../../tests/images/screen_time_no_categories-frame-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-frame-landscape-half_vertical.png" alt="screen_time_no_categories-frame-landscape-half_vertical.png"></a>
+  <h3>screen_time_no_categories-frame-landscape-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total remains available without category data. The content block uses little of the active column height.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="screen_time_no_categories-frame-landscape-quadrant.png">
+  <a href="../../tests/images/screen_time_no_categories-frame-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-frame-landscape-quadrant.png" alt="screen_time_no_categories-frame-landscape-quadrant.png"></a>
+  <h3>screen_time_no_categories-frame-landscape-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total remains available without category data. Type is small relative to the quadrant.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="screen_time_no_categories-frame-portrait-full.png">
+  <a href="../../tests/images/screen_time_no_categories-frame-portrait-full.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-frame-portrait-full.png" alt="screen_time_no_categories-frame-portrait-full.png"></a>
+  <h3>screen_time_no_categories-frame-portrait-full</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total remains available without category data. Content occupies a narrow band of the large canvas.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="screen_time_no_categories-frame-portrait-half_horizontal.png">
+  <a href="../../tests/images/screen_time_no_categories-frame-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-frame-portrait-half_horizontal.png" alt="screen_time_no_categories-frame-portrait-half_horizontal.png"></a>
+  <h3>screen_time_no_categories-frame-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total remains available without category data. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a></p>
+</article>
+<article id="screen_time_no_categories-frame-portrait-half_vertical.png">
+  <a href="../../tests/images/screen_time_no_categories-frame-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-frame-portrait-half_vertical.png" alt="screen_time_no_categories-frame-portrait-half_vertical.png"></a>
+  <h3>screen_time_no_categories-frame-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total remains available without category data. The content block uses little of the active column height.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="screen_time_no_categories-frame-portrait-quadrant.png">
+  <a href="../../tests/images/screen_time_no_categories-frame-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-frame-portrait-quadrant.png" alt="screen_time_no_categories-frame-portrait-quadrant.png"></a>
+  <h3>screen_time_no_categories-frame-portrait-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The daily usage total remains available without category data. Type is small relative to the quadrant.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="screen_time_no_categories-dark-landscape-full.png">
+  <a href="../../tests/images/screen_time_no_categories-dark-landscape-full.png"><img loading="lazy" src="../../tests/images/screen_time_no_categories-dark-landscape-full.png" alt="screen_time_no_categories-dark-landscape-full.png"></a>
+  <h3>screen_time_no_categories-dark-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The daily usage total remains available without category data. Values, chart marks, and footer text are legible in dark mode.</p>
+  <p></p>
+</article>
+<article id="over_budget-og_png-landscape-full.png">
+  <a href="../../tests/images/over_budget-og_png-landscape-full.png"><img loading="lazy" src="../../tests/images/over_budget-og_png-landscape-full.png" alt="over_budget-og_png-landscape-full.png"></a>
+  <h3>over_budget-og_png-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The 3h 55m usage total is present. The full view shows the 131% budget badge.</p>
+  <p></p>
+</article>
+<article id="over_budget-og_png-landscape-half_horizontal.png">
+  <a href="../../tests/images/over_budget-og_png-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/over_budget-og_png-landscape-half_horizontal.png" alt="over_budget-og_png-landscape-half_horizontal.png"></a>
+  <h3>over_budget-og_png-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. The trend chart sits at the far right of the slot. The percentage copy caps at 100%.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a>, <a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="over_budget-og_png-landscape-half_vertical.png">
+  <a href="../../tests/images/over_budget-og_png-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/over_budget-og_png-landscape-half_vertical.png" alt="over_budget-og_png-landscape-half_vertical.png"></a>
+  <h3>over_budget-og_png-landscape-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. The percentage copy caps at 100%.</p>
+  <p><a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="over_budget-og_png-landscape-quadrant.png">
+  <a href="../../tests/images/over_budget-og_png-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/over_budget-og_png-landscape-quadrant.png" alt="over_budget-og_png-landscape-quadrant.png"></a>
+  <h3>over_budget-og_png-landscape-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. Four equally sized cells compete for attention.</p>
+  <p><a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="over_budget-og_png-portrait-full.png">
+  <a href="../../tests/images/over_budget-og_png-portrait-full.png"><img loading="lazy" src="../../tests/images/over_budget-og_png-portrait-full.png" alt="over_budget-og_png-portrait-full.png"></a>
+  <h3>over_budget-og_png-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The 3h 55m usage total is present. The full view shows the 131% budget badge.</p>
+  <p></p>
+</article>
+<article id="over_budget-og_png-portrait-half_horizontal.png">
+  <a href="../../tests/images/over_budget-og_png-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/over_budget-og_png-portrait-half_horizontal.png" alt="over_budget-og_png-portrait-half_horizontal.png"></a>
+  <h3>over_budget-og_png-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. Hours and minutes wrap in the narrow value cell. The trend chart sits at the far right of the slot. The percentage copy caps at 100%.</p>
+  <p><a href="#compact-portrait-spacing">compact-portrait-spacing</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a>, <a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="over_budget-og_png-portrait-half_vertical.png">
+  <a href="../../tests/images/over_budget-og_png-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/over_budget-og_png-portrait-half_vertical.png" alt="over_budget-og_png-portrait-half_vertical.png"></a>
+  <h3>over_budget-og_png-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. Hours and minutes wrap in the narrow value cell. The footer date is ellipsized. The percentage copy caps at 100%.</p>
+  <p><a href="#compact-portrait-spacing">compact-portrait-spacing</a>, <a href="#portrait-footer-date">portrait-footer-date</a>, <a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="over_budget-og_png-portrait-quadrant.png">
+  <a href="../../tests/images/over_budget-og_png-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/over_budget-og_png-portrait-quadrant.png" alt="over_budget-og_png-portrait-quadrant.png"></a>
+  <h3>over_budget-og_png-portrait-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. Four equally sized cells compete for attention.</p>
+  <p><a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="over_budget-og_bwry-landscape-full.png">
+  <a href="../../tests/images/over_budget-og_bwry-landscape-full.png"><img loading="lazy" src="../../tests/images/over_budget-og_bwry-landscape-full.png" alt="over_budget-og_bwry-landscape-full.png"></a>
+  <h3>over_budget-og_bwry-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The 3h 55m usage total is present. The full view shows the 131% budget badge.</p>
+  <p></p>
+</article>
+<article id="over_budget-og_bwry-landscape-half_horizontal.png">
+  <a href="../../tests/images/over_budget-og_bwry-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/over_budget-og_bwry-landscape-half_horizontal.png" alt="over_budget-og_bwry-landscape-half_horizontal.png"></a>
+  <h3>over_budget-og_bwry-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. The trend chart sits at the far right of the slot. The percentage copy caps at 100%.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a>, <a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="over_budget-og_bwry-landscape-half_vertical.png">
+  <a href="../../tests/images/over_budget-og_bwry-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/over_budget-og_bwry-landscape-half_vertical.png" alt="over_budget-og_bwry-landscape-half_vertical.png"></a>
+  <h3>over_budget-og_bwry-landscape-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. The percentage copy caps at 100%.</p>
+  <p><a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="over_budget-og_bwry-landscape-quadrant.png">
+  <a href="../../tests/images/over_budget-og_bwry-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/over_budget-og_bwry-landscape-quadrant.png" alt="over_budget-og_bwry-landscape-quadrant.png"></a>
+  <h3>over_budget-og_bwry-landscape-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. Four equally sized cells compete for attention.</p>
+  <p><a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="over_budget-og_bwry-portrait-full.png">
+  <a href="../../tests/images/over_budget-og_bwry-portrait-full.png"><img loading="lazy" src="../../tests/images/over_budget-og_bwry-portrait-full.png" alt="over_budget-og_bwry-portrait-full.png"></a>
+  <h3>over_budget-og_bwry-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The 3h 55m usage total is present. The full view shows the 131% budget badge.</p>
+  <p></p>
+</article>
+<article id="over_budget-og_bwry-portrait-half_horizontal.png">
+  <a href="../../tests/images/over_budget-og_bwry-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/over_budget-og_bwry-portrait-half_horizontal.png" alt="over_budget-og_bwry-portrait-half_horizontal.png"></a>
+  <h3>over_budget-og_bwry-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. Hours and minutes wrap in the narrow value cell. The trend chart sits at the far right of the slot. The percentage copy caps at 100%.</p>
+  <p><a href="#compact-portrait-spacing">compact-portrait-spacing</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a>, <a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="over_budget-og_bwry-portrait-half_vertical.png">
+  <a href="../../tests/images/over_budget-og_bwry-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/over_budget-og_bwry-portrait-half_vertical.png" alt="over_budget-og_bwry-portrait-half_vertical.png"></a>
+  <h3>over_budget-og_bwry-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. Hours and minutes wrap in the narrow value cell. The footer date is ellipsized. The percentage copy caps at 100%.</p>
+  <p><a href="#compact-portrait-spacing">compact-portrait-spacing</a>, <a href="#portrait-footer-date">portrait-footer-date</a>, <a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="over_budget-og_bwry-portrait-quadrant.png">
+  <a href="../../tests/images/over_budget-og_bwry-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/over_budget-og_bwry-portrait-quadrant.png" alt="over_budget-og_bwry-portrait-quadrant.png"></a>
+  <h3>over_budget-og_bwry-portrait-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. Four equally sized cells compete for attention.</p>
+  <p><a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="over_budget-v2-landscape-full.png">
+  <a href="../../tests/images/over_budget-v2-landscape-full.png"><img loading="lazy" src="../../tests/images/over_budget-v2-landscape-full.png" alt="over_budget-v2-landscape-full.png"></a>
+  <h3>over_budget-v2-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The 3h 55m usage total is present. The full view shows the 131% budget badge.</p>
+  <p></p>
+</article>
+<article id="over_budget-v2-landscape-half_horizontal.png">
+  <a href="../../tests/images/over_budget-v2-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/over_budget-v2-landscape-half_horizontal.png" alt="over_budget-v2-landscape-half_horizontal.png"></a>
+  <h3>over_budget-v2-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. The trend chart sits at the far right of the slot. The percentage copy caps at 100%.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a>, <a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="over_budget-v2-landscape-half_vertical.png">
+  <a href="../../tests/images/over_budget-v2-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/over_budget-v2-landscape-half_vertical.png" alt="over_budget-v2-landscape-half_vertical.png"></a>
+  <h3>over_budget-v2-landscape-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. The percentage copy caps at 100%.</p>
+  <p><a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="over_budget-v2-landscape-quadrant.png">
+  <a href="../../tests/images/over_budget-v2-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/over_budget-v2-landscape-quadrant.png" alt="over_budget-v2-landscape-quadrant.png"></a>
+  <h3>over_budget-v2-landscape-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. Four equally sized cells compete for attention.</p>
+  <p><a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="over_budget-v2-portrait-full.png">
+  <a href="../../tests/images/over_budget-v2-portrait-full.png"><img loading="lazy" src="../../tests/images/over_budget-v2-portrait-full.png" alt="over_budget-v2-portrait-full.png"></a>
+  <h3>over_budget-v2-portrait-full</h3>
+  <p><strong class="pass">Pass</strong> The 3h 55m usage total is present. The full view shows the 131% budget badge.</p>
+  <p></p>
+</article>
+<article id="over_budget-v2-portrait-half_horizontal.png">
+  <a href="../../tests/images/over_budget-v2-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/over_budget-v2-portrait-half_horizontal.png" alt="over_budget-v2-portrait-half_horizontal.png"></a>
+  <h3>over_budget-v2-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. The trend chart sits at the far right of the slot. The percentage copy caps at 100%.</p>
+  <p><a href="#half-horizontal-balance">half-horizontal-balance</a>, <a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="over_budget-v2-portrait-half_vertical.png">
+  <a href="../../tests/images/over_budget-v2-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/over_budget-v2-portrait-half_vertical.png" alt="over_budget-v2-portrait-half_vertical.png"></a>
+  <h3>over_budget-v2-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. The percentage copy caps at 100%.</p>
+  <p><a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="over_budget-v2-portrait-quadrant.png">
+  <a href="../../tests/images/over_budget-v2-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/over_budget-v2-portrait-quadrant.png" alt="over_budget-v2-portrait-quadrant.png"></a>
+  <h3>over_budget-v2-portrait-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. Four equally sized cells compete for attention.</p>
+  <p><a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="over_budget-frame-landscape-full.png">
+  <a href="../../tests/images/over_budget-frame-landscape-full.png"><img loading="lazy" src="../../tests/images/over_budget-frame-landscape-full.png" alt="over_budget-frame-landscape-full.png"></a>
+  <h3>over_budget-frame-landscape-full</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. Content occupies a narrow band of the large canvas.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="over_budget-frame-landscape-half_horizontal.png">
+  <a href="../../tests/images/over_budget-frame-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/over_budget-frame-landscape-half_horizontal.png" alt="over_budget-frame-landscape-half_horizontal.png"></a>
+  <h3>over_budget-frame-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot. The percentage copy caps at 100%.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a>, <a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="over_budget-frame-landscape-half_vertical.png">
+  <a href="../../tests/images/over_budget-frame-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/over_budget-frame-landscape-half_vertical.png" alt="over_budget-frame-landscape-half_vertical.png"></a>
+  <h3>over_budget-frame-landscape-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. The content block uses little of the active column height. The percentage copy caps at 100%.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="over_budget-frame-landscape-quadrant.png">
+  <a href="../../tests/images/over_budget-frame-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/over_budget-frame-landscape-quadrant.png" alt="over_budget-frame-landscape-quadrant.png"></a>
+  <h3>over_budget-frame-landscape-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. Type is small relative to the quadrant. Four equally sized cells compete for attention.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="over_budget-frame-portrait-full.png">
+  <a href="../../tests/images/over_budget-frame-portrait-full.png"><img loading="lazy" src="../../tests/images/over_budget-frame-portrait-full.png" alt="over_budget-frame-portrait-full.png"></a>
+  <h3>over_budget-frame-portrait-full</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. Content occupies a narrow band of the large canvas.</p>
+  <p><a href="#frame-scale">frame-scale</a></p>
+</article>
+<article id="over_budget-frame-portrait-half_horizontal.png">
+  <a href="../../tests/images/over_budget-frame-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/over_budget-frame-portrait-half_horizontal.png" alt="over_budget-frame-portrait-half_horizontal.png"></a>
+  <h3>over_budget-frame-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. Small type leaves most of the active strip empty. The trend chart sits at the far right of the slot. The percentage copy caps at 100%.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#half-horizontal-balance">half-horizontal-balance</a>, <a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="over_budget-frame-portrait-half_vertical.png">
+  <a href="../../tests/images/over_budget-frame-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/over_budget-frame-portrait-half_vertical.png" alt="over_budget-frame-portrait-half_vertical.png"></a>
+  <h3>over_budget-frame-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. The content block uses little of the active column height. The percentage copy caps at 100%.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="over_budget-frame-portrait-quadrant.png">
+  <a href="../../tests/images/over_budget-frame-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/over_budget-frame-portrait-quadrant.png" alt="over_budget-frame-portrait-quadrant.png"></a>
+  <h3>over_budget-frame-portrait-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The 3h 55m usage total is present. Type is small relative to the quadrant. Four equally sized cells compete for attention.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="over_budget-dark-landscape-full.png">
+  <a href="../../tests/images/over_budget-dark-landscape-full.png"><img loading="lazy" src="../../tests/images/over_budget-dark-landscape-full.png" alt="over_budget-dark-landscape-full.png"></a>
+  <h3>over_budget-dark-landscape-full</h3>
+  <p><strong class="pass">Pass</strong> The 3h 55m usage total is present. Values, chart marks, and footer text are legible in dark mode.</p>
+  <p></p>
+</article>
+<article id="sparse-og_png-landscape-full.png">
+  <a href="../../tests/images/sparse-og_png-landscape-full.png"><img loading="lazy" src="../../tests/images/sparse-og_png-landscape-full.png" alt="sparse-og_png-landscape-full.png"></a>
+  <h3>sparse-og_png-landscape-full</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. The percentage copy caps at 100%.</p>
+  <p><a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-og_png-landscape-half_horizontal.png">
+  <a href="../../tests/images/sparse-og_png-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/sparse-og_png-landscape-half_horizontal.png" alt="sparse-og_png-landscape-half_horizontal.png"></a>
+  <h3>sparse-og_png-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. The percentage copy caps at 100%.</p>
+  <p><a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-og_png-landscape-half_vertical.png">
+  <a href="../../tests/images/sparse-og_png-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/sparse-og_png-landscape-half_vertical.png" alt="sparse-og_png-landscape-half_vertical.png"></a>
+  <h3>sparse-og_png-landscape-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. The percentage copy caps at 100%.</p>
+  <p><a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-og_png-landscape-quadrant.png">
+  <a href="../../tests/images/sparse-og_png-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/sparse-og_png-landscape-quadrant.png" alt="sparse-og_png-landscape-quadrant.png"></a>
+  <h3>sparse-og_png-landscape-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. Four equally sized cells compete for attention.</p>
+  <p><a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="sparse-og_png-portrait-full.png">
+  <a href="../../tests/images/sparse-og_png-portrait-full.png"><img loading="lazy" src="../../tests/images/sparse-og_png-portrait-full.png" alt="sparse-og_png-portrait-full.png"></a>
+  <h3>sparse-og_png-portrait-full</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. The percentage copy caps at 100%. Daily Progress and Screen Categories stack with the full progress labels visible.</p>
+  <p><a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-og_png-portrait-half_horizontal.png">
+  <a href="../../tests/images/sparse-og_png-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/sparse-og_png-portrait-half_horizontal.png" alt="sparse-og_png-portrait-half_horizontal.png"></a>
+  <h3>sparse-og_png-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. The percentage copy caps at 100%.</p>
+  <p><a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-og_png-portrait-half_vertical.png">
+  <a href="../../tests/images/sparse-og_png-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/sparse-og_png-portrait-half_vertical.png" alt="sparse-og_png-portrait-half_vertical.png"></a>
+  <h3>sparse-og_png-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. Hours and minutes wrap in the narrow value cell. The footer date is ellipsized. The percentage copy caps at 100%.</p>
+  <p><a href="#compact-portrait-spacing">compact-portrait-spacing</a>, <a href="#portrait-footer-date">portrait-footer-date</a>, <a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-og_png-portrait-quadrant.png">
+  <a href="../../tests/images/sparse-og_png-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/sparse-og_png-portrait-quadrant.png" alt="sparse-og_png-portrait-quadrant.png"></a>
+  <h3>sparse-og_png-portrait-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. Four equally sized cells compete for attention.</p>
+  <p><a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="sparse-og_bwry-landscape-full.png">
+  <a href="../../tests/images/sparse-og_bwry-landscape-full.png"><img loading="lazy" src="../../tests/images/sparse-og_bwry-landscape-full.png" alt="sparse-og_bwry-landscape-full.png"></a>
+  <h3>sparse-og_bwry-landscape-full</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. The percentage copy caps at 100%.</p>
+  <p><a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-og_bwry-landscape-half_horizontal.png">
+  <a href="../../tests/images/sparse-og_bwry-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/sparse-og_bwry-landscape-half_horizontal.png" alt="sparse-og_bwry-landscape-half_horizontal.png"></a>
+  <h3>sparse-og_bwry-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. The percentage copy caps at 100%.</p>
+  <p><a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-og_bwry-landscape-half_vertical.png">
+  <a href="../../tests/images/sparse-og_bwry-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/sparse-og_bwry-landscape-half_vertical.png" alt="sparse-og_bwry-landscape-half_vertical.png"></a>
+  <h3>sparse-og_bwry-landscape-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. The percentage copy caps at 100%.</p>
+  <p><a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-og_bwry-landscape-quadrant.png">
+  <a href="../../tests/images/sparse-og_bwry-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/sparse-og_bwry-landscape-quadrant.png" alt="sparse-og_bwry-landscape-quadrant.png"></a>
+  <h3>sparse-og_bwry-landscape-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. Four equally sized cells compete for attention.</p>
+  <p><a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="sparse-og_bwry-portrait-full.png">
+  <a href="../../tests/images/sparse-og_bwry-portrait-full.png"><img loading="lazy" src="../../tests/images/sparse-og_bwry-portrait-full.png" alt="sparse-og_bwry-portrait-full.png"></a>
+  <h3>sparse-og_bwry-portrait-full</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. The percentage copy caps at 100%. Daily Progress and Screen Categories stack with the full progress labels visible.</p>
+  <p><a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-og_bwry-portrait-half_horizontal.png">
+  <a href="../../tests/images/sparse-og_bwry-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/sparse-og_bwry-portrait-half_horizontal.png" alt="sparse-og_bwry-portrait-half_horizontal.png"></a>
+  <h3>sparse-og_bwry-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. The percentage copy caps at 100%.</p>
+  <p><a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-og_bwry-portrait-half_vertical.png">
+  <a href="../../tests/images/sparse-og_bwry-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/sparse-og_bwry-portrait-half_vertical.png" alt="sparse-og_bwry-portrait-half_vertical.png"></a>
+  <h3>sparse-og_bwry-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. Hours and minutes wrap in the narrow value cell. The footer date is ellipsized. The percentage copy caps at 100%.</p>
+  <p><a href="#compact-portrait-spacing">compact-portrait-spacing</a>, <a href="#portrait-footer-date">portrait-footer-date</a>, <a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-og_bwry-portrait-quadrant.png">
+  <a href="../../tests/images/sparse-og_bwry-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/sparse-og_bwry-portrait-quadrant.png" alt="sparse-og_bwry-portrait-quadrant.png"></a>
+  <h3>sparse-og_bwry-portrait-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. Four equally sized cells compete for attention.</p>
+  <p><a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="sparse-v2-landscape-full.png">
+  <a href="../../tests/images/sparse-v2-landscape-full.png"><img loading="lazy" src="../../tests/images/sparse-v2-landscape-full.png" alt="sparse-v2-landscape-full.png"></a>
+  <h3>sparse-v2-landscape-full</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. The percentage copy caps at 100%.</p>
+  <p><a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-v2-landscape-half_horizontal.png">
+  <a href="../../tests/images/sparse-v2-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/sparse-v2-landscape-half_horizontal.png" alt="sparse-v2-landscape-half_horizontal.png"></a>
+  <h3>sparse-v2-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. The percentage copy caps at 100%.</p>
+  <p><a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-v2-landscape-half_vertical.png">
+  <a href="../../tests/images/sparse-v2-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/sparse-v2-landscape-half_vertical.png" alt="sparse-v2-landscape-half_vertical.png"></a>
+  <h3>sparse-v2-landscape-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. The percentage copy caps at 100%.</p>
+  <p><a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-v2-landscape-quadrant.png">
+  <a href="../../tests/images/sparse-v2-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/sparse-v2-landscape-quadrant.png" alt="sparse-v2-landscape-quadrant.png"></a>
+  <h3>sparse-v2-landscape-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. Four equally sized cells compete for attention.</p>
+  <p><a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="sparse-v2-portrait-full.png">
+  <a href="../../tests/images/sparse-v2-portrait-full.png"><img loading="lazy" src="../../tests/images/sparse-v2-portrait-full.png" alt="sparse-v2-portrait-full.png"></a>
+  <h3>sparse-v2-portrait-full</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. The percentage copy caps at 100%. Daily Progress and Screen Categories stack with the full progress labels visible.</p>
+  <p><a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-v2-portrait-half_horizontal.png">
+  <a href="../../tests/images/sparse-v2-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/sparse-v2-portrait-half_horizontal.png" alt="sparse-v2-portrait-half_horizontal.png"></a>
+  <h3>sparse-v2-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. The percentage copy caps at 100%.</p>
+  <p><a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-v2-portrait-half_vertical.png">
+  <a href="../../tests/images/sparse-v2-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/sparse-v2-portrait-half_vertical.png" alt="sparse-v2-portrait-half_vertical.png"></a>
+  <h3>sparse-v2-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. The percentage copy caps at 100%.</p>
+  <p><a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-v2-portrait-quadrant.png">
+  <a href="../../tests/images/sparse-v2-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/sparse-v2-portrait-quadrant.png" alt="sparse-v2-portrait-quadrant.png"></a>
+  <h3>sparse-v2-portrait-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. Four equally sized cells compete for attention.</p>
+  <p><a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="sparse-frame-landscape-full.png">
+  <a href="../../tests/images/sparse-frame-landscape-full.png"><img loading="lazy" src="../../tests/images/sparse-frame-landscape-full.png" alt="sparse-frame-landscape-full.png"></a>
+  <h3>sparse-frame-landscape-full</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. Content occupies a narrow band of the large canvas. The percentage copy caps at 100%.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-frame-landscape-half_horizontal.png">
+  <a href="../../tests/images/sparse-frame-landscape-half_horizontal.png"><img loading="lazy" src="../../tests/images/sparse-frame-landscape-half_horizontal.png" alt="sparse-frame-landscape-half_horizontal.png"></a>
+  <h3>sparse-frame-landscape-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. Small type leaves most of the active strip empty. The percentage copy caps at 100%.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-frame-landscape-half_vertical.png">
+  <a href="../../tests/images/sparse-frame-landscape-half_vertical.png"><img loading="lazy" src="../../tests/images/sparse-frame-landscape-half_vertical.png" alt="sparse-frame-landscape-half_vertical.png"></a>
+  <h3>sparse-frame-landscape-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. The content block uses little of the active column height. The percentage copy caps at 100%.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-frame-landscape-quadrant.png">
+  <a href="../../tests/images/sparse-frame-landscape-quadrant.png"><img loading="lazy" src="../../tests/images/sparse-frame-landscape-quadrant.png" alt="sparse-frame-landscape-quadrant.png"></a>
+  <h3>sparse-frame-landscape-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. Type is small relative to the quadrant. Four equally sized cells compete for attention.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article>
+<article id="sparse-frame-portrait-full.png">
+  <a href="../../tests/images/sparse-frame-portrait-full.png"><img loading="lazy" src="../../tests/images/sparse-frame-portrait-full.png" alt="sparse-frame-portrait-full.png"></a>
+  <h3>sparse-frame-portrait-full</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. Content occupies a narrow band of the large canvas. The percentage copy caps at 100%. Daily Progress and Screen Categories stack with the full progress labels visible.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-frame-portrait-half_horizontal.png">
+  <a href="../../tests/images/sparse-frame-portrait-half_horizontal.png"><img loading="lazy" src="../../tests/images/sparse-frame-portrait-half_horizontal.png" alt="sparse-frame-portrait-half_horizontal.png"></a>
+  <h3>sparse-frame-portrait-half_horizontal</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. Small type leaves most of the active strip empty. The percentage copy caps at 100%.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-frame-portrait-half_vertical.png">
+  <a href="../../tests/images/sparse-frame-portrait-half_vertical.png"><img loading="lazy" src="../../tests/images/sparse-frame-portrait-half_vertical.png" alt="sparse-frame-portrait-half_vertical.png"></a>
+  <h3>sparse-frame-portrait-half_vertical</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. The content block uses little of the active column height. The percentage copy caps at 100%.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#capped-percentage-copy">capped-percentage-copy</a></p>
+</article>
+<article id="sparse-frame-portrait-quadrant.png">
+  <a href="../../tests/images/sparse-frame-portrait-quadrant.png"><img loading="lazy" src="../../tests/images/sparse-frame-portrait-quadrant.png" alt="sparse-frame-portrait-quadrant.png"></a>
+  <h3>sparse-frame-portrait-quadrant</h3>
+  <p><strong class="warning">Warning</strong> The single-day steps and screen-time readings are present. Type is small relative to the quadrant. Four equally sized cells compete for attention.</p>
+  <p><a href="#frame-scale">frame-scale</a>, <a href="#combined-quadrant-hierarchy">combined-quadrant-hierarchy</a></p>
+</article></main>
+</html>
