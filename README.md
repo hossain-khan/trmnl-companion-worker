@@ -50,8 +50,6 @@ npm run test:visual              # Headless Chromium visual tests across OG/v2/F
 
 ## License
 
-Copyright 2026 Hossain Khan
-
 The TRMNL Companion Worker source code is licensed under the [Apache License 2.0](LICENSE).
 
 Third-party libraries, reference materials, logos and badges remain subject to their respective licenses and usage terms.
