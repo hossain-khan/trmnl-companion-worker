@@ -4,6 +4,12 @@ Standalone Cloudflare Worker (Hono + TypeScript + D1) deployed at **`https://com
 - The **TRMNL Companion** Android app QR pairing & telemetry ingest API (`/api/v1/*`)
 - The **TRMNL 3P Native Plugin** OAuth2 lifecycle (`/install`, `/webhook/installed`, `/manage`, `/markup`, `/webhook/uninstalled`) and settings portal (`/portal`)
 
+## Run your own instance
+
+Follow the [self-hosting guide](docs/SELF_HOSTING.md) to provision your own Cloudflare Worker, D1 database and TRMNL plugin using the [example configuration](wrangler.self-hosted.example.json). Verify that your Android build supports custom servers before pairing. Independent end-to-end device testing is still pending.
+
+For local development, see [Contributing](CONTRIBUTING.md). Report security concerns privately through [SECURITY.md](SECURITY.md).
+
 ## Quick Start (Local)
 
 ```bash

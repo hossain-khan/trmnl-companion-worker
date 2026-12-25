@@ -68,6 +68,44 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(web404.status).toBe(404);
   });
 
+  it("uses the configured HTTPS origin for public URLs and Android pairing across aliases", async () => {
+    const app = createApp({ nowMs: () => FIXED_NOW_MS });
+    const origin = "https://display.example.org:8443";
+    const alias = "https://alias.example.org";
+    const instance = { ...env, PUBLIC_ORIGIN: `${origin}/` };
+
+    for (const path of ["/", "/docs"]) {
+      const res = await app.request(`${alias}${path}?ignored=yes`, {}, instance);
+      const html = await res.text();
+      expect(html).toContain(`rel="canonical" href="${origin}${path}"`);
+      expect(html).toContain(`property="og:url" content="${origin}${path}"`);
+      expect(html).toContain(`property="og:image" content="${origin}/assets/og-banner.jpg"`);
+      expect(html).toContain(`name="twitter:image" content="${origin}/assets/og-banner.jpg"`);
+      expect(html).not.toContain("companion.trmnl.us");
+    }
+
+    const { sessionCookie } = await seedAccount({ nowMs: FIXED_NOW_MS });
+    const res = await app.request(
+      `${alias}/portal/pair-code`,
+      { method: "POST", headers: { Cookie: sessionCookie, Origin: alias } },
+      instance,
+    );
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain(`&amp;api=${encodeURIComponent(origin)}"`);
+  });
+
+  it("uses the request origin without configuration and rejects invalid public origins", async () => {
+    const app = createApp();
+    const url = "https://display.example.org/docs";
+    const res = await app.request(url, {}, { ...env, PUBLIC_ORIGIN: undefined });
+    expect(await res.text()).toContain(`rel="canonical" href="${url}"`);
+
+    for (const origin of ["http://display.example", "https://user@display.example", url]) {
+      const bad = await app.request(url, {}, { ...env, PUBLIC_ORIGIN: origin });
+      expect(bad.status).toBe(500);
+    }
+  });
+
   it("handles GET /portal, invalid settings (400), device revoke via portal, and expired session (401)", async () => {
     const app = createApp({ nowMs: () => FIXED_NOW_MS });
     const { account, sessionCookie } = await seedAccount({ nowMs: FIXED_NOW_MS });

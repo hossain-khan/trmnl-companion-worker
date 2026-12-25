@@ -3,14 +3,29 @@
 /**
  * Non-destructive live smoke test for trmnl-companion-worker.
  * Usage:
- *   npm run smoke
+ *   npm run smoke  (local self-hosted config if present, otherwise official)
  *   node scripts/smoke.mjs https://your-staging-url.example
  */
 
-const baseUrl = (process.argv[2] ?? process.env.SMOKE_BASE_URL ?? "https://companion.trmnl.us").replace(
-  /\/+$/,
-  "",
-);
+import { existsSync, readFileSync } from "node:fs";
+
+function defaultOrigin() {
+  const config = new URL("../wrangler.self-hosted.json", import.meta.url);
+  if (!existsSync(config)) return "https://companion.trmnl.us";
+
+  const origin = JSON.parse(readFileSync(config, "utf8")).vars?.PUBLIC_ORIGIN;
+  if (!origin || new URL(origin).hostname === "my-companion.example") {
+    throw new Error("Set PUBLIC_ORIGIN in wrangler.self-hosted.json before running smoke checks.");
+  }
+  return origin;
+}
+
+const target = new URL(process.argv[2] ?? process.env.SMOKE_BASE_URL ?? defaultOrigin());
+const localHttp = target.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(target.hostname);
+if ((!localHttp && target.protocol !== "https:") || target.href !== `${target.origin}/`) {
+  throw new Error("Provide an HTTPS origin or local HTTP origin without credentials, path, query or fragment.");
+}
+const baseUrl = target.origin;
 const userAgent = "TRMNL-Companion-Smoke/1.0";
 
 const checks = [

@@ -1,7 +1,7 @@
 # Android Companion API Contract (`companion.trmnl.us`)
 
 Authoritative backend API specification for the **TRMNL Companion** Android app (`trmnl-companion`).
-All endpoints are served by this Cloudflare Worker at **`https://companion.trmnl.us`**.
+The official service uses **`https://companion.trmnl.us`**. [Self-hosted Workers](SELF_HOSTING.md) use the same paths on a separate origin.
 
 ---
 
@@ -17,6 +17,7 @@ All endpoints are served by this Cloudflare Worker at **`https://companion.trmnl
   - `host`: `pair`
   - `code` query param: 8-character Crockford-style code (e.g., `K7M9-P2QR`, unambiguous alphabet `23456789ABCDEFGHJKMNPQRSTUVWXYZ`). Hyphens/spaces/lowercase are normalized server-side.
   - `api` query param: URL-encoded API origin (e.g., `https://companion.trmnl.us`). Validate scheme is `https` (allow `http` only for local emulator/debug builds) and persist it alongside the credentials so staging/self-hosted Workers also work.
+  - For custom servers, show the exact HTTPS origin and require approval before sending the code. Keep sync credentials bound to that origin. Pair again when switching servers. Verify support in the Android build before using this flow.
   - Support manual 8-char code entry in case the user cannot scan a QR code (default `api` to `https://companion.trmnl.us`).
 
 ---
