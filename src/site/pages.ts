@@ -49,7 +49,7 @@ function home(origin: string, signedIn: boolean): string {
   const cards = dashboardCards();
   const content = `<section class="hero" aria-labelledby="hero-heading">
 <div class="hero-badge">${ICONS.android}<span>Android App - Coming Soon on Google Play</span></div>
-<h2 id="hero-heading">Your daily wellbeing, calmly on e-paper.</h2>
+<h1 id="hero-heading">Your daily wellbeing, calmly on e-paper.</h1>
 <p class="hero-lead">Sync opt-in <strong>Health Connect</strong> and <strong>Android Screen Time</strong> summaries from your phone to your TRMNL display. Zero ads, zero tracking, rolling 30-day retention.</p>
 <input type="checkbox" id="coming-soon-toggle" class="visually-hidden">
 <div class="hero-actions"><label for="coming-soon-toggle" class="btn btn-primary" role="button">Install on TRMNL ${ICONS.arrowRight}</label><a class="btn btn-outline" href="/docs">Setup &amp; Privacy Guide</a></div>

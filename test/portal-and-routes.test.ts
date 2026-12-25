@@ -54,6 +54,13 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(faviconRes.headers.get("Content-Type")).toContain("image/svg+xml");
     expect(await faviconRes.text()).toContain("tc-fav-cutout");
 
+    const sitemapRes = await app.request("https://companion.trmnl.us/sitemap.xml", {}, env);
+    expect(sitemapRes.status).toBe(200);
+    expect(sitemapRes.headers.get("Content-Type")).toContain("application/xml");
+    const sitemapXml = await sitemapRes.text();
+    expect(sitemapXml).toContain("<loc>https://companion.trmnl.us/</loc>");
+    expect(sitemapXml).toContain("<loc>https://companion.trmnl.us/docs</loc>");
+
     const { sessionCookie } = await seedAccount({ nowMs: FIXED_NOW_MS });
     const authedDocsRes = await app.request(
       "https://companion.trmnl.us/docs",
@@ -86,6 +93,13 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
       expect(html).toContain(`name="twitter:image" content="${origin}/assets/og-dashboard.jpg"`);
       expect(html).not.toContain("companion.trmnl.us");
     }
+
+    const sitemapRes = await app.request(`${alias}/sitemap.xml`, {}, instance);
+    expect(sitemapRes.status).toBe(200);
+    const sitemapXml = await sitemapRes.text();
+    expect(sitemapXml).toContain(`<loc>${origin}/</loc>`);
+    expect(sitemapXml).toContain(`<loc>${origin}/docs</loc>`);
+    expect(sitemapXml).not.toContain("companion.trmnl.us");
 
     const { sessionCookie } = await seedAccount({ nowMs: FIXED_NOW_MS });
     const res = await app.request(

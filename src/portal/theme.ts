@@ -1032,6 +1032,7 @@ export const TRMNL_THEME_CSS = `
     flex-shrink: 0;
   }
 
+  .hero h1,
   .hero h2 {
     margin: 0 auto 0.85rem;
     max-width: 18ch;
