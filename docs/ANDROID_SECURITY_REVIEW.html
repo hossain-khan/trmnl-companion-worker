@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Android Companion security review | TRMNL</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102c32;--green:#006951;--line:#d6e2de}
+body{margin:0;background:#f3f6f3;color:var(--ink);font:16px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+header{background:#102c32;color:white;border-top:5px solid #91ebbc;position:relative;overflow:hidden}
+header:before{content:"";position:absolute;inset:0;background:radial-gradient(#90f2c95c 1.3px,transparent 1.6px) 0 0/15px 15px;mask-image:linear-gradient(100deg,transparent 46%,black)}
+.hero,.layout{width:min(1140px,92%);margin:auto;position:relative}
+.hero{padding:48px 0 42px}
+.brand,nav b,h2:before,th{font:700 12px/1.5 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+.brand{color:#9cf3c7;display:flex;align-items:center;gap:12px}
+h1,h2,h3{line-height:1.15;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,65px);max-width:760px;margin:24px 0}
+header p{color:#d5e7e3;font-size:14px;margin:0}
+header code{background:#28464b;color:white}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:4%;align-items:start;padding:42px 0 80px}
+nav{position:sticky;top:32px;display:grid;gap:4px;font-size:14px}
+nav b{color:#506d68;margin-bottom:12px}
+nav a{text-decoration:none;color:var(--ink);padding:9px 0;border-bottom:1px solid var(--line)}
+nav a:hover,a:hover{color:#00533d;text-decoration:underline}
+nav span{color:var(--green);font:12px monospace;margin-right:10px}
+main{min-width:0;counter-reset:section}
+section{background:white;border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,36px);margin:22px 0;scroll-margin:20px}
+h2{font-size:clamp(26px,3vw,34px);margin:0 0 26px;counter-increment:section}
+h2:before{content:counter(section,decimal-leading-zero) " / ";color:var(--green);display:block;margin-bottom:9px}
+h3{font-size:21px;margin:32px 0 14px}
+p,li{color:#334d52}
+strong{color:var(--ink)}
+a{color:var(--green);text-underline-offset:3px}
+code{font: .88em/1.5 ui-monospace,monospace;background:#edf3f2;border-radius:4px;padding:2px 4px}
+blockquote{margin:0 0 20px;background:#daf5e7;padding:20px 24px;border-radius:4px 14px 14px 4px;border-left:4px solid var(--green)}
+blockquote p{margin:0}
+blockquote strong{display:block;color:#005740;font-size:1.18em;margin-bottom:7px;line-height:1.35}
+table{border-spacing:0;width:100%;font-size:15px;text-align:left;line-height:1.55}
+td,th{padding:13px;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#eaf1ef;color:#355550}
+td:first-child{font-weight:650;width:20%}
+td:nth-child(2):not(:last-child){width:32%}
+#prioritized-findings td:first-child{width:13%;color:var(--green)}
+#prioritized-findings td:nth-child(2){width:22%}
+#high-priority,#medium-priority{border-left:4px solid #e6993f;padding-left:12px}
+#high-priority{border-color:#c65132}
+li{padding:4px 0}
+ul,ol{padding-left:22px}
+li::marker{color:var(--green);font-weight:bold}
+ul:has(input){list-style:none;padding:0}
+label{display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+input{width:18px;height:18px;flex:none;accent-color:var(--green);margin-top:4px}
+label:has(:checked){color:var(--green);text-decoration:line-through}
+small{color:#526c6b}
+section>:last-child{margin-bottom:0}
+@media(max-width:920px){
+.layout{display:block;padding-top:20px}
+nav{position:static;display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:22px}
+nav b{display:none}
+}
+@media screen and (max-width:640px){
+.hero{padding:32px 0}
+table,tbody,tr,td{display:block}
+thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+tr{padding:12px 0;border-top:1px solid var(--line)}
+td{border:0;padding:4px 0;width:100%!important}
+td:before{content:attr(data-label);display:block;font:600 11px/1.6 monospace;text-transform:uppercase;color:var(--green)}
+td:first-child{font-size:18px}
+}
+@media print{
+body{background:white;font-size:10pt}
+nav,header:before,small{display:none}
+.layout,.hero{display:block;width:100%;padding:0}
+header,header p,header code,.brand{color:black;background:white}
+h1{font-size:28pt}
+section{padding:0;border:0}
+table{font-size:9pt}
+th,td{padding:6px}
+tr,li,blockquote,p{break-inside:avoid}
+h2,h3{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<header><div class="hero">
+<div class="brand"><svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 2 28 7v9q0 9-13 16Q2 25 2 16V7Z"/><path d="m8 16 5 5 9-10"/></svg>TRMNL / Security review</div>
+<h1 id="android-companion-security-review">Android Companion security review</h1>
+<p><strong>TRMNL Companion Worker</strong> | 25 December 2026 | v0.5.0 | Commit <code>839a204</code></p>
+</div></header>
+<div class="layout">
+<nav aria-label="Report sections"><b>In this report</b>
+<a href="#who-can-do-what"><span>01</span>Who can do what</a>
+<a href="#android-compatibility"><span>02</span>Android compatibility</a>
+<a href="#prioritized-findings"><span>03</span>Prioritized findings</a>
+<a href="#release-checks"><span>04</span>Release checks</a>
+<a href="#evidence-and-limits"><span>05</span>Evidence and limits</a>
+</nav>
+<main>
+<blockquote>
+<p><strong>Keep pairing and sync reachable over public HTTPS.</strong> A user should be able to pair once and keep syncing when their phone moves between Wi-Fi, mobile data and a VPN. Authenticate each sync with the device token. Keep interactive sign-in and browser protections on the management portal.</p>
+</blockquote>
+<p>The Worker already supports this model. The first priorities are to verify where the Android app sends data, how it stores credentials and how the portal validates short-lived sign-in tokens. The review covers Worker source and local tests. Android and production checks remain open.</p>
+<section id="who-can-do-what"><h2>Who can do what</h2>
+<table>
+<thead>
+<tr>
+<th>Client</th>
+<th>Routes</th>
+<th>Proof of access</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Client">Android during pairing</td>
+<td data-label="Routes"><code>POST /api/v1/pair</code></td>
+<td data-label="Proof of access">Single-use code with a 10-minute lifetime</td>
+</tr>
+<tr>
+<td data-label="Client">Paired Android device</td>
+<td data-label="Routes"><code>POST /api/v1/health/sync</code> and <code>POST /api/v1/screen-time/sync</code></td>
+<td data-label="Proof of access">Device bearer token</td>
+</tr>
+<tr>
+<td data-label="Client">User opening settings</td>
+<td data-label="Routes"><code>GET /manage</code></td>
+<td data-label="Proof of access">TRMNL-signed RS256 token, checked against the client ID and user UUID</td>
+</tr>
+<tr>
+<td data-label="Client">Signed-in browser</td>
+<td data-label="Routes"><code>/portal/*</code> and <code>DELETE /api/v1/devices/:id</code></td>
+<td data-label="Proof of access">Signed HttpOnly session cookie and same-origin checks for changes</td>
+</tr>
+<tr>
+<td data-label="Client">TRMNL servers</td>
+<td data-label="Routes"><code>/markup</code> and installation webhooks</td>
+<td data-label="Proof of access">Installation bearer token</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The device deletion route is a browser action.</strong> Keep its session and CSRF checks even though it shares the Android API prefix. An ingest token should authorize uploads only.</p>
+<h3 id="from-pairing-to-revocation">From pairing to revocation</h3>
+<ol type="1">
+<li>The user generates a QR code in the portal. The Worker stores a digest of the pairing code.</li>
+<li>The phone exchanges the code for a device ID and ingest token. The Worker consumes the code and stores a token digest.</li>
+<li>The phone sends daily summaries over HTTPS. The Worker validates the token, request size and schema before saving metrics in D1.</li>
+<li>The user can revoke one device. A portal data wipe removes devices, codes and metrics while preserving the account. Uninstalling the plugin removes the account too.</li>
+</ol>
+</section>
+<section id="android-compatibility"><h2>Android compatibility</h2>
+<p>Keep <code>https://companion.trmnl.us</code> available to native clients. Check Cloudflare rules for the three Android POST routes separately from the portal.</p>
+<ul>
+<li><strong>Support background requests.</strong> Avoid browser challenges, CAPTCHA, interactive Cloudflare Access login and mandatory cookies on pairing and sync.</li>
+<li><strong>Support changing networks.</strong> Avoid device IP allowlists. Keep the IP limit for pairing and the device limit for sync.</li>
+<li><strong>Keep browser controls scoped.</strong> Native clients may omit <code>Origin</code> and <code>Referer</code>. CORS does not authenticate Android requests. Preserve the portal's same-origin checks and <code>Referrer-Policy: same-origin</code>.</li>
+<li><strong>Use individual credentials.</strong> Avoid shared secrets embedded in the APK and routine forced re-pairing. Revisit Play Integrity if abuse warrants an additional app authenticity signal. Assess the effect on sideloaded installations first.</li>
+</ul>
+<h3 id="limits-and-scheduling">Limits and scheduling</h3>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Maximum JSON body</th>
+<th>Request budget</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Operation">Pairing</td>
+<td data-label="Maximum JSON body">1 KB</td>
+<td data-label="Request budget">10 per minute per IP</td>
+</tr>
+<tr>
+<td data-label="Operation">Health sync</td>
+<td data-label="Maximum JSON body">4 KB</td>
+<td data-label="Request budget">Shared with screen time</td>
+</tr>
+<tr>
+<td data-label="Operation">Screen time sync</td>
+<td data-label="Maximum JSON body">2 KB</td>
+<td data-label="Request budget">20 per hour per device across both sources</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>One device has one sync budget.</strong> Sending both summaries every 15 minutes uses 8 of 20 requests in a full hour. The remaining 12 cover manual uploads and retries. The Android API guide recommends a 1 to 2 hour interval for routine updates.</p>
+</blockquote>
+<p>Use WorkManager with network connectivity required. Respect <code>nextRecommendedSyncMinutes</code> and skip unchanged payloads using the last successful upload for each source.</p>
+<h3 id="handling-api-responses">Handling API responses</h3>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Recommended Android behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Result">Successful upload</td>
+<td data-label="Recommended Android behavior">Record success for that source and schedule the next update.</td>
+</tr>
+<tr>
+<td data-label="Result">400 or 415</td>
+<td data-label="Recommended Android behavior">For an expired or invalid code, request a new code. Otherwise correct the payload, date or JSON content type before retrying.</td>
+</tr>
+<tr>
+<td data-label="Result">401 from sync</td>
+<td data-label="Recommended Android behavior">Clear the invalid token, mark the device unpaired and cancel scheduled sync until the user pairs again.</td>
+</tr>
+<tr>
+<td data-label="Result">413</td>
+<td data-label="Recommended Android behavior">Reduce optional workout or category lists before resending.</td>
+</tr>
+<tr>
+<td data-label="Result">429</td>
+<td data-label="Recommended Android behavior">Honor <code>Retry-After</code> in seconds. Coordinate retries across both sources.</td>
+</tr>
+<tr>
+<td data-label="Result">Network failure or 5xx</td>
+<td data-label="Recommended Android behavior">Keep credentials and retry with backoff when connectivity returns.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="prioritized-findings"><h2>Prioritized findings</h2>
+<p>These priorities reflect the order of work. They do not establish exploitability. SA-08 through SA-15 continue the earlier review's numbering.</p>
+<h3 id="high-priority">High priority</h3>
+<p><strong>Android destination and storage checks</strong> · Android app review pending</p>
+<p>Verify that production pairing accepts only the intended HTTPS origin, <code>https://companion.trmnl.us</code>, before sending a code or credentials. Keep staging configuration separate. Protect the token with Android Keystore-backed encryption and exclude it from backups, logs, crash reports and analytics. Confirm that disconnect clears local credentials.</p>
+<p><strong>SA-09 · Require management token expiration</strong> · Worker</p>
+<p>The verifier checks RS256, audience and subject. It checks expiration when supplied but does not require the claim. Require <code>exp</code>, confirm the issuer's timing contract and test missing and expired claims. <a href="https://docs.trmnl.com/go/plugin-marketplace/plugin-management-flow">TRMNL documents a two-minute lifetime</a>. This change concerns portal entry only.</p>
+<h3 id="medium-priority">Medium priority</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Area</th>
+<th>Recommended action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="ID">SA-08</td>
+<td data-label="Area">Production domains</td>
+<td data-label="Recommended action">The configuration enables workers.dev and version URLs. Inventory active hostnames and access policies. Disable unused routes or restrict preview access while retaining the public Android API. <a href="https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/">Cloudflare describes how version URLs share resources</a>.</td>
+</tr>
+<tr>
+<td data-label="ID">SA-10</td>
+<td data-label="Area">Browser requests</td>
+<td data-label="Recommended action">Define how to handle missing origin metadata on session-authenticated changes. Test legitimate browser submissions and consider session-bound CSRF tokens for data deletion.</td>
+</tr>
+<tr>
+<td data-label="ID">SA-11</td>
+<td data-label="Area">Session cookies</td>
+<td data-label="Recommended action">The Secure flag follows the request scheme. Enforce HTTPS and Secure cookies in production while preserving local development.</td>
+</tr>
+<tr>
+<td data-label="ID">SA-12</td>
+<td data-label="Area">Dashboard privacy</td>
+<td data-label="Recommended action">Set <code>Cache-Control: no-store</code> on personalized markup and check any application-managed caches separately. See <a href="https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html">OWASP guidance on sensitive responses</a>.</td>
+</tr>
+<tr>
+<td data-label="ID">SA-13</td>
+<td data-label="Area">Log privacy</td>
+<td data-label="Recommended action">Review the need for stable hashed device IDs and sync categories. Limit access and retention. Confirm external logs omit credentials, query parameters and personal metrics.</td>
+</tr>
+<tr>
+<td data-label="ID">SA-14</td>
+<td data-label="Area">Health data</td>
+<td data-label="Recommended action">Metrics are stored as database fields. Review administrator access, backup retention and deletion guarantees before deciding whether field-level encryption is warranted.</td>
+</tr>
+<tr>
+<td data-label="ID">SA-15</td>
+<td data-label="Area">Regression coverage</td>
+<td data-label="Recommended action">Add native-client tests without browser headers, shared rate-limit tests and end-to-end revocation checks. Include tests for management token expiration and portal-only actions.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="release-checks"><h2>Release checks</h2><small>Check items as you review. Selections last only for this page session.</small>
+<h3 id="android-and-worker">Android and Worker</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" />Pair a test device and submit both summaries without cookies or browser headers. Confirm that switching networks preserves sync.</label></li>
+<li><label><input type="checkbox" />Verify the production QR destination and secure storage on a test phone. Confirm that backups and diagnostic output exclude credentials and metrics.</label></li>
+<li><label><input type="checkbox" />Revoke one of two test devices. Confirm the revoked device stops syncing and the other device continues.</label></li>
+<li><label><input type="checkbox" />Verify that a rate-limit response delays both upload jobs and that a temporary network failure preserves pairing.</label></li>
+<li><label><input type="checkbox" />Confirm that only authorized daily summaries are collected. Omit health categories without permission.</label></li>
+</ul>
+<h3 id="portal-and-deployment">Portal and deployment</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" />Verify HTTPS, cookie flags, portal CSRF handling, management token expiry and cache headers.</label></li>
+<li><label><input type="checkbox" />Check active Cloudflare hostnames, access policies and log retention. Confirm that native requests receive API responses without interactive challenges.</label></li>
+<li><label><input type="checkbox" />Check dependency advisories, secret rotation procedures and backup deletion timelines.</label></li>
+</ul>
+</section>
+<section id="evidence-and-limits"><h2>Evidence and limits</h2>
+<p><strong>Local verification passed.</strong> TypeScript and Vitest with Miniflare D1 passed at the reviewed commit. Coverage was 86.48% for statements, 75.24% for branches, 90.90% for functions and 88.17% for lines. These figures describe the full suite.</p>
+<p>Existing controls include strict schemas, streamed body limits, parameterized queries, account-scoped revocation, hashed device credentials, encrypted OAuth tokens and daily cleanup with a configured 30-day metrics retention period.</p>
+<p><strong>Scope limits.</strong> The review did not include Android source, device testing, live penetration testing, production D1 data, secrets, Cloudflare dashboard policies or a dependency advisory scan. Production readiness remains unverified.</p>
+<h3 id="repository-evidence">Repository evidence</h3>
+<ul>
+<li>Android contract and limits - <code>docs/ANDROID_API.md</code>, <code>src/routes/api.ts</code>, <code>src/middleware/rate-limit.ts</code></li>
+<li>Portal and authentication - <code>src/lib/trmnl-oauth.ts</code>, <code>src/middleware/session-auth.ts</code>, <code>src/routes/trmnl.ts</code></li>
+<li>Privacy and operations - <code>src/lib/http.ts</code>, <code>src/repositories/</code>, <code>src/index.ts</code>, <code>wrangler.jsonc</code></li>
+<li>Regression coverage - <code>test/security-hardening.test.ts</code>, <code>test/portal-and-routes.test.ts</code>, <code>test/pairing.test.ts</code>, <code>test/sync-*.test.ts</code></li>
+</ul>
+</section>
+</main></div>
+</body></html>
