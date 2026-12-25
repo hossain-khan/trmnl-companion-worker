@@ -1,0 +1,75 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.5.0] - 2026-12-25
+
+### Added
+- Selectable Combined dashboard styles (Daily Goals and Screen Time Breakdown) across portal settings, schemas, account storage, and e-paper view rendering (#18).
+- Persistent layout audit workflow under `docs/layout-audit/` with JSON assessments, generated HTML report (`scripts/generate-layout-audit-report.py`), refreshed screenshot gallery, and re-audit results (#17, #19, #20, #22, #23).
+- Tailored TRMNL marketplace submission guide (`docs/GOING_LIVE.md`) recording Plugin ID `1056` (`in_review`), final plugin name, and description.
+
+### Changed
+- Switched canonical production URL references across code, scripts, docs, and tests to `https://companion.trmnl.us`.
+- Refined compact TRMNL e-paper layouts and category fallback behavior across combined, health, and screen-time views (#21).
+- Documented telemetry privacy and encryption boundaries in `docs/ARCHITECTURE.md` (#16).
+
+## [0.4.0] - 2026-12-24
+
+### Added
+- Upgraded TRMNL e-paper views to **Area + Donut** visualizations using `TRMNLCharts` and Highcharts 12.3.0 with pattern fills and zero hardcoded hex colors (#11).
+- Adaptive single-source combined mode that delegates to full Health or Screen Time layouts when only one dataset is synced (#13).
+- Expanded visual test matrix to 327 screenshots across 10 scenarios, 4 devices (`og_png`, `og_bwry`, `v2`, `frame`), 2 orientations, and 4 views, with `tests/LAYOUT_TESTS.md` generator (#13, #14).
+- Non-destructive live smoke test script (`npm run smoke` / `scripts/smoke.mjs`) and post-deploy reminder in `AGENTS.md`.
+
+### Fixed
+- Showed unclamped KPI percentages and hourly screen-time ticks, and widened the donut column class for cleaner spacing (#12).
+- Stacked area chart and donut vertically on portrait orientation (`portrait:flex--col`, `portrait:w--full`) (#15).
+
+## [0.3.0] - 2026-12-24
+
+### Changed
+- Removed legacy `POST /uninstall` alias and simplified the webhook handler (#9).
+- Migrated test tooling from deprecated `@cloudflare/vitest-pool-workers` to `@cloudflare/vitest-plugin` and Vitest 5, and aligned `engines.node` with Vitest 5 requirements (#10, `SA-07`).
+
+### Security
+- Enforced strict bearer token digest verification and matching `user_uuid` on `/webhook/uninstalled`, and removed account creation on `/webhook/installed` with atomic conditional account linking (#8, `SA-01`, `SA-02`).
+- Hardened pairing/sync atomicity (D1 batch redemption and active-device checks), observability (`invocation_logs: false`, fixed error-log labels, `Cache-Control: no-store`), OAuth callback validation (exact origin and `/plugin_settings/new` path), request body caps, media-type checks, rate limits, and 8-second OAuth timeout covering response body reads (#9, `SA-03` to `SA-06`).
+- Resolved all dev and production `npm audit` advisories (0 vulnerabilities) (#10, `SA-07`).
+
+## [0.2.0] - 2026-12-24
+
+### Added
+- Backward-compatible extended Health Connect sync fields (`minBpm`, `maxBpm`, `avgBpm`, `distanceMeters`, `totalCaloriesKcal`, `floorsClimbed`, `spo2Percent`, `respiratoryRateBpm`, and workout `caloriesKcal`/`distanceMeters`).
+- Backward-compatible extended Screen Time sync fields (`notificationsCount`, `last7DaysUnlocks`, `firstUnlockAt`, `lastActiveAt`) with optional/best-effort `categories`.
+- Multi-device `last-write-wins` notice in the portal when multiple devices are paired, plus documentation and future multi-device design notes in `docs/ARCHITECTURE.md`.
+
+## [0.1.0] - 2026-12-24
+
+### Added
+- Cloudflare Worker (Hono + TypeScript + D1) backend implementing the full TRMNL 3P lifecycle (`GET /install`, `POST /webhook/installed`, `GET /manage`, `/portal`, `POST /markup`, `POST /webhook/uninstalled`).
+- Android Companion ingest API (`POST /api/v1/pair`, `POST /api/v1/health/sync`, `POST /api/v1/screen-time/sync`, `DELETE /api/v1/devices/:id`) with strict Zod validation, SHA-256 token digests, AES-256-GCM encrypted OAuth tokens, rate limiting, and daily Cron cleanup.
+- Public landing page (`/`), documentation page (`/docs`) with dark/light App Setup Flow screenshot previews and lightbox, official theme-aware Works with TRMNL footer badge, Android icon badge, Google Play coming soon banner, and TRMNL Warm Paper & Obsidian portal design system.
+- SEO, Open Graph, Twitter Card metadata, `og-banner.jpg`, `robots.txt`, and `favicon.svg`.
+- Version and commit metadata in `GET /healthz`.
+- TRMNL Framework 3.4 markup linter, `trmnlp` local preview, visual test harness, Vitest/Istanbul coverage thresholds, `ARCHITECTURE.md`, `DEPLOYMENT.md`, `ANDROID_API.md`, and `AGENTS.md`.
+
+### Changed
+- Standardized copy across code, UI, and docs to use `e-paper` terminology and ASCII hyphens.
+
+### Fixed
+- Used `Referrer-Policy: same-origin` so browsers do not send `Origin: null` on same-origin form POSTs.
+- Redirected GET requests on POST-only portal action routes to `/portal`.
+- Upgraded `zod` to `^4.6.7` to resolve a production dependency audit advisory.
+
+[Unreleased]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/hossain-khan/trmnl-companion-worker/releases/tag/v0.1.0
