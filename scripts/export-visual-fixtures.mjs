@@ -23,6 +23,7 @@ async function main() {
     "combined",
     "combined_screen_only",
     "combined_health_only",
+    "combined_no_categories",
     "health",
     "health_no_sleep_stages",
     "screen_time",
@@ -33,6 +34,9 @@ async function main() {
   const output = {};
   for (const id of scenarios) {
     output[id] = renderPreviewScenario(id);
+    if (id.startsWith("combined") || id === "over_budget" || id === "sparse") {
+      output[`breakdown_${id}`] = renderPreviewScenario(id, "screen_time_breakdown");
+    }
   }
 
   fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });

@@ -13,15 +13,22 @@ const OUT_FILE = path.resolve(process.cwd(), "tests/LAYOUT_TESTS.md");
 
 const SCENARIOS = [
   { id: "empty", description: "Empty / onboarding state (no paired device or data)" },
-  { id: "combined", description: "Combined mode - Health Connect + Screen Time synced" },
-  { id: "combined_screen_only", description: "Combined mode - Screen Time only (adapts to full Screen Time layout)" },
-  { id: "combined_health_only", description: "Combined mode - Health Connect only (adapts to full Health layout)" },
+  { id: "combined", description: "Daily Goals - Health Connect + Screen Time synced" },
+  { id: "combined_screen_only", description: "Daily Goals - Screen Time only" },
+  { id: "combined_health_only", description: "Daily Goals - Health Connect only" },
+  { id: "combined_no_categories", description: "Daily Goals - Screen Time category totals unavailable" },
   { id: "health", description: "Health Connect mode - 7d steps, sleep stages, vitals, workouts" },
   { id: "health_no_sleep_stages", description: "Health Connect mode - missing sleep stages fallback" },
   { id: "screen_time", description: "Screen Time mode - 7d trend, categories, unlocks, alerts, rhythm" },
   { id: "screen_time_no_categories", description: "Screen Time mode - no categories (7d Unlocks column fallback)" },
-  { id: "over_budget", description: "Combined mode - over screen-time budget (131%, error badge)" },
+  { id: "over_budget", description: "Daily Goals - over screen-time budget" },
   { id: "sparse", description: "Sparse / single-day over-goal data (113% steps, 125% screen time)" },
+  { id: "breakdown_combined", description: "Screen Time Breakdown - Health Connect + Screen Time synced" },
+  { id: "breakdown_combined_screen_only", description: "Screen Time Breakdown - Screen Time only" },
+  { id: "breakdown_combined_health_only", description: "Screen Time Breakdown - Health Connect only (Daily Goals fallback)" },
+  { id: "breakdown_combined_no_categories", description: "Screen Time Breakdown - category totals unavailable" },
+  { id: "breakdown_over_budget", description: "Screen Time Breakdown - over screen-time budget" },
+  { id: "breakdown_sparse", description: "Screen Time Breakdown - sparse / single-day data" },
 ];
 
 const DEVICES = [

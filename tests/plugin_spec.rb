@@ -35,7 +35,8 @@ RSpec.describe 'TRMNL Companion 3P Plugin' do
   end
 
   def wait_for_view(scenario_id, view)
-    return nil if %w[empty sparse].include?(scenario_id) || view == 'quadrant'
+    return nil unless %w[health health_no_sleep_stages screen_time screen_time_no_categories].include?(scenario_id)
+    return nil if view == 'quadrant'
 
     "document.querySelectorAll('.highcharts-container svg').length >= 1"
   end
@@ -45,12 +46,19 @@ RSpec.describe 'TRMNL Companion 3P Plugin' do
     { id: 'combined', expected_text: '8,420' },
     { id: 'combined_screen_only', expected_text: '2h 22m' },
     { id: 'combined_health_only', expected_text: '8,420' },
+    { id: 'combined_no_categories', expected_text: '2h 22m' },
     { id: 'health', expected_text: '8,420' },
     { id: 'health_no_sleep_stages', expected_text: '8,420' },
     { id: 'screen_time', expected_text: '2h 22m' },
     { id: 'screen_time_no_categories', expected_text: '2h 22m' },
     { id: 'over_budget', expected_text: '3h 55m' },
-    { id: 'sparse', expected_text: '11,250' }
+    { id: 'sparse', expected_text: '11,250' },
+    { id: 'breakdown_combined', expected_text: '2h 22m' },
+    { id: 'breakdown_combined_screen_only', expected_text: '2h 22m' },
+    { id: 'breakdown_combined_health_only', expected_text: '8,420' },
+    { id: 'breakdown_combined_no_categories', expected_text: '2h 22m' },
+    { id: 'breakdown_over_budget', expected_text: '3h 55m' },
+    { id: 'breakdown_sparse', expected_text: '3h 45m' }
   ]
 
   devices = %w[og_png og_bwry v2 frame]
@@ -94,7 +102,8 @@ RSpec.describe 'TRMNL Companion 3P Plugin' do
   end
 
   context 'dark mode (full view, og_png landscape)' do
-    %w[combined combined_screen_only combined_health_only health screen_time screen_time_no_categories over_budget].each do |scenario_id|
+    scenario_list.reject { |scenario| scenario[:id] == 'empty' }.each do |scenario|
+      scenario_id = scenario[:id]
       it "renders #{scenario_id} cleanly in dark mode" do
         screen = trmnl.render(
           view: 'full',
@@ -106,6 +115,7 @@ RSpec.describe 'TRMNL Companion 3P Plugin' do
           mocks: mock_for(scenario_id)
         )
         save_image("#{scenario_id}-dark-landscape-full.png", screen)
+        expect(screen.text.gsub(/\s+/, ' ')).to include(scenario[:expected_text])
         expect(screen).to have_no_problems
         expect(screen).to have_ink
       end

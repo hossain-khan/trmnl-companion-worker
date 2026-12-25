@@ -1,4 +1,4 @@
-import type { DisplayMode, PortalSettingsInput } from "../schemas/portal.js";
+import type { DashboardStyle, DisplayMode, PortalSettingsInput } from "../schemas/portal.js";
 
 export interface AccountRow {
   id: string;
@@ -7,6 +7,7 @@ export interface AccountRow {
   access_token_hash: string;
   access_token_enc: string;
   display_mode: DisplayMode;
+  dashboard_style: DashboardStyle;
   step_goal: number;
   sleep_goal_min: number;
   screen_goal_min: number;
@@ -157,11 +158,13 @@ export async function updateAccountSettings(
   await db
     .prepare(
       `UPDATE accounts
-       SET display_mode = ?, step_goal = ?, sleep_goal_min = ?, screen_goal_min = ?, timezone = ?, updated_at = ?
+       SET display_mode = ?, dashboard_style = COALESCE(?, dashboard_style),
+           step_goal = ?, sleep_goal_min = ?, screen_goal_min = ?, timezone = ?, updated_at = ?
        WHERE id = ?`,
     )
     .bind(
       settings.display_mode,
+      settings.dashboard_style ?? null,
       settings.step_goal,
       settings.sleep_goal_min,
       settings.screen_goal_min,

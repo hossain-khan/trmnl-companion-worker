@@ -37,7 +37,7 @@ npm run test:visual              # Headless Chromium visual tests across OG/v2/F
 | `POST /webhook/installed` | TRMNL Bearer | Links `user.uuid`, `plugin_setting_id`, and `timezone` |
 | `GET /manage` | TRMNL RS256 JWT | Verifies JWKS JWT, sets HttpOnly session cookie, redirects to `/portal` |
 | `GET /portal` | Session cookie | Settings, goals, paired devices, inline SVG QR code |
-| `POST /portal/settings` | Session + CSRF | Saves display mode (`health` / `screen_time` / `combined`) & goals |
+| `POST /portal/settings` | Session + CSRF | Saves display mode, Combined dashboard style, and goals |
 | `POST /portal/pair-code` | Session + CSRF | Generates single-use 8-char code (SHA-256 hashed) + inline SVG QR |
 | `POST /portal/devices/:id/revoke` | Session + CSRF | Revokes a paired Android device |
 | `POST /portal/data/delete` | Session + CSRF | Wipes synced metrics & devices without uninstalling the plugin |
