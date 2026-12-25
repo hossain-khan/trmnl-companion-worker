@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Excluded TRMNL Frame renderings from the `trmnl-layout-audit` skill scope until the framework fully supports its large canvas, preserving existing Frame assessments unchanged.
 
+### Security
+- Require an expiration on portal sign-in tokens and enforce secure session cookies in production.
+- Set `Cache-Control: no-store` on markup responses and remove device hashes, sync source fields and display preferences from logs.
+
 ## [0.5.0] - 2026-12-25
 
 ### Added

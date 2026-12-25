@@ -262,7 +262,7 @@ export function createTrmnlRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv
     const isHttps = new URL(c.req.url).protocol === "https:";
     setCookie(c, SESSION_COOKIE_NAME, sessionToken, {
       httpOnly: true,
-      secure: isHttps,
+      secure: c.env.ENVIRONMENT === "production" || isHttps,
       sameSite: "Lax",
       path: "/",
       maxAge: SESSION_TTL_SECONDS,
@@ -276,6 +276,7 @@ export function createTrmnlRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv
    * POST /markup
    */
   router.post("/markup", async (c) => {
+    c.header("Cache-Control", "no-store");
     const start = nowMs();
     const token = extractBearerToken(c.req.header("Authorization"));
     if (!token) {
@@ -320,7 +321,6 @@ export function createTrmnlRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv
       event: "markup_rendered",
       route: "/markup",
       status: 200,
-      source: account.display_mode,
       durationMs: nowMs() - start,
     });
 

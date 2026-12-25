@@ -252,8 +252,6 @@ export interface StructuredLogEvent {
   event: string;
   route: string;
   status: number;
-  deviceIdHash?: string;
-  source?: string;
   durationMs?: number;
 }
 
@@ -262,5 +260,6 @@ export interface StructuredLogEvent {
  * Never log request bodies, health/screen metrics, pairing codes, tokens, or raw user UUIDs.
  */
 export function logStructured(entry: StructuredLogEvent): void {
-  console.log(JSON.stringify(entry));
+  const { event, route, status, durationMs } = entry;
+  console.log(JSON.stringify({ event, route, status, durationMs }));
 }
