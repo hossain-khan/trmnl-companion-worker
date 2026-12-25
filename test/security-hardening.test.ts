@@ -17,13 +17,13 @@ describe("security hardening", () => {
   describe("management sessions", () => {
     const now = FIXED_NOW_MS / 1000;
 
-    async function managementRequest(exp?: number) {
+    async function managementRequest(exp?: number, subject?: string) {
       const { userUuid } = await seedAccount({ nowMs: FIXED_NOW_MS });
       const { publicKey, privateKey } = await generateKeyPair("RS256");
       const app = createApp({ jwks: publicKey, nowMs: () => FIXED_NOW_MS });
       const token = new SignJWT({})
         .setProtectedHeader({ alg: "RS256" })
-        .setSubject(userUuid)
+        .setSubject(subject ?? userUuid)
         .setAudience(env.TRMNL_CLIENT_ID)
         .setIssuedAt(now - 60);
       if (exp !== undefined) token.setExpirationTime(exp);
@@ -35,6 +35,13 @@ describe("security hardening", () => {
           { ...env, ENVIRONMENT: environment },
         );
     }
+
+    it("rejects a signed, unexpired management JWT for a different user", async () => {
+      const request = await managementRequest(now + 60, crypto.randomUUID());
+      const res = await request("https", "production");
+      expect(res.status).toBe(403);
+      expect(res.headers.has("Set-Cookie")).toBe(false);
+    });
 
     it.each([
       { reason: "missing", exp: undefined },
