@@ -188,15 +188,28 @@ export function renderPortalPage(model: PortalRenderModel): string {
       </section>
 
       <section class="card" aria-labelledby="prefs-heading">
-        <div class="card-head">
-          <div class="icon-plate plate-sand">${ICONS.sliders}</div>
-          <div class="card-head-text">
-            <h2 id="prefs-heading">Display Preferences &amp; Goals</h2>
-            <p>Customize what appears on your TRMNL e-paper display</p>
+        <div class="preferences-header">
+          <div class="card-head">
+            <div class="icon-plate plate-sand">${ICONS.sliders}</div>
+            <div class="card-head-text">
+              <h2 id="prefs-heading">Display Preferences &amp; Goals</h2>
+              <p>Saved settings apply on the next TRMNL refresh.</p>
+            </div>
+          </div>
+          <div id="preferences-feedback" class="preferences-feedback" hidden>
+            <div id="preferences-status" class="preferences-status" role="status" aria-atomic="true">
+              <span class="preferences-badge">
+                <span class="preferences-icon" data-icon="neutral">${ICONS.sync}</span>
+                <span class="preferences-icon" data-icon="saved">${ICONS.checkCircle}</span>
+                <span class="preferences-icon" data-icon="error">${ICONS.alertCircle}</span>
+                <span id="preferences-status-label"></span>
+              </span>
+              <span id="preferences-status-detail" class="hint" hidden></span>
+            </div>
+            <button id="retry-preferences" type="submit" form="display-preferences" class="btn btn-outline btn-sm" hidden>Retry</button>
           </div>
         </div>
         <form id="display-preferences" method="post" action="/portal/settings" aria-labelledby="prefs-heading">
-          <p class="hint" id="preferences-status" role="status" aria-atomic="true" hidden></p>
           <div class="field">
             <label for="display_mode">Display Mode</label>
             <select id="display_mode" name="display_mode">

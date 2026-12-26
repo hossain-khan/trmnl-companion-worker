@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Show portal autosave feedback with distinct status badges and an inline retry button.
 - Save portal display preferences automatically and show save status and retry feedback.
 - Show the saved TRMNL installation timezone as read-only in the portal.
 
