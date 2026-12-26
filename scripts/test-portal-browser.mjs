@@ -386,12 +386,20 @@ test("manual pairing fallback, individual revoke and confirmed wipe work without
       .isVisible(),
     true,
   );
-  await page.getByRole("link", { name: "Back to Settings" }).click();
+  await Promise.all([
+    page.waitForURL(`${origin}/portal`, { waitUntil: "domcontentloaded" }),
+    page.getByRole("link", { name: "Back to Settings" }).click(),
+  ]);
 
   const firstDevice = page
     .locator(".device-item")
     .filter({ hasText: "Test Phone" });
-  await firstDevice.getByRole("button", { name: "Revoke" }).click();
+  await Promise.all([
+    page.waitForURL(/\/portal\/devices\/[^/]+\/revoke$/, {
+      waitUntil: "domcontentloaded",
+    }),
+    firstDevice.getByRole("button", { name: "Revoke" }).click(),
+  ]);
   await page
     .getByText("Device revoked. It can no longer sync.", { exact: true })
     .waitFor();
@@ -401,7 +409,12 @@ test("manual pairing fallback, individual revoke and confirmed wipe work without
   assert.equal(await confirm.isHidden(), true);
   await page.locator(".confirm-details summary").click();
   assert.equal(await confirm.isVisible(), true);
-  await confirm.click();
+  await Promise.all([
+    page.waitForURL(`${origin}/portal/data/delete`, {
+      waitUntil: "domcontentloaded",
+    }),
+    confirm.click(),
+  ]);
   await page
     .getByText(
       "All synced metrics have been deleted and all paired devices revoked.",
