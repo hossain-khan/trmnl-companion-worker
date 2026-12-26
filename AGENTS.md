@@ -35,11 +35,13 @@ npm run typecheck      # tsc --noEmit
 npm run check:markup   # Export visual fixtures + lint views against TRMNL Framework 3.4
 npm run test:coverage  # Vitest + Miniflare D1 + Istanbul coverage thresholds
 npm run check          # typecheck + check:markup + test:coverage
+npm run test:portal-browser  # Chromium tests for portal preferences, pairing, and device controls
 npm run smoke          # Non-destructive live smoke test against companion.trmnl.us (or pass a URL)
 npm run test:visual    # Headless Chromium visual tests via trmnlp Docker (tests/plugin_spec.rb)
 npm run layout:report  # Capture tests/images/*.png and rebuild tests/LAYOUT_TESTS.md gallery
 npm run serve          # Local hot-reload e-paper preview via trmnlp (pair with `npm run dev`)
 ```
+- For portal markup or browser script changes, see [Contributing](CONTRIBUTING.md#make-a-change) for Chromium setup. The portal browser suite uses a disposable local Worker and database.
 - **Post-deploy reminder:** After merging to `main` or cutting a release (and periodically after new deployments), remind the user to run `npm run smoke` (and check `/healthz` version/commit) to verify the live Worker is healthy.
 
 ## Changelog & Releases
