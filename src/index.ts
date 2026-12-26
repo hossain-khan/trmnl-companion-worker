@@ -7,6 +7,7 @@ import { pruneExpiredPairingCodes } from "./repositories/pairing.js";
 import { pruneStaleScreenTimeRows } from "./repositories/screen-time.js";
 import { createApiRoutes } from "./routes/api.js";
 import { createHealthcheckRoutes } from "./routes/healthcheck.js";
+import { createSiteRoutes } from "./routes/site.js";
 import { createPortalRoutes } from "./routes/portal.js";
 import { createTrmnlRoutes } from "./routes/trmnl.js";
 
@@ -21,7 +22,8 @@ export function createApp(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> {
     c.header("X-Frame-Options", "DENY");
   });
 
-  app.route("/", createHealthcheckRoutes(deps));
+  app.route("/", createHealthcheckRoutes());
+  app.route("/", createSiteRoutes(deps));
   app.route("/", createTrmnlRoutes(deps));
   app.route("/portal", createPortalRoutes(deps));
   app.route("/api/v1", createApiRoutes(deps));

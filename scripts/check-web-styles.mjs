@@ -9,7 +9,7 @@ for (const [path, status] of [["/", 200], ["/docs", 200], ["/portal", 401], ["/i
   const response = await fetch(new URL(path, origin), { redirect: "manual" });
   assert.equal(response.status, status, path);
   const html = await response.text();
-  const links = [...html.matchAll(/<link rel="stylesheet" href="(\/assets\/css\/[^"]+)">/g)];
+  const links = [...html.matchAll(/<link rel="stylesheet" href="(\/assets\/css\/[^"]+)"\s*\/?>/g)];
   assert.ok(links.length, `No stylesheets linked from ${path}`);
   for (const [, href] of links) stylesheets.add(href);
   console.log(`${path}: ${Buffer.byteLength(html)} HTML bytes, ${links.length} stylesheet links`);

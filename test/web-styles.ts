@@ -1,7 +1,7 @@
 import { expect } from "vitest";
 
 export function expectWebStyles(html: string, page?: "site" | "portal"): void {
-  const stylesheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)]
+  const stylesheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"\s*\/?>/g)]
     .map((link) => link[1]);
   expect(stylesheets).toEqual([
     "/assets/css/theme.css",

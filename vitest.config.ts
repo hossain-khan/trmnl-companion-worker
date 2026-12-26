@@ -31,7 +31,7 @@ export default defineConfig(async () => {
       coverage: {
         provider: "istanbul" as const,
         reporter: ["text", "html", "lcov"],
-        include: ["src/**/*.ts"],
+        include: ["src/**/*.ts", "src/**/*.tsx"],
         thresholds: {
           lines: 80,
           functions: 80,

@@ -57,6 +57,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     const faviconRes = await app.request("https://companion.trmnl.us/favicon.svg", {}, env);
     expect(faviconRes.status).toBe(200);
     expect(faviconRes.headers.get("Content-Type")).toContain("image/svg+xml");
+    expect(faviconRes.headers.get("Cache-Control")).toBe("public, max-age=86400");
     expect(await faviconRes.text()).toContain("tc-fav-cutout");
 
     const sitemapRes = await app.request("https://companion.trmnl.us/sitemap.xml", {}, env);
@@ -66,21 +67,59 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(sitemapXml).toContain("<loc>https://companion.trmnl.us/</loc>");
     expect(sitemapXml).toContain("<loc>https://companion.trmnl.us/docs</loc>");
 
-    const { sessionCookie } = await seedAccount({ nowMs: FIXED_NOW_MS });
-    const authedDocsRes = await app.request(
-      "https://companion.trmnl.us/docs",
-      { headers: { Cookie: sessionCookie } },
-      env,
-    );
-    expect(authedDocsRes.status).toBe(200);
-    expect(await authedDocsRes.text()).toContain('href="/portal">Settings</a>');
-
     const api404 = await app.request("https://companion.trmnl.us/api/v1/nope", {}, env);
     expect(api404.status).toBe(404);
     expect(await api404.json()).toMatchObject({ error: { code: "NOT_FOUND" } });
 
     const web404 = await app.request("https://companion.trmnl.us/nope", {}, env);
     expect(web404.status).toBe(404);
+  });
+
+  it.each(["/", "/docs"])("keeps public navigation session-aware for %s", async (path) => {
+    const app = createApp({ nowMs: () => FIXED_NOW_MS });
+    const { sessionCookie } = await seedAccount({ nowMs: FIXED_NOW_MS });
+    const { sessionCookie: expiredCookie } = await seedAccount({
+      nowMs: FIXED_NOW_MS - 31 * 60 * 1000,
+    });
+    const url = `https://companion.trmnl.us${path}`;
+    for (const [cookie, signedIn] of [
+      [sessionCookie, true],
+      [undefined, false],
+      [`${sessionCookie}tampered`, false],
+      [expiredCookie, false],
+      [sessionCookie, true],
+    ] as const) {
+      const response = await app.request(url, {
+        headers: cookie ? { Cookie: cookie } : {},
+      }, env);
+      expect(response.status).toBe(200);
+      expectExternalStylePolicy(response, "private, no-cache");
+      const html = await response.text();
+      expect(html).toMatch(/^<!doctype html><html lang="en">/i);
+      expect(html).not.toMatch(/<script\b/i);
+      if (signedIn) {
+        expect(html).toContain('href="/portal">Settings</a>');
+        expect(html).not.toContain(">Open TRMNL</a>");
+      } else {
+        expect(html).toContain('href="https://trmnl.com">Open TRMNL</a>');
+        expect(html).not.toContain(">Settings</a>");
+      }
+    }
+  });
+
+  it("escapes special characters once in site metadata, docs text, and sitemap XML", async () => {
+    const app = createApp();
+    const instance = { ...env, PUBLIC_ORIGIN: "https://display&partner.example" };
+    const escaped = "https://display&amp;partner.example";
+    const docs = await app.request("https://alias.example/docs", {}, instance);
+    expect(docs.status).toBe(200);
+    const html = await docs.text();
+    expect(html).toContain(`rel="canonical" href="${escaped}/docs"`);
+    expect(html).toContain(`property="og:url" content="${escaped}/docs"`);
+    expect(html).toContain(`<code>${escaped}/</code>`);
+    expect(html).not.toContain("&amp;amp;");
+    const sitemap = await app.request("https://alias.example/sitemap.xml", {}, instance);
+    expect(await sitemap.text()).toContain(`<loc>${escaped}/docs</loc>`);
   });
 
   it("uses the configured origin, retention, and pairing lifetime on self-hosted pages", async () => {
