@@ -1,3 +1,9 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/assets/github-readme-banner/gateway-readme-banner-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="public/assets/github-readme-banner/gateway-readme-banner-light.png" />
+  <img alt="TRMNL Companion API Gateway" src="public/assets/github-readme-banner/gateway-readme-banner-dark.png" />
+</picture>
+
 # trmnl-companion-worker
 
 Cloudflare Worker (Hono + TypeScript + D1) deployed at **`https://companion.trmnl.us`**, powering:
