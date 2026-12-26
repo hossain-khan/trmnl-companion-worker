@@ -9,6 +9,7 @@
   let timer;
   let saving = false;
   let needsSave = false;
+  let saveUnconfirmed = false;
 
   function warnBeforeLeaving(event) {
     event.preventDefault();
@@ -65,6 +66,7 @@
       });
 
       if (response.status !== 204) {
+        if (response.status >= 500) saveUnconfirmed = true;
         if (response.status === 401 || response.status === 403) {
           showStatus("Your session may have expired. Open settings again from TRMNL.", true);
         } else {
@@ -74,25 +76,39 @@
       }
 
       saved = submitted;
+      saveUnconfirmed = false;
       const dirty = serialize() !== saved;
-      setNeedsSave(dirty);
       showStatus(dirty ? "Unsaved changes…" : "Saved. Your display updates on its next TRMNL refresh.");
     } catch {
+      // The server may have applied the save before the connection failed.
+      saveUnconfirmed = true;
       showStatus("Couldn’t save changes. Check your connection and try again.", true);
     } finally {
       saving = false;
-      if (serialize() !== submitted && needsSave && timer === undefined) queueSave();
+      const current = serialize();
+      setNeedsSave(saveUnconfirmed || current !== saved);
+      if (!needsSave) {
+        clearTimeout(timer);
+        timer = undefined;
+        if (current !== submitted) showStatus("All changes saved.");
+      } else if (current !== submitted && timer === undefined) {
+        queueSave();
+      }
     }
   }
 
   form.addEventListener("input", () => {
     updateDurationHint("sleep_goal_min", "sleep-hint");
     updateDurationHint("screen_goal_min", "screen-hint");
-    setNeedsSave(saving || needsSave || serialize() !== saved);
+    setNeedsSave(saving || saveUnconfirmed || serialize() !== saved);
 
     if (needsSave) {
       showStatus(form.checkValidity() ? "Unsaved changes…" : "Changes aren’t saved. Check the goal values.");
       queueSave();
+    } else {
+      clearTimeout(timer);
+      timer = undefined;
+      showStatus("All changes saved.");
     }
   });
 
