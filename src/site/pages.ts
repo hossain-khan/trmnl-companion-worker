@@ -1,8 +1,8 @@
 import pkg from "../../package.json";
 import { formatPairingLifetime } from "../lib/date.js";
 import { escapeHtml } from "../lib/http.js";
-import { ICONS, TRMNL_THEME_CSS, WORKS_WITH_TRMNL_BADGE_HTML } from "../portal/theme.js";
-import { SITE_CSS } from "./styles.js";
+import { webStylesheetLinks } from "../lib/web-styles.js";
+import { ICONS, WORKS_WITH_TRMNL_BADGE_HTML } from "../portal/theme.js";
 
 const REPO = "https://github.com/hossain-khan/trmnl-companion-worker";
 const ANDROID_RELEASES = "https://github.com/hossain-khan/trmnl-android-companion/releases/latest";
@@ -40,7 +40,7 @@ function footer(): string {
   return `<footer class="site-footer"><div class="footer-grid"><div class="footer-brand"><strong>TRMNL Companion</strong><p>Private wellbeing sync for <span class="nowrap">e-paper</span> displays.</p></div><div><strong>Product</strong><a href="/docs">Setup and privacy</a><a href="/docs#faq">FAQ</a></div><div><strong>Developers</strong><a href="${REPO}">Source code</a><a href="${HOSTING}">Self-hosting</a><a href="${REPO}/releases">Releases</a></div><div><strong>Support</strong><a href="${REPO}/issues">Report an issue</a><a href="${REPO}/security/policy">Security policy</a><a href="/healthz">Service status</a></div></div><div class="footer-bottom"><span class="footer-meta">Copyright 2026 Hossain Khan · Apache 2.0 · v${pkg.version}</span>${WORKS_WITH_TRMNL_BADGE_HTML}</div></footer>`;
 }
 function layout(origin: string, path: string, title: string, description: string, signedIn: boolean, content: string): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><title>${escapeHtml(title)}</title>${seo(origin,path,title,description)}<style>${TRMNL_THEME_CSS}${SITE_CSS}</style></head><body><div class="page page-wide">${header(signedIn)}<main>${content}</main>${footer()}</div></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><title>${escapeHtml(title)}</title>${seo(origin,path,title,description)}${webStylesheetLinks("site")}</head><body><div class="page page-wide">${header(signedIn)}<main>${content}</main>${footer()}</div></body></html>`;
 }
 function dashboardCards(): string {
   return DASHBOARDS.map((d,i)=>`<article class="dashboard-card"><a href="#preview-${d.id}" aria-label="Enlarge ${d.label} dashboard"><picture><source srcset="/assets/dashboards/${d.asset}-dark.webp" media="(prefers-color-scheme: dark)"><img src="/assets/dashboards/${d.asset}-og_png.webp" alt="Sample ${d.label} dashboard on a TRMNL display" ${i===0?'fetchpriority="high"':'loading="lazy"'}></picture></a><h3>${d.label}</h3><p>${d.desc}</p><a class="preview-expand" href="#preview-${d.id}">View larger</a></article>`).join("");

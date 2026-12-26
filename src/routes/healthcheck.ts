@@ -8,7 +8,7 @@ import { COMPANION_FAVICON_SVG } from "../portal/theme.js";
 import { renderSitePage } from "../site/pages.js";
 
 const PAGE_CSP =
-  "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'";
+  "default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'";
 
 export function createHealthcheckRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv> {
   const nowMs = deps.nowMs ?? (() => Date.now());

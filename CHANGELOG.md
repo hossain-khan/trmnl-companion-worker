@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Added a Copy button with clipboard feedback next to the pairing code on the dedicated Android pairing page.
 
+### Changed
+- Serve public site and portal styles as reusable static assets and restrict page styles to the same origin (#58).
+
 ## [0.8.1] - 2026-12-25
 
 ### Changed

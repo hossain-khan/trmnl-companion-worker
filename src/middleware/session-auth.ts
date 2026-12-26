@@ -4,7 +4,8 @@ import type { AppContextEnv } from "../env.js";
 import { inspectSessionToken, SESSION_COOKIE_NAME } from "../lib/crypto.js";
 import { apiError, escapeHtml } from "../lib/http.js";
 import { findAccountByUuid } from "../repositories/accounts.js";
-import { ICONS, TRMNL_THEME_CSS, WORKS_WITH_TRMNL_BADGE_HTML } from "../portal/theme.js";
+import { webStylesheetLinks } from "../lib/web-styles.js";
+import { ICONS, WORKS_WITH_TRMNL_BADGE_HTML } from "../portal/theme.js";
 
 function renderStatusHtml(options: {
   title: string;
@@ -22,7 +23,7 @@ function renderStatusHtml(options: {
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title>${escapeHtml(title)} - TRMNL Companion</title>
-  <style>${TRMNL_THEME_CSS}</style>
+  ${webStylesheetLinks()}
 </head>
 <body>
   <div class="page">
