@@ -7,15 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
-- Show configured retention and pairing lifetimes in user-facing copy.
+## [0.8.1] - 2026-12-25
 
 ### Changed
-- Added a direct return link to TRMNL plugin settings (when an expired session cookie identifies the installation) and navigation links on the portal Session Expired screen.
-- Show new pairing codes on a dedicated page with a link back to portal settings.
-- Show portal autosave feedback with distinct status badges and an inline retry button.
-- Save portal display preferences automatically and show save status and retry feedback.
-- Show the saved TRMNL installation timezone as read-only in the portal.
+- Added a direct return link to TRMNL plugin settings (when an expired session cookie identifies the installation) and navigation links on the portal Session Expired screen (#55).
+- Show new pairing codes on a dedicated page with a link back to portal settings (#53).
+- Save portal display preferences automatically with distinct status badges and an inline retry button (#50, #51).
+- Show the saved TRMNL installation timezone as read-only in the portal (#49).
+- Refreshed README banner/title and Companion API & deployment guides (#47, #48, #52).
+
+### Fixed
+- Show configured retention and pairing lifetimes in user-facing copy across public pages, the portal, and e-paper onboarding (#54).
 
 ## [0.8.0] - 2026-12-25
 
@@ -114,7 +116,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Redirected GET requests on POST-only portal action routes to `/portal`.
 - Upgraded `zod` to `^4.6.7` to resolve a production dependency audit advisory.
 
-[Unreleased]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.5.0...v0.6.0

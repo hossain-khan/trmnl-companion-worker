@@ -374,7 +374,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
     await runScheduledCleanup(env, FIXED_NOW_MS);
     const healthRes = await createApp().request("https://companion.example/healthz", {}, env);
     expect(healthRes.status).toBe(200);
-    expect(await healthRes.json()).toMatchObject({ ok: true, version: "0.8.0" });
+    expect(await healthRes.json()).toMatchObject({ ok: true, version: "0.8.1" });
   });
 
   it("renders sparse/partial telemetry and over-budget screen time cleanly without crashing", async () => {
