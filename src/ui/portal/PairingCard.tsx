@@ -36,15 +36,20 @@ function PairingCode({ pairing }: { pairing: PairingDetails }) {
               commandfor="pairing-code"
               hidden
             >
-              <span class="copy-icon-idle">
+              <span class="copy-state copy-state-idle">
                 <Icon name="copy" />
+                <span>Copy</span>
               </span>
-              <span class="copy-icon-done">
+              <span class="copy-state copy-state-done" aria-hidden="true">
                 <Icon name="checkCircle" />
+                <span>Copied</span>
               </span>
-              <span>Copy</span>
+              <span class="copy-state copy-state-failed" aria-hidden="true">
+                <Icon name="alertCircle" />
+                <span>Failed</span>
+              </span>
             </button>
-            <span class="copy-tip" role="status"></span>
+            <span class="copy-tip visually-hidden" role="status"></span>
           </span>
         </div>
         <p class="muted small">
