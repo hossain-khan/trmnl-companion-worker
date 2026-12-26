@@ -16,8 +16,8 @@ jobs:
     name: Typecheck, Markup Check & Coverage
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -35,8 +35,8 @@ jobs:
     name: Portal Browser Tests (Chromium)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -48,14 +48,14 @@ jobs:
     name: Visual Tests (trmnlp)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm run preview:fixtures
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6.1.0
         id: docker-cache
         with:
           path: /tmp/trmnlp-docker
@@ -75,7 +75,7 @@ jobs:
           -v "$PWD":/plugin -v "$GITHUB_STEP_SUMMARY":/summary.md "$TRMNLP_IMAGE"
           test --report report
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: trmnlp-report
           path: report
