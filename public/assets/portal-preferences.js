@@ -1,8 +1,12 @@
 (() => {
   const form = document.getElementById("display-preferences");
+  const feedback = document.getElementById("preferences-feedback");
   const status = document.getElementById("preferences-status");
+  const label = document.getElementById("preferences-status-label");
+  const detail = document.getElementById("preferences-status-detail");
+  const retryButton = document.getElementById("retry-preferences");
   const saveButton = document.getElementById("save-preferences");
-  if (!form || !status || !saveButton) return;
+  if (!form || !feedback || !status || !label || !detail || !retryButton || !saveButton) return;
 
   const serialize = () => new URLSearchParams(new FormData(form)).toString();
   let saved = serialize();
@@ -22,9 +26,12 @@
     else window.removeEventListener("beforeunload", warnBeforeLeaving);
   }
 
-  function showStatus(message, canRetry = false) {
-    status.textContent = message;
-    saveButton.hidden = !canRetry;
+  function showStatus(state, message, explanation = "", canRetry = false) {
+    status.dataset.state = state;
+    if (label.textContent !== message) label.textContent = message;
+    if (detail.textContent !== explanation) detail.textContent = explanation;
+    detail.hidden = !explanation;
+    retryButton.hidden = !canRetry;
   }
 
   function updateDurationHint(fieldId, hintId) {
@@ -48,13 +55,13 @@
     if (saving || !needsSave) return;
 
     if (!form.checkValidity()) {
-      showStatus("Changes aren’t saved. Check the goal values.");
+      showStatus("error", "Check goal values", "Changes haven’t been saved.");
       return;
     }
 
     const submitted = serialize();
     saving = true;
-    showStatus("Saving changes…");
+    showStatus("neutral", "Saving…");
 
     try {
       const response = await fetch(form.action, {
@@ -68,9 +75,9 @@
       if (response.status !== 204) {
         if (response.status >= 500) saveUnconfirmed = true;
         if (response.status === 401 || response.status === 403) {
-          showStatus("Your session may have expired. Open settings again from TRMNL.", true);
+          showStatus("error", "Couldn’t save", "Open settings again from TRMNL.");
         } else {
-          showStatus("Couldn’t save changes. Try again.", true);
+          showStatus("error", "Couldn’t save", "", true);
         }
         return;
       }
@@ -78,11 +85,12 @@
       saved = submitted;
       saveUnconfirmed = false;
       const dirty = serialize() !== saved;
-      showStatus(dirty ? "Unsaved changes…" : "Saved. Your display updates on its next TRMNL refresh.");
+      if (dirty) showStatus("neutral", "Unsaved changes");
+      else showStatus("saved", "Saved");
     } catch {
       // The server may have applied the save before the connection failed.
       saveUnconfirmed = true;
-      showStatus("Couldn’t save changes. Check your connection and try again.", true);
+      showStatus("error", "Couldn’t save", "Check your connection.", true);
     } finally {
       saving = false;
       const current = serialize();
@@ -90,7 +98,7 @@
       if (!needsSave) {
         clearTimeout(timer);
         timer = undefined;
-        if (current !== submitted) showStatus("All changes saved.");
+        if (current !== submitted) showStatus("saved", "Saved");
       } else if (current !== submitted && timer === undefined) {
         queueSave();
       }
@@ -103,12 +111,13 @@
     setNeedsSave(saving || saveUnconfirmed || serialize() !== saved);
 
     if (needsSave) {
-      showStatus(form.checkValidity() ? "Unsaved changes…" : "Changes aren’t saved. Check the goal values.");
+      if (form.checkValidity()) showStatus("neutral", "Unsaved changes");
+      else showStatus("error", "Check goal values", "Changes haven’t been saved.");
       queueSave();
     } else {
       clearTimeout(timer);
       timer = undefined;
-      showStatus("All changes saved.");
+      showStatus("saved", "Saved");
     }
   });
 
@@ -117,6 +126,7 @@
     void save();
   });
 
-  status.hidden = false;
-  showStatus("Changes save automatically.");
+  showStatus("neutral", "Autosave on");
+  feedback.hidden = false;
+  saveButton.hidden = true;
 })();
