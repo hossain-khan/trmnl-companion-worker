@@ -58,6 +58,7 @@ function DashboardPicture({
 export function DashboardCards() {
   return (
     <>
+      {/* Prioritize the first visible preview and defer the rest. */}
       {DASHBOARDS.map(({ id, asset, label, desc }, index) => (
         <article class="dashboard-card">
           <a href={`#preview-${id}`} aria-label={`Enlarge ${label} dashboard`}>
