@@ -4,7 +4,7 @@
   <img alt="TRMNL Companion API Gateway" src="public/assets/github-readme-banner/gateway-readme-banner-dark.png" />
 </picture>
 
-# trmnl-companion-worker
+# TRMNL Companion Plugin
 
 Cloudflare Worker (Hono + TypeScript + D1) deployed at **`https://companion.trmnl.us`**, powering:
 - The **TRMNL Companion** Android app pairing and privacy-first telemetry sync
