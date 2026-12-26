@@ -139,9 +139,41 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     const app = createApp({ nowMs: () => FIXED_NOW_MS });
     const { account, sessionCookie } = await seedAccount({ nowMs: FIXED_NOW_MS });
 
-    // Unauthenticated -> 401 HTML
+    // Unauthenticated -> 401 HTML with Open TRMNL fallback CTA
     const noCookie = await app.request("https://companion.trmnl.us/portal", {}, env);
     expect(noCookie.status).toBe(401);
+    const noCookieHtml = await noCookie.text();
+    expect(noCookieHtml).toContain("Session Expired");
+    expect(noCookieHtml).toContain(`href="${env.TRMNL_BASE_URL}"`);
+    expect(noCookieHtml).toContain("Open TRMNL");
+    expect(noCookieHtml).toContain('href="/docs"');
+
+    // Validly signed but expired session cookie -> 401 HTML with direct return link to TRMNL plugin settings
+    const expiredApp = createApp({ nowMs: () => FIXED_NOW_MS + 31 * 60 * 1000 });
+    const expiredRes = await expiredApp.request(
+      "https://companion.trmnl.us/portal",
+      { headers: { Cookie: sessionCookie } },
+      env,
+    );
+    expect(expiredRes.status).toBe(401);
+    const expiredHtml = await expiredRes.text();
+    expect(expiredHtml).toContain("Session Expired");
+    expect(expiredHtml).toContain(
+      `href="${env.TRMNL_BASE_URL}/plugin_settings/${account.plugin_setting_id}/edit"`,
+    );
+    expect(expiredHtml).toContain("Return to TRMNL Plugin Settings");
+    expect(expiredHtml).not.toContain("Display Preferences");
+
+    // Tampered cookie -> 401 HTML without leaking any plugin_setting_id
+    const tamperedRes = await app.request(
+      "https://companion.trmnl.us/portal",
+      { headers: { Cookie: `${sessionCookie}tampered` } },
+      env,
+    );
+    expect(tamperedRes.status).toBe(401);
+    const tamperedHtml = await tamperedRes.text();
+    expect(tamperedHtml).toContain("Open TRMNL");
+    expect(tamperedHtml).not.toContain("/plugin_settings/");
 
     // Authenticated GET /portal
     const portalRes = await app.request(

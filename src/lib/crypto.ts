@@ -165,19 +165,25 @@ export async function createSessionToken(
   return `${payloadB64}.${toBase64Url(new Uint8Array(sig))}`;
 }
 
+export type SessionInspection =
+  | { status: "valid"; payload: SessionPayload }
+  | { status: "expired"; payload: SessionPayload }
+  | { status: "invalid" };
+
 /**
- * Constant-time verification of an HMAC-SHA256 signed session cookie using Web Crypto.
+ * Constant-time verification of an HMAC-SHA256 signed session cookie using Web Crypto,
+ * distinguishing an expired (but validly signed) cookie from a missing or invalid one.
  */
-export async function verifySessionToken(
+export async function inspectSessionToken(
   token: string | undefined,
   secret: string,
   nowSeconds: number = Math.floor(Date.now() / 1000),
-): Promise<SessionPayload | null> {
-  if (!token || !secret) return null;
+): Promise<SessionInspection> {
+  if (!token || !secret) return { status: "invalid" };
   const parts = token.split(".");
-  if (parts.length !== 2) return null;
+  if (parts.length !== 2) return { status: "invalid" };
   const [payloadB64, sigB64] = parts;
-  if (!payloadB64 || !sigB64) return null;
+  if (!payloadB64 || !sigB64) return { status: "invalid" };
 
   try {
     const key = await importHmacKey(secret);
@@ -188,15 +194,28 @@ export async function verifySessionToken(
       sigBytes,
       encoder.encode(payloadB64),
     );
-    if (!valid) return null;
+    if (!valid) return { status: "invalid" };
 
     const payload = JSON.parse(decoder.decode(fromBase64Url(payloadB64))) as Partial<SessionPayload>;
     if (typeof payload.uuid !== "string" || typeof payload.exp !== "number") {
-      return null;
+      return { status: "invalid" };
     }
-    if (payload.exp <= nowSeconds) return null;
-    return { uuid: payload.uuid, exp: payload.exp };
+    const verified: SessionPayload = { uuid: payload.uuid, exp: payload.exp };
+    if (payload.exp <= nowSeconds) return { status: "expired", payload: verified };
+    return { status: "valid", payload: verified };
   } catch {
-    return null;
+    return { status: "invalid" };
   }
+}
+
+/**
+ * Constant-time verification of an HMAC-SHA256 signed session cookie using Web Crypto.
+ */
+export async function verifySessionToken(
+  token: string | undefined,
+  secret: string,
+  nowSeconds: number = Math.floor(Date.now() / 1000),
+): Promise<SessionPayload | null> {
+  const result = await inspectSessionToken(token, secret, nowSeconds);
+  return result.status === "valid" ? result.payload : null;
 }

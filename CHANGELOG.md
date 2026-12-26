@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Show configured retention and pairing lifetimes in user-facing copy.
 
 ### Changed
+- Added a direct return link to TRMNL plugin settings (when an expired session cookie identifies the installation) and navigation links on the portal Session Expired screen.
 - Show new pairing codes on a dedicated page with a link back to portal settings.
 - Show portal autosave feedback with distinct status badges and an inline retry button.
 - Save portal display preferences automatically and show save status and retry feedback.
