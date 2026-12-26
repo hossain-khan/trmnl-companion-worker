@@ -7,13 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-26
+
 ### Added
-- Added a Copy button with clipboard feedback next to the pairing code on the dedicated Android pairing page.
+- Added a Copy button with clipboard feedback next to the pairing code on the dedicated Android pairing page (#57).
 
 ### Changed
-- Render portal settings, pairing, and session status pages with server-side Hono JSX and add browser regression coverage (#60).
-- Render the public homepage and setup guide with server-side Hono JSX and separate their routes from the health endpoint (#59).
-- Serve public site and portal styles as reusable static assets and restrict page styles to the same origin (#58).
+- Rendered portal settings, pairing, and session status pages with server-side Hono JSX and added Chromium browser regression coverage (`npm run test:portal-browser`) (#60, #63).
+- Rendered the public homepage and setup guide with server-side Hono JSX and separated their routes (`src/routes/site.ts`) from the health endpoint (#59, #62).
+- Served public site and portal styles as reusable static CSS assets under `public/assets/css/` (#58, #61).
+
+### Security
+- Removed `'unsafe-inline'` from `style-src` CSP on public and portal pages, restricting stylesheets to same-origin static assets (`style-src 'self'`) (#58, #61).
 
 ## [0.8.1] - 2026-12-25
 
@@ -124,7 +129,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Redirected GET requests on POST-only portal action routes to `/portal`.
 - Upgraded `zod` to `^4.6.7` to resolve a production dependency audit advisory.
 
-[Unreleased]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.8.1...HEAD
+[Unreleased]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.6.0...v0.7.0
