@@ -1,20 +1,27 @@
 import type { MiddlewareHandler } from "hono";
 import { deleteCookie, getCookie } from "hono/cookie";
 import type { AppContextEnv } from "../env.js";
-import { SESSION_COOKIE_NAME, verifySessionToken } from "../lib/crypto.js";
-import { apiError } from "../lib/http.js";
+import { inspectSessionToken, SESSION_COOKIE_NAME } from "../lib/crypto.js";
+import { apiError, escapeHtml } from "../lib/http.js";
 import { findAccountByUuid } from "../repositories/accounts.js";
-import { ICONS, TRMNL_THEME_CSS } from "../portal/theme.js";
+import { ICONS, TRMNL_THEME_CSS, WORKS_WITH_TRMNL_BADGE_HTML } from "../portal/theme.js";
 
-function renderStatusHtml(title: string, message: string): string {
+function renderStatusHtml(options: {
+  title: string;
+  message: string;
+  primaryHref: string;
+  primaryLabel: string;
+}): string {
+  const { title, message, primaryHref, primaryLabel } = options;
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <title>${title} - TRMNL Companion</title>
+  <title>${escapeHtml(title)} - TRMNL Companion</title>
   <style>${TRMNL_THEME_CSS}</style>
 </head>
 <body>
@@ -27,10 +34,22 @@ function renderStatusHtml(title: string, message: string): string {
           <p class="subtitle">Android Wellbeing &amp; Display Settings</p>
         </div>
       </div>
+      <a class="btn btn-outline btn-sm" href="/">Home</a>
     </header>
     <main>
-      <div class="banner banner-err" role="alert">${ICONS.alertCircle}<div><strong>${title}</strong><br>${message}</div></div>
+      <div class="banner banner-err" role="alert">${ICONS.alertCircle}<div><strong>${escapeHtml(title)}</strong><br>${escapeHtml(message)}</div></div>
+      <div class="actions">
+        <a class="btn btn-primary" href="${escapeHtml(primaryHref)}">${escapeHtml(primaryLabel)} ${ICONS.arrowRight}</a>
+        <a class="btn btn-outline" href="/docs">Setup &amp; Privacy Guide</a>
+      </div>
     </main>
+    <footer class="site-footer">
+      <nav class="footer-links" aria-label="Footer">
+        <span>TRMNL Companion · Private Wellbeing Sync</span>
+        <a href="/docs">Setup &amp; Privacy Guide</a>
+      </nav>
+      ${WORKS_WITH_TRMNL_BADGE_HTML}
+    </footer>
   </div>
 </body>
 </html>`;
@@ -88,25 +107,43 @@ export function createSessionAuthMiddleware(
     }
 
     const cookie = getCookie(c, SESSION_COOKIE_NAME);
-    const session = await verifySessionToken(
+    const inspection = await inspectSessionToken(
       cookie,
       c.env.SESSION_SECRET,
       Math.floor(nowMs() / 1000),
     );
+    const trmnlBase = c.env.TRMNL_BASE_URL.replace(/\/+$/, "");
 
-    if (!session) {
+    if (inspection.status !== "valid") {
       if (jsonResponse) {
         return apiError(c, 401, "SESSION_EXPIRED", "Portal session is missing or expired.");
       }
+
+      let primaryHref = trmnlBase;
+      let primaryLabel = "Open TRMNL";
+      if (inspection.status === "expired") {
+        const expiredAccount = await findAccountByUuid(c.env.DB, inspection.payload.uuid);
+        if (expiredAccount?.plugin_setting_id) {
+          primaryHref = `${trmnlBase}/plugin_settings/${encodeURIComponent(expiredAccount.plugin_setting_id)}/edit`;
+          primaryLabel = "Return to TRMNL Plugin Settings";
+        }
+      }
+
       return c.html(
-        renderStatusHtml(
-          "Session Expired",
-          "Please reopen plugin settings from your TRMNL dashboard.",
-        ),
+        renderStatusHtml({
+          title: "Session Expired",
+          message:
+            inspection.status === "expired"
+              ? "For your security, portal sessions expire after 30 minutes. Reopen plugin settings from TRMNL to continue."
+              : "Please open plugin settings from your TRMNL dashboard to sign in.",
+          primaryHref,
+          primaryLabel,
+        }),
         401,
       );
     }
 
+    const session = inspection.payload;
     const account = await findAccountByUuid(c.env.DB, session.uuid);
     if (!account) {
       deleteCookie(c, SESSION_COOKIE_NAME, { path: "/" });
@@ -114,10 +151,12 @@ export function createSessionAuthMiddleware(
         return apiError(c, 404, "ACCOUNT_NOT_FOUND", "Plugin installation not found.");
       }
       return c.html(
-        renderStatusHtml(
-          "Installation Not Found",
-          "This plugin instance is no longer installed.",
-        ),
+        renderStatusHtml({
+          title: "Installation Not Found",
+          message: "This plugin instance is no longer installed.",
+          primaryHref: trmnlBase,
+          primaryLabel: "Open TRMNL",
+        }),
         404,
       );
     }
