@@ -2,9 +2,9 @@ import { Hono } from "hono";
 import { getPairCodeTtlSeconds, getPublicOrigin, getRetentionDays, type AppContextEnv, type AppRuntimeDeps } from "../env.js";
 import { generatePairCode, sha256Hex } from "../lib/crypto.js";
 import { readTextWithLimit } from "../lib/http.js";
-import { buildPairUri, renderQrSvg } from "../lib/qr.js";
+import { buildPairUri } from "../lib/qr.js";
 import { createSessionAuthMiddleware } from "../middleware/session-auth.js";
-import { renderPairingPage, renderPortalPage } from "../portal/templates.js";
+import { renderPairingPage, renderPortalPage } from "../ui/portal/PortalPages.js";
 import {
   findAccountById,
   updateAccountSettings,
@@ -147,7 +147,6 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
       renderPairingPage({
         formattedCode: formatted,
         pairUri,
-        qrSvg: renderQrSvg(pairUri),
         ttlSeconds,
       }),
     );

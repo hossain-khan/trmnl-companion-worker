@@ -189,7 +189,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     const noCookieHtml = await noCookie.text();
     expectWebStyles(noCookieHtml);
     expectExternalStylePolicy(noCookie, "no-store");
-    expect(noCookieHtml).toContain("Session Expired");
+    expect(noCookieHtml).toContain("<title>Session Expired - TRMNL Companion</title>");
     expect(noCookieHtml).toContain(`href="${env.TRMNL_BASE_URL}"`);
     expect(noCookieHtml).toContain("Open TRMNL");
     expect(noCookieHtml).toContain('href="/docs"');
@@ -230,6 +230,8 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(portalRes.status).toBe(200);
     const portalHtml = await portalRes.text();
     expect(portalHtml).toContain("Display Preferences");
+    expect(portalHtml).toContain("No Android devices paired yet.");
+    expect(portalHtml).toContain("<title>TRMNL Companion - Settings &amp; Pairing</title>");
     expectWebStyles(portalHtml, "portal");
     expectExternalStylePolicy(portalRes, "no-store");
 
@@ -267,11 +269,28 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
       {
         method: "POST",
         headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.50" },
-        body: JSON.stringify({ code: formatted, deviceName: "Pixel 9" }),
+        body: JSON.stringify({ code: formatted, deviceName: "Pixel <Travel> & Home" }),
       },
       env,
     );
     const { deviceId } = (await pairRes.json()) as { deviceId: string };
+    const listed = await app.request("https://companion.trmnl.us/portal", {
+      headers: { Cookie: sessionCookie },
+    }, env);
+    const listedHtml = await listed.text();
+    expect(listedHtml).toContain("Pixel &lt;Travel&gt; &amp; Home");
+    expect(listedHtml).not.toContain("Pixel <Travel>");
+    expect(listedHtml).toContain("Awaiting sync");
+    expect(listedHtml).toContain(`action="/portal/devices/${deviceId}/revoke"`);
+
+    const { sessionCookie: otherSession } = await seedAccount({ nowMs: FIXED_NOW_MS });
+    const otherRevoke = await app.request(
+      `https://companion.trmnl.us/portal/devices/${deviceId}/revoke`,
+      { method: "POST", headers: { Cookie: otherSession, Origin: "https://companion.trmnl.us" } },
+      env,
+    );
+    expect(await otherRevoke.text()).toContain("Device not found.");
+
 
     const revokeForm = await app.request(
       `https://companion.trmnl.us/portal/devices/${deviceId}/revoke`,
