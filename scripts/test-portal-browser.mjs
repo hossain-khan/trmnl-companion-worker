@@ -351,6 +351,8 @@ test("pairing page provides clipboard feedback, regeneration and return navigati
         window.clipboardWrites.length === count,
       index + 1,
     );
+    const tipBox = await tip.boundingBox();
+    assert.ok(tipBox && tipBox.width <= 1 && tipBox.height <= 1);
   }
   assert.equal(
     await page.evaluate(
