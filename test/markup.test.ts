@@ -142,7 +142,14 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
     );
     expect(pairCodeRes.status).toBe(200);
     const pairHtml = await pairCodeRes.text();
-    expect(pairHtml).toContain("<svg");
+    expect(pairHtml).toContain('class="qr-svg"');
+    expect(pairHtml).toContain('href="/portal"');
+    expect(pairHtml).toContain("Back to Settings");
+    expect(pairHtml).toContain("Generate Another Code");
+    expect(pairHtml).not.toContain('id="prefs-heading"');
+    expect(pairHtml).not.toContain('id="devices-heading"');
+    expect(pairHtml).not.toContain('id="privacy-heading"');
+    expect(pairHtml).not.toContain("/assets/portal-preferences.js");
     const codeMatch = /class="code-display">([A-Z0-9]{4}-[A-Z0-9]{4})</.exec(pairHtml);
     expect(codeMatch?.[1]).toBeTruthy();
     const pairCode = codeMatch![1]!;
@@ -248,6 +255,9 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
         env,
       );
       const savedPortalHtml = await portalRes.text();
+      expect(savedPortalHtml).toContain('id="prefs-heading"');
+      expect(savedPortalHtml).toContain('id="devices-heading"');
+      expect(savedPortalHtml).toContain('id="privacy-heading"');
       expect(savedPortalHtml).toContain(`value="${preference.selected}" checked`);
       expect(savedPortalHtml).toContain("Saved account timezone: <code>America/New_York</code>");
       expect(savedPortalHtml).not.toContain('name="timezone"');

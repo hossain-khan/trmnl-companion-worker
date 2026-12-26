@@ -4,7 +4,7 @@ import { generatePairCode, sha256Hex } from "../lib/crypto.js";
 import { readTextWithLimit } from "../lib/http.js";
 import { buildPairUri, renderQrSvg } from "../lib/qr.js";
 import { createSessionAuthMiddleware } from "../middleware/session-auth.js";
-import { renderPortalPage } from "../portal/templates.js";
+import { renderPairingPage, renderPortalPage } from "../portal/templates.js";
 import {
   findAccountById,
   updateAccountSettings,
@@ -134,31 +134,17 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
 
     await createPairingCode(c.env.DB, { codeHash, accountId, expiresAt });
 
-    const [account, devices] = await Promise.all([
-      findAccountById(c.env.DB, accountId),
-      listDevicesByAccount(c.env.DB, accountId),
-    ]);
-    if (!account) return c.text("Account not found", 404);
-
     const pairUri = buildPairUri({
       scheme: c.env.APP_SCHEME,
       formattedCode: formatted,
       apiBaseUrl: origin,
     });
-    const qrSvg = renderQrSvg(pairUri);
-
     return c.html(
-      renderPortalPage({
-        account,
-        devices,
-        notice: "New single-use pairing code generated.",
-        pairing: {
-          formattedCode: formatted,
-          pairUri,
-          qrSvg,
-          expiresInMinutes: Math.max(1, Math.round(ttlSeconds / 60)),
-        },
-        trmnlReturnUrl: getTrmnlReturnUrl(c.env.TRMNL_BASE_URL, account),
+      renderPairingPage({
+        formattedCode: formatted,
+        pairUri,
+        qrSvg: renderQrSvg(pairUri),
+        expiresInMinutes: Math.max(1, Math.round(ttlSeconds / 60)),
       }),
     );
   });

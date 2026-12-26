@@ -8,13 +8,14 @@ export interface PortalRenderModel {
   devices: PublicDeviceSummary[];
   notice?: string;
   error?: string;
-  pairing?: {
-    formattedCode: string;
-    pairUri: string;
-    qrSvg: string;
-    expiresInMinutes: number;
-  };
   trmnlReturnUrl?: string;
+}
+
+interface PairingDetails {
+  formattedCode: string;
+  pairUri: string;
+  qrSvg: string;
+  expiresInMinutes: number;
 }
 
 const DASHBOARD_OPTIONS = [
@@ -76,7 +77,7 @@ function formatHoursMinutes(minutes: number): string {
 }
 
 export function renderPortalPage(model: PortalRenderModel): string {
-  const { account, devices, notice, error, pairing, trmnlReturnUrl } = model;
+  const { account, devices, notice, error, trmnlReturnUrl } = model;
 
   const deviceRows =
     devices.length === 0
@@ -115,53 +116,15 @@ export function renderPortalPage(model: PortalRenderModel): string {
           })
           .join("")}</ul>`;
 
-  const pairingSection = pairing
-    ? `<div class="qr-card">
-        <div class="qr-svg" role="img" aria-label="Pairing QR code for ${escapeHtml(pairing.formattedCode)}">${pairing.qrSvg}</div>
-        <div class="qr-details">
-          <div class="code-plate">
-            <p class="code-display">${escapeHtml(pairing.formattedCode)}</p>
-          </div>
-          <p class="muted small">Scan this QR code in <strong>TRMNL Companion</strong> or enter the code manually. Expires in <span class="tnum">${pairing.expiresInMinutes}</span> minutes and can only be used once.</p>
-          <p class="small"><a href="${escapeHtml(pairing.pairUri)}">Open directly in Android app</a></p>
-        </div>
-      </div>`
-    : `<p class="muted small">Generate a single-use pairing QR code to securely link your Android phone without sharing any TRMNL credentials.</p>`;
-
-  // Keep button hierarchy consistent across states:
-  // Vermilion primary CTA is reserved for pairing; Save Settings stays outlined.
-  const primaryPairBtnClass = "btn btn-primary";
-  const saveBtnClass = "btn btn-outline";
-
-  return `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <title>TRMNL Companion - Settings &amp; Pairing</title>
-  <style>${TRMNL_THEME_CSS}</style>
-</head>
-<body>
-  <div class="page">
-    <header class="site-header">
-      <div class="brand">
-        <div class="brand-mark">${ICONS.display}</div>
-        <div class="brand-text">
-          <h1>TRMNL Companion</h1>
-          <p class="subtitle">Android Wellbeing &amp; Display Settings</p>
-        </div>
-      </div>
-      ${
-        trmnlReturnUrl
-          ? `<a class="btn btn-outline btn-sm" href="${escapeHtml(trmnlReturnUrl)}">Return to TRMNL ${ICONS.arrowRight}</a>`
-          : ""
-      }
-    </header>
-
-    <main>
+  const headerAction = trmnlReturnUrl
+    ? `<a class="btn btn-outline btn-sm" href="${escapeHtml(trmnlReturnUrl)}">Return to TRMNL ${ICONS.arrowRight}</a>`
+    : "";
+  return renderPortalLayout({
+    title: "Settings &amp; Pairing",
+    subtitle: "Android Wellbeing &amp; Display Settings",
+    headerAction,
+    includePreferencesScript: true,
+    body: `
       ${
         notice
           ? `<div class="banner banner-ok" role="status">${ICONS.checkCircle}<span>${escapeHtml(notice)}</span></div>`
@@ -173,20 +136,7 @@ export function renderPortalPage(model: PortalRenderModel): string {
           : ""
       }
 
-      <section class="card" aria-labelledby="pair-heading">
-        <div class="card-head">
-          <div class="icon-plate plate-rose">${ICONS.qr}</div>
-          <div class="card-head-text">
-            <h2 id="pair-heading">Pair Android Device</h2>
-            <p>One-time encrypted pairing code valid for 10 minutes</p>
-          </div>
-        </div>
-        ${pairingSection}
-        <form method="post" action="/portal/pair-code" class="actions">
-          <button type="submit" class="${primaryPairBtnClass}">${pairing ? "Generate Another Code" : "Generate New Pairing QR Code"}</button>
-        </form>
-      </section>
-
+      ${renderPairingCard()}
       <section class="card" aria-labelledby="prefs-heading">
         <div class="preferences-header">
           <div class="card-head">
@@ -254,7 +204,7 @@ export function renderPortalPage(model: PortalRenderModel): string {
           </div>
 
           <div class="actions">
-            <button id="save-preferences" type="submit" class="${saveBtnClass}">Save Settings</button>
+            <button id="save-preferences" type="submit" class="btn btn-outline">Save Settings</button>
           </div>
         </form>
         <p class="hint">Saved account timezone: <code>${escapeHtml(account.timezone)}</code></p>
@@ -294,7 +244,82 @@ export function renderPortalPage(model: PortalRenderModel): string {
             </form>
           </div>
         </details>
-      </section>
+      </section>`,
+  });
+}
+
+export function renderPairingPage(pairing: PairingDetails): string {
+  return renderPortalLayout({
+    title: "Pair Android Device",
+    subtitle: "Android Device Pairing",
+    headerAction: `<a class="btn btn-outline btn-sm" href="/portal">${ICONS.arrowLeft} Back to Settings</a>`,
+    body: renderPairingCard(pairing),
+  });
+}
+
+function renderPairingCard(pairing?: PairingDetails): string {
+  const pairingSection = pairing
+    ? `<div class="qr-card">
+        <div class="qr-svg" role="img" aria-label="Pairing QR code for ${escapeHtml(pairing.formattedCode)}">${pairing.qrSvg}</div>
+        <div class="qr-details">
+          <div class="code-plate">
+            <p class="code-display">${escapeHtml(pairing.formattedCode)}</p>
+          </div>
+          <p class="muted small">Scan this QR code in <strong>TRMNL Companion</strong> or enter the code manually. Expires in <span class="tnum">${pairing.expiresInMinutes}</span> minutes and can only be used once.</p>
+          <p class="small"><a href="${escapeHtml(pairing.pairUri)}">Open directly in Android app</a></p>
+        </div>
+      </div>`
+    : `<p class="muted small">Generate a single-use pairing QR code to securely link your Android phone without sharing any TRMNL credentials.</p>`;
+
+  return `<section class="card" aria-labelledby="pair-heading">
+        <div class="card-head">
+          <div class="icon-plate plate-rose">${ICONS.qr}</div>
+          <div class="card-head-text">
+            <h2 id="pair-heading">Pair Android Device</h2>
+            <p>Single-use pairing code</p>
+          </div>
+        </div>
+        ${pairingSection}
+        <form method="post" action="/portal/pair-code" class="actions">
+          <button type="submit" class="btn btn-primary">${pairing ? "Generate Another Code" : "Generate New Pairing QR Code"}</button>
+        </form>
+      </section>`;
+}
+
+function renderPortalLayout(options: {
+  title: string;
+  subtitle: string;
+  headerAction: string;
+  includePreferencesScript?: boolean;
+  body: string;
+}): string {
+  const { title, subtitle, headerAction, includePreferencesScript, body } = options;
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>TRMNL Companion - ${title}</title>
+  <style>${TRMNL_THEME_CSS}</style>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark">${ICONS.display}</div>
+        <div class="brand-text">
+          <h1>TRMNL Companion</h1>
+          <p class="subtitle">${subtitle}</p>
+        </div>
+      </div>
+      ${headerAction}
+    </header>
+
+    <main>
+      ${body}
     </main>
 
     <footer class="site-footer">
@@ -305,7 +330,7 @@ export function renderPortalPage(model: PortalRenderModel): string {
       ${WORKS_WITH_TRMNL_BADGE_HTML}
     </footer>
   </div>
-  <script src="/assets/portal-preferences.js" defer></script>
+  ${includePreferencesScript ? '<script src="/assets/portal-preferences.js" defer></script>' : ""}
 </body>
 </html>`;
 }
