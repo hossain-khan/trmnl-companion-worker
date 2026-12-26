@@ -2,59 +2,9 @@ import type { MiddlewareHandler } from "hono";
 import { deleteCookie, getCookie } from "hono/cookie";
 import type { AppContextEnv } from "../env.js";
 import { inspectSessionToken, SESSION_COOKIE_NAME } from "../lib/crypto.js";
-import { apiError, escapeHtml } from "../lib/http.js";
+import { apiError } from "../lib/http.js";
 import { findAccountByUuid } from "../repositories/accounts.js";
-import { webStylesheetLinks } from "../lib/web-styles.js";
-import { ICONS, WORKS_WITH_TRMNL_BADGE_HTML } from "../portal/theme.js";
-
-function renderStatusHtml(options: {
-  title: string;
-  message: string;
-  primaryHref: string;
-  primaryLabel: string;
-}): string {
-  const { title, message, primaryHref, primaryLabel } = options;
-  return `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <title>${escapeHtml(title)} - TRMNL Companion</title>
-  ${webStylesheetLinks()}
-</head>
-<body>
-  <div class="page">
-    <header class="site-header">
-      <div class="brand">
-        <div class="brand-mark">${ICONS.display}</div>
-        <div class="brand-text">
-          <h1>TRMNL Companion</h1>
-          <p class="subtitle">Android Wellbeing &amp; Display Settings</p>
-        </div>
-      </div>
-      <a class="btn btn-outline btn-sm" href="/">Home</a>
-    </header>
-    <main>
-      <div class="banner banner-err" role="alert">${ICONS.alertCircle}<div><strong>${escapeHtml(title)}</strong><br>${escapeHtml(message)}</div></div>
-      <div class="actions">
-        <a class="btn btn-primary" href="${escapeHtml(primaryHref)}">${escapeHtml(primaryLabel)} ${ICONS.arrowRight}</a>
-        <a class="btn btn-outline" href="/docs">Setup &amp; Privacy Guide</a>
-      </div>
-    </main>
-    <footer class="site-footer">
-      <nav class="footer-links" aria-label="Footer">
-        <span>TRMNL Companion · Private Wellbeing Sync</span>
-        <a href="/docs">Setup &amp; Privacy Guide</a>
-      </nav>
-      ${WORKS_WITH_TRMNL_BADGE_HTML}
-    </footer>
-  </div>
-</body>
-</html>`;
-}
+import { renderPortalStatusPage } from "../ui/portal/PortalPages.js";
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
@@ -131,7 +81,7 @@ export function createSessionAuthMiddleware(
       }
 
       return c.html(
-        renderStatusHtml({
+        renderPortalStatusPage({
           title: "Session Expired",
           message:
             inspection.status === "expired"
@@ -152,7 +102,7 @@ export function createSessionAuthMiddleware(
         return apiError(c, 404, "ACCOUNT_NOT_FOUND", "Plugin installation not found.");
       }
       return c.html(
-        renderStatusHtml({
+        renderPortalStatusPage({
           title: "Installation Not Found",
           message: "This plugin instance is no longer installed.",
           primaryHref: trmnlBase,

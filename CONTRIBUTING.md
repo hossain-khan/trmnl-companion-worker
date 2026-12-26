@@ -18,6 +18,8 @@ For security concerns, skip the public issue and report privately through [SECUR
 4. Add a regression test for behavior changes. Update the Android API guide for contract changes, and add notable changes under Unreleased in [CHANGELOG.md](CHANGELOG.md).
 5. Run `npm run check` and `npm audit --omit=dev`. For e-paper layout changes, start Docker and run `npm run test:visual`. If the rendered dashboards change, follow the [layout audit instructions](docs/layout-audit/README.md) and refresh any matching website previews in [`public/assets/dashboards/`](public/assets/dashboards/). The render script updates the gallery PNGs. Convert the affected light and dark previews to WebP separately. Check generated fixture diffs before committing.
 
+For changes to portal markup or browser scripts, run `npx playwright-core install chromium` once, then `npm run test:portal-browser`. The suite starts its own loopback Worker and disposable D1 database with synthetic fixtures. Set `PORTAL_CHROMIUM_PATH` to use an existing Chromium or Chrome executable. On Linux, use `npx playwright-core install --with-deps chromium` if system dependencies are missing.
+
 ## Submit a pull request
 
 Link the issue where you agreed on the change. Explain the user-visible change, how you verified it and what remains untested. Describe any configuration, migration or Android compatibility implications. Keep the pull request focused on the agreed scope.

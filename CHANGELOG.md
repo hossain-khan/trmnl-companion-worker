@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added a Copy button with clipboard feedback next to the pairing code on the dedicated Android pairing page.
 
 ### Changed
+- Render portal settings, pairing, and session status pages with server-side Hono JSX and add browser regression coverage (#60).
 - Render the public homepage and setup guide with server-side Hono JSX and separate their routes from the health endpoint (#59).
 - Serve public site and portal styles as reusable static assets and restrict page styles to the same origin (#58).
 

@@ -183,7 +183,7 @@ flowchart TD
     HDR --> API["/api/v1/*\n(routes/api.ts)"]
 
     PRT --> SESS["session-auth middleware\n(HMAC cookie + CSRF check)"]
-    SESS --> TPL["portal/templates.ts\n(Server-rendered settings + inline QR SVG)"]
+    SESS --> TPL["ui/portal/PortalPages.tsx\n(Server-rendered settings + inline QR SVG)"]
 
     API --> PAIR["POST /pair\nrate-limit (10/min IP) -> 1 KB cap -> Zod"]
     API --> SYNC["POST /health/sync & /screen-time/sync\nbearer-auth -> rate-limit (20/hr device) -> 4/2 KB cap -> Zod"]
@@ -206,7 +206,7 @@ flowchart TD
 - `src/schemas/` - Strict Zod (`.strict()`) schemas for pairing, health sync, screen time sync, and portal settings.
 - `src/repositories/` - Parameterized D1 SQL queries and atomic `db.batch([...])` upserts.
 - `src/routes/` - Thin HTTP controllers (`site.ts`, `healthcheck.ts`, `trmnl.ts`, `portal.ts`, `api.ts`).
-- `src/portal/` - Server-rendered settings and QR pairing. The locally served [autosave script](../public/assets/portal-preferences.js) posts to the same settings endpoint as the manual form. A successful autosave returns `204`.
+- `src/ui/portal/` - Server-rendered Hono JSX for settings, QR pairing, and session status. Pages use the shared portal layout and branding under `src/ui/`. The locally served [autosave script](../public/assets/portal-preferences.js) posts to the same settings endpoint as the manual form. A successful autosave returns `204`.
 - `src/ui/site/` - Server-rendered Hono JSX for the public homepage and setup guide, with shared layout and components under `src/ui/`. Both use the shared light and dark WebP previews in [`public/assets/dashboards/`](../public/assets/dashboards/), which are updated from [the layout gallery](../tests/LAYOUT_TESTS.md) when the renderers change.
 - `public/assets/css/` - Shared theme and components, followed by site or portal styles as needed. Edit the CSS files directly. Wrangler serves them with Cloudflare's default [static asset revalidation](https://developers.cloudflare.com/workers/static-assets/headers/#default-headers). The content ETag changes when CSS changes, so the URLs can stay stable across app versions. With Wrangler running locally, use `node scripts/check-web-styles.mjs` to check CSS delivery and repeat requests. To verify an edit, save the old ETag, change a stylesheet and request the same URL with the old `If-None-Match` value. Expect a 200 response with a new ETag and the updated CSS.
 - `src/views/` - TRMNL e-paper renderers for Health Only, Screen Time Only, Combined Wellness and onboarding. Combined Wellness supports Daily Goals and Screen Time Breakdown. The standalone modes use labeled bars and compact summaries.

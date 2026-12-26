@@ -159,6 +159,17 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
     const codeMatch = /class="code-display">([A-Z0-9]{4}-[A-Z0-9]{4})</.exec(pairHtml);
     expect(codeMatch?.[1]).toBeTruthy();
     const pairCode = codeMatch![1]!;
+    const linkMatch = /href="([^"]+)">Open directly in Android app/.exec(pairHtml);
+    expect(linkMatch?.[1]).toBeDefined();
+    const deepLink = new URL(linkMatch![1]!.replaceAll("&amp;", "&"));
+    expect(deepLink.protocol).toBe(`${env.APP_SCHEME}:`);
+    expect(deepLink.hostname).toBe("pair");
+    expect([...deepLink.searchParams]).toEqual([
+      ["code", pairCode],
+      ["api", "https://companion.example"],
+    ]);
+    expect(pairHtml).toContain("<svg");
+
 
     // 6. Android pairs & syncs both health and screen time
     const logs = vi.spyOn(console, "log").mockImplementation(() => {});
