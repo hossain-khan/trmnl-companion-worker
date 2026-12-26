@@ -216,6 +216,44 @@ Cloudflare serves matching files in `public/` directly. The Worker renders the p
 
 The portal displays the saved account timezone as read-only. New accounts take it from `user.time_zone_iana` in the TRMNL installation webhook, with UTC as the fallback. Opening the portal does not update it. Dashboard date keys and clock times come from Android.
 
+### Web JSX file map
+
+The Worker renders these TypeScript components to HTML using Hono JSX. The JSX runs on the server. The portal loads small browser scripts for autosave and copying pairing codes.
+
+#### Public pages
+
+[The site router](../src/routes/site.ts) selects the page and supplies the deployment origin, signed-in state, and retention and pairing settings.
+
+| File | Responsibility |
+| --- | --- |
+| [HomePage.tsx](../src/ui/site/HomePage.tsx) | Renders `/` with onboarding, Android download links, and sample dashboards. |
+| [DocsPage.tsx](../src/ui/site/DocsPage.tsx) | Renders `/docs` with setup instructions, the dashboard gallery, privacy details, and FAQs. |
+| [DashboardGallery.tsx](../src/ui/site/DashboardGallery.tsx) | Shares dashboard cards and light and dark previews between the homepage and docs. |
+| [AppWalkthrough.tsx](../src/ui/site/AppWalkthrough.tsx) | Renders the setup steps and Android screenshot walkthrough on `/docs`. |
+
+#### Portal pages
+
+[The portal router](../src/routes/portal.ts) handles requests, settings validation, and account-scoped operations. [Session middleware](../src/middleware/session-auth.ts) handles cookie validation and same-origin checks for writes.
+
+| File | Responsibility |
+| --- | --- |
+| [PortalPages.tsx](../src/ui/portal/PortalPages.tsx) | Assembles the settings, pairing, and session status pages for the router and middleware. |
+| [Preferences.tsx](../src/ui/portal/Preferences.tsx) | Renders the display mode, dashboard style, goals, read-only timezone, and save feedback. The [autosave script](../public/assets/portal-preferences.js) uses this form. |
+| [PairingCard.tsx](../src/ui/portal/PairingCard.tsx) | Renders the generate-code form and, after `POST /portal/pair-code`, the QR image, manual code, and app link. The [pairing script](../public/assets/portal-pairing.js) adds clipboard feedback. |
+| [PairedDevices.tsx](../src/ui/portal/PairedDevices.tsx) | Shows paired devices, sync status, and individual revoke forms. |
+| [PrivacyControls.tsx](../src/ui/portal/PrivacyControls.tsx) | Shows the retention policy and confirmation for deleting synced data and unpairing devices. |
+
+#### Layouts and shared components
+
+| File | Responsibility |
+| --- | --- |
+| [SiteLayout.tsx](../src/ui/layouts/SiteLayout.tsx) | Provides the public page header, footer, search and sharing metadata, and stylesheet links. |
+| [PortalLayout.tsx](../src/ui/layouts/PortalLayout.tsx) | Provides the portal header, footer, and stylesheet links. Loads the preferences or pairing script on the page that uses it. |
+| [Branding.tsx](../src/ui/components/Branding.tsx) | Exposes the shared SVG icons and Works with TRMNL badge to JSX pages. |
+| [Preview.tsx](../src/ui/components/Preview.tsx) | Provides the CSS-driven image dialog shared by dashboard and walkthrough previews. |
+
+When editing the preferences or pairing markup, check the matching browser script before changing IDs, field names, or copy-button attributes. Run `npm run check` and follow the [portal browser test setup](../CONTRIBUTING.md#make-a-change) for portal changes. E-paper layouts live separately in [`src/views/`](../src/views/).
+
 ---
 
 ## 5. Security & Privacy Architecture
