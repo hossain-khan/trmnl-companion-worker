@@ -125,7 +125,7 @@ export function renderPortalPage(model: PortalRenderModel): string {
     title: "Settings &amp; Pairing",
     subtitle: "Android Wellbeing &amp; Display Settings",
     headerAction,
-    includePreferencesScript: true,
+    scriptSrc: "/assets/portal-preferences.js",
     body: `
       ${
         notice
@@ -255,6 +255,7 @@ export function renderPairingPage(pairing: PairingDetails): string {
     title: "Pair Android Device",
     subtitle: "Android Device Pairing",
     headerAction: `<a class="btn btn-outline btn-sm" href="/portal">${ICONS.arrowLeft} Back to Settings</a>`,
+    scriptSrc: "/assets/portal-pairing.js",
     body: renderPairingCard(pairing),
   });
 }
@@ -264,8 +265,18 @@ function renderPairingCard(pairing?: PairingDetails): string {
     ? `<div class="qr-card">
         <div class="qr-svg" role="img" aria-label="Pairing QR code for ${escapeHtml(pairing.formattedCode)}">${pairing.qrSvg}</div>
         <div class="qr-details">
-          <div class="code-plate">
-            <p class="code-display">${escapeHtml(pairing.formattedCode)}</p>
+          <div class="code-row">
+            <div class="code-plate">
+              <p id="pairing-code" class="code-display">${escapeHtml(pairing.formattedCode)}</p>
+            </div>
+            <span class="copy-wrap">
+              <button type="button" class="btn btn-outline btn-sm copy-button" command="--copy" commandfor="pairing-code" hidden>
+                <span class="copy-icon-idle">${ICONS.copy}</span>
+                <span class="copy-icon-done">${ICONS.checkCircle}</span>
+                <span>Copy</span>
+              </button>
+              <span class="copy-tip" role="status"></span>
+            </span>
           </div>
           <p class="muted small">Scan this QR code in <strong>TRMNL Companion</strong> or enter the code manually. Expires in <span class="tnum">${formatPairingLifetime(pairing.ttlSeconds)}</span> and can only be used once.</p>
           <p class="small"><a href="${escapeHtml(pairing.pairUri)}">Open directly in Android app</a></p>
@@ -292,10 +303,10 @@ function renderPortalLayout(options: {
   title: string;
   subtitle: string;
   headerAction: string;
-  includePreferencesScript?: boolean;
+  scriptSrc?: string;
   body: string;
 }): string {
-  const { title, subtitle, headerAction, includePreferencesScript, body } = options;
+  const { title, subtitle, headerAction, scriptSrc, body } = options;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -332,7 +343,7 @@ function renderPortalLayout(options: {
       ${WORKS_WITH_TRMNL_BADGE_HTML}
     </footer>
   </div>
-  ${includePreferencesScript ? '<script src="/assets/portal-preferences.js" defer></script>' : ""}
+  ${scriptSrc ? `<script src="${scriptSrc}" defer></script>` : ""}
 </body>
 </html>`;
 }

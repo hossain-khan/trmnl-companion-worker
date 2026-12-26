@@ -658,7 +658,8 @@ export const TRMNL_THEME_CSS = `
   /* Pill Buttons */
   #preferences-feedback[hidden],
   #retry-preferences[hidden],
-  #save-preferences[hidden] {
+  #save-preferences[hidden],
+  .copy-button[hidden] {
     display: none;
   }
 
@@ -770,6 +771,14 @@ export const TRMNL_THEME_CSS = `
     min-width: 210px;
   }
 
+  .code-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 0.65rem;
+  }
+
   .code-plate {
     display: inline-block;
     background: var(--code-plate);
@@ -777,7 +786,59 @@ export const TRMNL_THEME_CSS = `
     padding: 0.45rem 0.9rem;
     border-radius: 10px;
     border: 1px solid var(--hairline);
-    margin: 0 0 0.65rem;
+    margin: 0;
+  }
+
+  .copy-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .copy-button {
+    min-inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+  }
+
+  .copy-button .copy-icon-done {
+    display: none;
+  }
+
+  .copy-button[data-copied] {
+    background: var(--ok-bg);
+    color: var(--ok-ink);
+    border-color: transparent;
+  }
+
+  .copy-button[data-copied] .copy-icon-idle {
+    display: none;
+  }
+
+  .copy-button[data-copied] .copy-icon-done {
+    display: inline-flex;
+  }
+
+  .copy-button[data-failed] {
+    background: var(--err-bg);
+    color: var(--err-ink);
+    border-color: transparent;
+  }
+
+  .copy-tip {
+    font-size: 0.8rem;
+    font-weight: 550;
+    color: var(--ok-ink);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .copy-button[data-copied] + .copy-tip,
+  .copy-button[data-failed] + .copy-tip {
+    opacity: 1;
+  }
+
+  .copy-button[data-failed] + .copy-tip {
+    color: var(--err-ink);
   }
 
   .code-display {
@@ -1592,6 +1653,7 @@ export const ICONS = {
   helpCircle: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 0 1 5 .9c0 1.6-2.5 2-2.5 3.4"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>`,
   messageCircle: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 20.5l1.4-5.2a8.5 8.5 0 1 1 16.6-3.8z"/></svg>`,
   checkCircle: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/></svg>`,
+  copy: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
   sync: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a8 8 0 0 0-13.7-4.4L4 8m0-4v4h4m-4 6a8 8 0 0 0 13.7 4.4L20 16m0 4v-4h-4"/></svg>`,
   alertCircle: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12.5"/><circle cx="12" cy="16" r="0.6" fill="currentColor"/></svg>`,
   arrowRight: `<svg class="icon-arrow-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,

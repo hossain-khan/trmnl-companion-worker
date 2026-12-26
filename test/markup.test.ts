@@ -146,6 +146,9 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
     expect(pairHtml).toContain('href="/portal"');
     expect(pairHtml).toContain("Back to Settings");
     expect(pairHtml).toContain("Generate Another Code");
+    expect(pairHtml).toContain('command="--copy"');
+    expect(pairHtml).toContain('commandfor="pairing-code"');
+    expect(pairHtml).toContain("/assets/portal-pairing.js");
     expect(pairHtml).not.toContain('id="prefs-heading"');
     expect(pairHtml).not.toContain('id="devices-heading"');
     expect(pairHtml).not.toContain('id="privacy-heading"');
