@@ -1,3 +1,5 @@
+[![CI](https://github.com/hossain-khan/trmnl-companion-worker/actions/workflows/ci.yml/badge.svg)](https://github.com/hossain-khan/trmnl-companion-worker/actions/workflows/ci.yml) [![CodeQL](https://github.com/hossain-khan/trmnl-companion-worker/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/hossain-khan/trmnl-companion-worker/actions/workflows/github-code-scanning/codeql) [![codecov](https://codecov.io/gh/hossain-khan/trmnl-companion-worker/graph/badge.svg?token=XMOGO6O4RG)](https://codecov.io/gh/hossain-khan/trmnl-companion-worker)
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="public/assets/github-readme-banner/gateway-readme-banner-dark.png" />
   <source media="(prefers-color-scheme: light)" srcset="public/assets/github-readme-banner/gateway-readme-banner-light.png" />
