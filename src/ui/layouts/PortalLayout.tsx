@@ -28,6 +28,7 @@ export function PortalLayout({
           <meta name="robots" content="noindex, nofollow" />
           <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
           <title>{title}</title>
+          {/* The session status page has no enhancement script and uses the shared styles only. */}
           {webStylesheetPaths(script ? "portal" : undefined).map((href) => (
             <link rel="stylesheet" href={href} />
           ))}

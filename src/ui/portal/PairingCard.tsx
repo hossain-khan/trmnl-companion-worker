@@ -17,6 +17,7 @@ function PairingCode({ pairing }: { pairing: PairingDetails }) {
         role="img"
         aria-label={`Pairing QR code for ${pairing.formattedCode}`}
       >
+        {/* The QR renderer generates SVG from the same URI used by the Android app link. */}
         {raw(renderQrSvg(pairing.pairUri))}
       </div>
       <div class="qr-details">
@@ -27,6 +28,7 @@ function PairingCode({ pairing }: { pairing: PairingDetails }) {
             </p>
           </div>
           <span class="copy-wrap">
+            {/* portal-pairing.js reveals this button and reports feedback in its next sibling. */}
             <button
               type="button"
               class="btn btn-outline btn-sm copy-button"

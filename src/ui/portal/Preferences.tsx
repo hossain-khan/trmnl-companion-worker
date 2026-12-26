@@ -47,6 +47,7 @@ function formatHoursMinutes(minutes: number): string {
 }
 
 export function Preferences({ account }: { account: AccountRow }) {
+  // portal-preferences.js finds the feedback and form by ID and serializes the named fields.
   return (
     <section class="card" aria-labelledby="prefs-heading">
       <div class="preferences-header">
@@ -60,6 +61,7 @@ export function Preferences({ account }: { account: AccountRow }) {
           </div>
         </div>
         <div id="preferences-feedback" class="preferences-feedback" hidden>
+          {/* The script reveals feedback and hides the manual Save button once autosave is active. */}
           <div
             id="preferences-status"
             class="preferences-status"

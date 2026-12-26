@@ -33,6 +33,7 @@ export function HomePage({
           TRMNL display. Zero ads, zero tracking, rolling {retentionDays}-day
           retention.
         </p>
+        {/* Both labels toggle this checkbox. site.css uses its checked state to show the banner. */}
         <input
           type="checkbox"
           id="coming-soon-toggle"

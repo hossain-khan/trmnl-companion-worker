@@ -1,5 +1,6 @@
 import type { PropsWithChildren } from "hono/jsx";
 
+// The preview link targets this ID. The close links clear the CSS :target state.
 export function Preview({
   id,
   label,
