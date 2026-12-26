@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Save portal display preferences automatically and show save status and retry feedback.
 - Show the saved TRMNL installation timezone as read-only in the portal.
 
 ## [0.8.0] - 2026-12-25

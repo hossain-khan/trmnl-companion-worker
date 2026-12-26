@@ -213,11 +213,12 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
     ] as const;
     for (const preference of preferences) {
       const { mode } = preference;
+      const autosave = mode === "screen_time";
       const form = new URLSearchParams({
         display_mode: mode,
         step_goal: "10000",
         sleep_goal_min: "480",
-        screen_goal_min: "180",
+        screen_goal_min: autosave ? "120" : "180",
       });
       if ("style" in preference) form.set("dashboard_style", preference.style);
       // A stale form may still submit a timezone. Settings saves must ignore it.
@@ -230,13 +231,16 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
             Cookie: cookiePair,
             Origin: "https://companion.example",
             "Content-Type": "application/x-www-form-urlencoded",
+            ...(autosave ? { Accept: "application/json" } : {}),
           },
           body: form.toString(),
         },
         env,
       );
-      expect(saveRes.status).toBe(200);
-      expect(await saveRes.text()).toContain(`value="${preference.selected}" checked`);
+      expect(saveRes.status).toBe(autosave ? 204 : 200);
+      if (!autosave) {
+        expect(await saveRes.text()).toContain(`value="${preference.selected}" checked`);
+      }
 
       const portalRes = await app.request(
         "https://companion.example/portal",
@@ -269,6 +273,7 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
         expect(bundle.markup).toContain("9,120");
       } else if (mode === "screen_time") {
         expect(bundle.markup).toContain("2h 15m");
+        expect(bundle.markup).toContain("15m over budget");
       } else {
         if ("title" in preference) expect(bundle.markup).toContain(preference.title);
         expect(bundle.markup).toContain("9,120");

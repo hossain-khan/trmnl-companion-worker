@@ -1,5 +1,5 @@
 /**
- * Shared TRMNL Companion web design system (zero client JS, strict CSP compatible).
+ * Shared TRMNL Companion web design system.
  * Palette, typography, shapes, and "Line-and-Stop" status banners align with
  * the Android companion app's docs/DESIGN.md (Warm Paper light / Obsidian dark).
  */
@@ -604,6 +604,10 @@ export const TRMNL_THEME_CSS = `
   }
 
   /* Pill Buttons */
+  #save-preferences[hidden] {
+    display: none;
+  }
+
   .btn {
     display: inline-flex;
     align-items: center;

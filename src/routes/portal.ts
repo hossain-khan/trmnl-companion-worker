@@ -16,7 +16,7 @@ import { createPairingCode } from "../repositories/pairing.js";
 import { portalSettingsSchema } from "../schemas/portal.js";
 
 const PORTAL_CSP =
-  "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
+  "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
 
 function getTrmnlReturnUrl(trmnlBaseUrl: string, account: AccountRow): string | undefined {
   if (!account.plugin_setting_id) return undefined;
@@ -111,6 +111,7 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
       new Date(nowMs()).toISOString(),
     );
     if (!updated) return c.text("Account not found", 404);
+    if (c.req.header("Accept") === "application/json") return c.body(null, 204);
     const devices = await listDevicesByAccount(c.env.DB, accountId);
 
     return c.html(
