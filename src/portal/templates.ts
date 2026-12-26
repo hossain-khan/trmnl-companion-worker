@@ -195,7 +195,8 @@ export function renderPortalPage(model: PortalRenderModel): string {
             <p>Customize what appears on your TRMNL e-paper display</p>
           </div>
         </div>
-        <form method="post" action="/portal/settings" aria-labelledby="prefs-heading">
+        <form id="display-preferences" method="post" action="/portal/settings" aria-labelledby="prefs-heading">
+          <p class="hint" id="preferences-status" role="status" aria-atomic="true" hidden></p>
           <div class="field">
             <label for="display_mode">Display Mode</label>
             <select id="display_mode" name="display_mode">
@@ -240,7 +241,7 @@ export function renderPortalPage(model: PortalRenderModel): string {
           </div>
 
           <div class="actions">
-            <button type="submit" class="${saveBtnClass}">Save Settings</button>
+            <button id="save-preferences" type="submit" class="${saveBtnClass}">Save Settings</button>
           </div>
         </form>
         <p class="hint">Saved account timezone: <code>${escapeHtml(account.timezone)}</code></p>
@@ -291,6 +292,7 @@ export function renderPortalPage(model: PortalRenderModel): string {
       ${WORKS_WITH_TRMNL_BADGE_HTML}
     </footer>
   </div>
+  <script src="/assets/portal-preferences.js" defer></script>
 </body>
 </html>`;
 }
