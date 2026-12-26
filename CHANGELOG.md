@@ -7,15 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-- Redesigned the Health Only and Screen Time Only e-paper dashboards around goal cards, readable bars, and compact summaries. Updated the website previews to show both Combined Wellness styles.
-- Refreshed `/docs` Android setup screenshots with Pixel 11 Pro v0.3.0 light/dark captures, added theme-aware lightboxes, and linked to the latest Android app GitHub release.
+## [0.8.0] - 2026-12-25
 
 ### Added
-- Added a homepage badge linking to the latest Android app release on GitHub.
+- Added a homepage badge linking to the latest Android app release on GitHub (#40).
+- Added an adaptive light/dark 4:1 hero banner to `README.md` (#45).
 
 ### Changed
-- Updated the homepage and setup guide social preview to show the combined dashboard in a white TRMNL device frame.
+- Redesigned the Health Only and Screen Time Only e-paper dashboards around goal cards, readable bars, and compact summaries, and updated the website previews to show both Combined Wellness styles (#42).
+- Refreshed `/docs` Android setup screenshots with Pixel 11 Pro v0.3.0 light/dark captures, added theme-aware lightboxes, and linked to the latest Android app GitHub release (#41).
+- Updated the homepage and setup guide social preview to show the combined dashboard in a white TRMNL device frame (#39).
+- Simplified `README.md` by removing the redundant endpoints table (#43).
+
+### Removed
+- Removed completed pre-release security review and open-source readiness docs (`docs/ANDROID_SECURITY_REVIEW.*`, `docs/OPEN_SOURCE_READINESS.*`) (#44).
 
 ## [0.7.0] - 2026-12-25
 
@@ -99,7 +104,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Redirected GET requests on POST-only portal action routes to `/portal`.
 - Upgraded `zod` to `^4.6.7` to resolve a production dependency audit advisory.
 
-[Unreleased]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.4.0...v0.5.0
