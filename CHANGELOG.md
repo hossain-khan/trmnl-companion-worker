@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Swapped the pairing code Copy button label in place (`Copy` -> `Copied` / `Failed`) and matched its height to the code plate for zero layout shift.
+
 ## [0.9.0] - 2026-12-26
 
 ### Added

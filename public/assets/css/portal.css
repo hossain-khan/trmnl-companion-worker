@@ -215,13 +215,14 @@ select option:hover {
 .code-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   gap: 0.6rem;
   margin: 0 0 0.65rem;
 }
 
 .code-plate {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   background: var(--code-plate);
   color: var(--code-ink);
   padding: 0.45rem 0.9rem;
@@ -232,17 +233,30 @@ select option:hover {
 
 .copy-wrap {
   display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
+  align-items: stretch;
 }
 
 .copy-button {
-  min-inline-size: 2.25rem;
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 6.25rem;
   min-block-size: 2.25rem;
+  padding-inline: 0.9rem;
 }
 
-.copy-button .copy-icon-done {
-  display: none;
+.copy-state {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  transition: opacity 0.15s ease;
+}
+
+.copy-state-done,
+.copy-state-failed {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .copy-button[data-copied] {
@@ -251,35 +265,20 @@ select option:hover {
   border-color: transparent;
 }
 
-.copy-button[data-copied] .copy-icon-idle {
-  display: none;
+.copy-button[data-copied] .copy-state-idle,
+.copy-button[data-failed] .copy-state-idle {
+  opacity: 0;
 }
 
-.copy-button[data-copied] .copy-icon-done {
-  display: inline-flex;
+.copy-button[data-copied] .copy-state-done,
+.copy-button[data-failed] .copy-state-failed {
+  opacity: 1;
 }
 
 .copy-button[data-failed] {
   background: var(--err-bg);
   color: var(--err-ink);
   border-color: transparent;
-}
-
-.copy-tip {
-  font-size: 0.8rem;
-  font-weight: 550;
-  color: var(--ok-ink);
-  opacity: 0;
-  transition: opacity 0.15s ease;
-}
-
-.copy-button[data-copied] + .copy-tip,
-.copy-button[data-failed] + .copy-tip {
-  opacity: 1;
-}
-
-.copy-button[data-failed] + .copy-tip {
-  color: var(--err-ink);
 }
 
 .code-display {
