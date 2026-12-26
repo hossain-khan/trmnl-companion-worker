@@ -78,11 +78,13 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(web404.status).toBe(404);
   });
 
-  it("uses the configured HTTPS origin for public URLs and Android pairing across aliases", async () => {
+  it("uses the configured origin, retention, and pairing lifetime on self-hosted pages", async () => {
     const app = createApp({ nowMs: () => FIXED_NOW_MS });
     const origin = "https://display.example.org:8443";
     const alias = "https://alias.example.org";
-    const instance = { ...env, PUBLIC_ORIGIN: `${origin}/` };
+    const instance = {
+      ...env, PUBLIC_ORIGIN: `${origin}/`, RETENTION_DAYS: "14", PAIR_CODE_TTL_SECONDS: "90",
+    };
 
     for (const path of ["/", "/docs"]) {
       const res = await app.request(`${alias}${path}?ignored=yes`, {}, instance);
@@ -92,6 +94,8 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
       expect(html).toContain(`property="og:image" content="${origin}/assets/og-dashboard-white-frame.jpg"`);
       expect(html).toContain(`name="twitter:image" content="${origin}/assets/og-dashboard-white-frame.jpg"`);
       expect(html).not.toContain("companion.trmnl.us");
+      expect(html).toContain(path === "/" ? "rolling 14-day retention" : "prunes synced metrics after 14 days");
+      if (path === "/docs") expect(html).toContain("1 minute 30 seconds");
     }
 
     const sitemapRes = await app.request(`${alias}/sitemap.xml`, {}, instance);
@@ -101,14 +105,22 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(sitemapXml).toContain(`<loc>${origin}/docs</loc>`);
     expect(sitemapXml).not.toContain("companion.trmnl.us");
 
-    const { sessionCookie } = await seedAccount({ nowMs: FIXED_NOW_MS });
+    const { sessionCookie, trmnlToken } = await seedAccount({ nowMs: FIXED_NOW_MS });
+    const portal = await app.request(`${alias}/portal`, { headers: { Cookie: sessionCookie } }, instance);
+    expect(await portal.text()).toContain("Rolling 14-day retention");
+    const markup = await app.request(`${alias}/markup`, {
+      method: "POST", headers: { Authorization: `Bearer ${trmnlToken}` },
+    }, instance);
+    expect(await markup.text()).toContain("Private 14-day rolling sync");
     const res = await app.request(
       `${alias}/portal/pair-code`,
       { method: "POST", headers: { Cookie: sessionCookie, Origin: alias } },
       instance,
     );
     expect(res.status).toBe(200);
-    expect(await res.text()).toContain(`&amp;api=${encodeURIComponent(origin)}"`);
+    const html = await res.text();
+    expect(html).toContain(`&amp;api=${encodeURIComponent(origin)}"`);
+    expect(html).toContain("1 minute 30 seconds");
   });
 
   it("uses the request origin without configuration and rejects invalid public origins", async () => {

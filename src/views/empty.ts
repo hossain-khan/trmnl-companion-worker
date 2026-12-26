@@ -3,14 +3,14 @@ import { renderTitleBar, type TrmnlMarkupBundle } from "./layout.js";
 /**
  * Friendly onboarding screen shown before an Android device has been paired or synced.
  */
-export function renderEmptyViews(): TrmnlMarkupBundle {
+export function renderEmptyViews(retentionDays = 30): TrmnlMarkupBundle {
   const full = `<div class="layout layout--col gap--medium">
     <div class="flex flex--col flex--center-x flex--center-y gap--small p--4 text--center">
       <div class="title title--large">Pair your Android phone</div>
       <div class="description">
         Open this plugin's settings in your TRMNL dashboard to generate a single-use pairing QR code, then scan it in <strong>TRMNL Companion</strong>.
       </div>
-      <div class="label label--outline">Health Connect · Screen Time · Private 30-day rolling sync</div>
+      <div class="label label--outline">Health Connect · Screen Time · Private ${retentionDays}-day rolling sync</div>
     </div>
   </div>
   ${renderTitleBar("TRMNL Companion", "Waiting for device")}`;

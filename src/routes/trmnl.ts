@@ -1,6 +1,6 @@
 import { Hono, type Context } from "hono";
 import { setCookie } from "hono/cookie";
-import type { AppContextEnv, AppRuntimeDeps } from "../env.js";
+import { getRetentionDays, type AppContextEnv, type AppRuntimeDeps } from "../env.js";
 import {
   createSessionToken,
   encryptToken,
@@ -304,17 +304,18 @@ export function createTrmnlRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEnv
       getRecentScreenTimeDaily(c.env.DB, account.id, 7),
     ]);
 
+    const retentionDays = getRetentionDays(c.env);
     let bundle;
     if (account.display_mode === "health") {
-      bundle = healthRows.length > 0 ? renderHealthViews(account, healthRows) : renderEmptyViews();
+      bundle = healthRows.length > 0 ? renderHealthViews(account, healthRows) : renderEmptyViews(retentionDays);
     } else if (account.display_mode === "screen_time") {
       bundle =
-        screenRows.length > 0 ? renderScreenTimeViews(account, screenRows) : renderEmptyViews();
+        screenRows.length > 0 ? renderScreenTimeViews(account, screenRows) : renderEmptyViews(retentionDays);
     } else {
       bundle =
         healthRows.length > 0 || screenRows.length > 0
           ? renderCombinedViews(account, healthRows, screenRows)
-          : renderEmptyViews();
+          : renderEmptyViews(retentionDays);
     }
 
     logStructured({

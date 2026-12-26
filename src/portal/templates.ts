@@ -1,3 +1,4 @@
+import { formatPairingLifetime } from "../lib/date.js";
 import { escapeHtml } from "../lib/http.js";
 import type { AccountRow } from "../repositories/accounts.js";
 import type { PublicDeviceSummary } from "../repositories/devices.js";
@@ -6,6 +7,7 @@ import { ICONS, TRMNL_THEME_CSS, WORKS_WITH_TRMNL_BADGE_HTML } from "./theme.js"
 export interface PortalRenderModel {
   account: AccountRow;
   devices: PublicDeviceSummary[];
+  retentionDays: number;
   notice?: string;
   error?: string;
   trmnlReturnUrl?: string;
@@ -15,7 +17,7 @@ interface PairingDetails {
   formattedCode: string;
   pairUri: string;
   qrSvg: string;
-  expiresInMinutes: number;
+  ttlSeconds: number;
 }
 
 const DASHBOARD_OPTIONS = [
@@ -77,7 +79,7 @@ function formatHoursMinutes(minutes: number): string {
 }
 
 export function renderPortalPage(model: PortalRenderModel): string {
-  const { account, devices, notice, error, trmnlReturnUrl } = model;
+  const { account, devices, retentionDays, notice, error, trmnlReturnUrl } = model;
 
   const deviceRows =
     devices.length === 0
@@ -231,10 +233,10 @@ export function renderPortalPage(model: PortalRenderModel): string {
           <div class="icon-plate plate-sage">${ICONS.shield}</div>
           <div class="card-head-text">
             <h2 id="privacy-heading">Privacy &amp; Data Control</h2>
-            <p>Rolling 30-day retention · hashed tokens · zero telemetry logs</p>
+            <p>Rolling ${retentionDays}-day retention · hashed tokens · zero telemetry logs</p>
           </div>
         </div>
-        <p class="muted small">Synced daily summaries are automatically pruned after 30 days. You can immediately erase all synced metrics and revoke all paired devices below without uninstalling the TRMNL plugin.</p>
+        <p class="muted small">Synced daily summaries are automatically pruned after ${retentionDays} ${retentionDays === 1 ? "day" : "days"}. You can immediately erase all synced metrics and revoke all paired devices below without uninstalling the TRMNL plugin.</p>
         <details class="confirm-details">
           <summary class="btn btn-danger">Delete All Synced Data &amp; Unpair Devices</summary>
           <div class="confirm-panel" role="region" aria-label="Confirm data deletion">
@@ -265,7 +267,7 @@ function renderPairingCard(pairing?: PairingDetails): string {
           <div class="code-plate">
             <p class="code-display">${escapeHtml(pairing.formattedCode)}</p>
           </div>
-          <p class="muted small">Scan this QR code in <strong>TRMNL Companion</strong> or enter the code manually. Expires in <span class="tnum">${pairing.expiresInMinutes}</span> minutes and can only be used once.</p>
+          <p class="muted small">Scan this QR code in <strong>TRMNL Companion</strong> or enter the code manually. Expires in <span class="tnum">${formatPairingLifetime(pairing.ttlSeconds)}</span> and can only be used once.</p>
           <p class="small"><a href="${escapeHtml(pairing.pairUri)}">Open directly in Android app</a></p>
         </div>
       </div>`
