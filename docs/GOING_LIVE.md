@@ -1,6 +1,6 @@
 # Going Live - TRMNL Third Party Plugin Submission Guide
 
-Official reference: [https://docs.trmnl.com/go/plugin-marketplace/going-live](https://docs.trmnl.com/go/plugin-marketplace/going-live)
+Official reference: [TRMNL marketplace submission guide](https://docs.trmnl.com/go/plugin-marketplace/going-live)
 
 > **Prerequisites:**
 > - Creating a Third Party plugin requires the **Developer Edition** upgrade on your TRMNL account.
@@ -8,14 +8,14 @@ Official reference: [https://docs.trmnl.com/go/plugin-marketplace/going-live](ht
 
 ## 1. Registered Plugin Configuration
 
-Production domain: **`https://companion.trmnl.us`** (Cloudflare Worker `trmnl-companion-plugin-worker`, TRMNL Plugin ID **`1056`**, status: **`in_review`** as of `2026-12-24`).
+The official Worker is `trmnl-companion-plugin-worker` at **`https://companion.trmnl.us`**. TRMNL plugin ID **`1056`** was submitted for review on **2026-12-24**. Check [My Plugins](https://trmnl.com/plugins/my) for its current status and listing settings.
 
 | Field | Value | Status |
 |---|---|---|
 | **Name** | `Android Companion` | Configured |
 | **Description** | `Data sync for health and wellness` (33 chars) | Configured |
 | **Icon** | Heart + TRMNL glyph (vermilion mark) | Uploaded |
-| **Featured Image** | Live rendered Area + Donut screen | Pending (set from installed instance) |
+| **Featured Image** | Current Daily Goals or Screen Time Breakdown render with representative sample data | Verify in TRMNL |
 | **No Screen Padding** | Unchecked | Configured |
 | **Category** | Up to 3 valid categories from `https://trmnl.com/api/categories` | Confirm 1-3 selected |
 | **Supported Refresh Interval** | `Every 15 mins` *(Android recommends 60m sync)* | Configured |
@@ -37,21 +37,20 @@ npx wrangler secret put TOKEN_ENCRYPTION_KEY   # 32-byte base64 key for AES-256-
 
 ## 2. End-to-End Verification Checklist
 
-- [x] **Install flow**: `GET /install` validates exact `TRMNL_BASE_URL` origin and `/plugin_settings/new` path, exchanges `code` with an 8s timeout covering headers + body, persists hashed/encrypted token in D1, and redirects back to TRMNL.
-- [x] **Installed webhook**: `POST /webhook/installed` requires an exchanged bearer token digest and atomically binds `trmnl_user_uuid` (idempotent on exact repeat, `409` on conflict).
-- [x] **Management UI**: `GET /manage?uuid=...&jwt=...` verifies RS256 JWT against TRMNL's JWKS, sets a 30-min HttpOnly `SameSite=Lax` HMAC cookie, and renders the zero-JS `/portal` settings & QR pairing page with same-origin CSRF protection.
-- [x] **Android pairing & sync**: Single-use atomic QR pairing (`POST /api/v1/pair`) and strict Zod-validated `POST /api/v1/health/sync` and `POST /api/v1/screen-time/sync` with rolling 30-day D1 retention.
-- [x] **All 4 layouts & adaptive variations**: Full, Half Horizontal, Half Vertical, and Quadrant verified across **327 screenshots** (10 scenarios x 4 devices x 2 orientations x 4 views + 7 dark-mode renders) in [`tests/LAYOUT_TESTS.md`](../tests/LAYOUT_TESTS.md).
-- [x] **Uninstall flow**: `POST /webhook/uninstalled` requires matching bearer token digest + non-empty `user_uuid` and cascades deletion of all D1 rows (`accounts`, `devices`, `pairing_codes`, `health_daily`, `screen_time_daily`). Legacy `/uninstall` alias removed (`404`).
-- [x] **Local QA & live smoke**: `npm run check` passes (8/8 test files, 38/38 tests), `npm run smoke` passes 12/12 checks against `https://companion.trmnl.us` (`v0.4.0`), and both `npm audit` and `npm audit --omit=dev` report **0 vulnerabilities**.
-- [x] **Security & privacy review**: All 7 audit findings (`SA-01` through `SA-07`) resolved and merged; zero plaintext tokens/codes in D1, zero PII or telemetry values in logs, `Cache-Control: no-store` on credential bootstrap and pairing responses, and `invocation_logs` disabled in `wrangler.jsonc`.
-- [x] **Featured Image**: Install the plugin with representative Health Connect + Screen Time data synced and set that rendered screen as the plugin's Featured Image in TRMNL.
-- [x] **Marketplace metadata**: Confirm 1-3 relevant categories are selected and description is concise (<= 35 chars, using `e-paper`).
-- [x] **Video demonstration**: Record a short install-from-scratch video (no audio required) showing install -> QR pairing -> Android sync -> e-paper render.
-- [x] **Reviewer test instructions**: Prepare a way for the TRMNL team to test (e.g., Google Play closed-testing link or APK for the Android companion app, and/or test instructions).
-- [x] **Submitted for review**: Plugin ID **`1056`** submitted on `2026-12-24` (`status: in_review`).
+Run this checklist against the revision you plan to submit or update.
 
-## 3. Submit for Review (Submitted 2026-12-24 - Plugin ID `1056`)
+- [ ] **Install flow**: Install from TRMNL and verify that the callback returns to TRMNL and the installed webhook links the account.
+- [ ] **Management UI**: Open **Configure** in TRMNL. Verify the signed management link opens the portal. Change a display preference, wait for the **Saved** badge, and reload to confirm it persisted. Check manual saving with JavaScript disabled.
+- [ ] **Android pairing and sync**: Pair a disposable installation with the [Android app](https://github.com/hossain-khan/trmnl-android-companion/releases/latest). Send synthetic health and screen time summaries. Revoke the device and verify both sync routes reject its token.
+- [ ] **Display layouts**: Check Health Only, Screen Time Only, and both Combined Wellness styles on a real display or an installed instance preview. The [layout gallery](../tests/LAYOUT_TESTS.md) records 560 renders across 17 scenarios, four devices, both orientations, and OG dark mode. The [visual audit](layout-audit/layout-audit-report.html) explains the separate Frame assessments.
+- [ ] **Uninstall flow**: On the disposable installation, confirm that wiping synced data leaves the plugin installed. Then uninstall and verify that the account and its devices and summaries are removed.
+- [ ] **Local checks and deployment**: Run `npm run check` and `npm run test:visual` or review the corresponding CI checks for the release commit. After deployment, run `npm run smoke -- https://companion.trmnl.us` and check the version and commit returned by `/healthz`.
+- [ ] **Security and privacy**: Review [storage, retention, and logging behavior](ARCHITECTURE.md#5-security--privacy-architecture) for the release. Check the production dependency audit in CI.
+- [ ] **Marketplace listing**: Verify the current featured image, categories, short description, setup link, and Android download or tester instructions. Record a short video showing installation, pairing, sync, and the e-paper result.
+
+## 3. Submit for Review
+
+For a new submission, follow the steps below. For an existing submission, check its status and any reviewer requests in TRMNL.
 
 1. Visit [https://trmnl.com/plugins/my](https://trmnl.com/plugins/my) and click **Submit for Review** on your plugin card (status changes from `development` to `in_review`).
 2. Send the following email to **`team@trmnl.com`** from the same email address as your TRMNL account:
@@ -68,11 +67,11 @@ Owner Email: {{ must match the inbox you are sending from }}
 
 Why should this plugin be public vs private? How does it help other users?
 TRMNL Companion brings calm, at-a-glance Android wellbeing and screen-time summaries
-(steps, sleep stages, resting HR/HRV/SpO2, daily screen budget, unlocks, and daily rhythm)
+(steps, sleep stages, resting heart rate, daily screen budget, unlocks, and daily rhythm)
 to TRMNL e-paper displays. It is privacy-first by design: rolling 30-day retention,
 hashed pairing codes and device tokens, no raw app names, and no workout titles/notes.
 It adapts automatically across Full, Half Horizontal, Half Vertical, and Quadrant layouts
-on 1-bit, BWRY, TRMNL X, and Frame displays using TRMNL Framework 3.4 and TRMNLCharts.
+on 1-bit, BWRY, TRMNL X, and Frame displays using TRMNL Framework 3.4.
 
 Video demonstration:
 {{ Link to a short video (no audio required) showing install -> QR pairing -> sync -> e-paper render. }}

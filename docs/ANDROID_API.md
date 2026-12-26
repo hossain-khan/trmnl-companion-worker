@@ -24,10 +24,10 @@ The official service uses **`https://companion.trmnl.us`**. [Self-hosted Workers
 
 ## 2. Authentication & Local Storage Rules
 
-- **No TRMNL OAuth or `user_uuid` on Android.** The app only talks to `/api/v1/*`.
+- **No TRMNL OAuth or `user_uuid` on Android.** The app uses the pairing and sync endpoints. Device revocation is a separate portal operation.
 - After `POST /api/v1/pair` succeeds, store `{ apiBaseUrl, deviceId, ingestToken }` encrypted at rest (Android Keystore / EncryptedSharedPreferences).
 - Send `Authorization: Bearer <ingestToken>` on all `/sync` calls.
-- All `POST` requests **must** send `Content-Type: application/json` (anything else returns `415`).
+- Send `Content-Type: application/json` for pairing and sync. A request that reaches body validation with an unsupported media type returns `415`.
 - All request schemas are **strict** (`.strict()`): unknown or extra JSON keys return `400 VALIDATION_ERROR`.
 
 ---
@@ -35,7 +35,7 @@ The official service uses **`https://companion.trmnl.us`**. [Self-hosted Workers
 ## 3. Endpoints
 
 ### A. `POST /api/v1/pair`
-Atomically exchanges a single-use, 10-minute pairing code for a long-lived opaque device Bearer token.
+Atomically exchanges a single-use pairing code for a long-lived opaque device Bearer token. Codes expire after 10 minutes by default. Self-hosted Workers can override `PAIR_CODE_TTL_SECONDS`.
 
 - **Auth:** None
 - **Rate Limit:** `10 requests / minute` per IP (`429` + `Retry-After`)
@@ -50,7 +50,7 @@ Atomically exchanges a single-use, 10-minute pairing code for a long-lived opaqu
 ```
 | Field | Type | Constraints |
 | :--- | :--- | :--- |
-| `code` | `string` | Required. 8–16 chars; must contain exactly 8 alphanumeric chars after stripping hyphens/spaces. |
+| `code` | `string` | Required. 8-16 characters after trimming. The Worker uppercases the value and strips non-alphanumeric characters. The normalized code must be exactly 8 characters. |
 | `deviceName` | `string` | Optional (defaults to `"Android Device"`). Trimmed, 1–64 chars (e.g. `Build.MODEL`). |
 
 **Success Response (`201 Created`):**
@@ -62,16 +62,16 @@ Atomically exchanges a single-use, 10-minute pairing code for a long-lived opaqu
 ```
 
 **Common Errors:**
-- `400 INVALID_PAIR_CODE` - Code is wrong, expired (> 10 min), or already consumed.
+- `400 INVALID_PAIR_CODE` - Code is unknown, past its configured expiry, or already consumed.
 - `429 RATE_LIMITED` - Exceeded 10 attempts/min; inspect `Retry-After` header (seconds).
 
 ---
 
 ### B. `POST /api/v1/health/sync`
-Idempotently upserts daily aggregated Health Connect metrics for `date`, optionally seeds missing prior days from `steps.last7Days`, and prunes rows older than 30 days.
+Idempotently upserts daily aggregated Health Connect metrics for `date`, optionally seeds missing prior days from `steps.last7Days`, and prunes rows older than `RETENTION_DAYS` (30 by default).
 
 - **Auth:** `Authorization: Bearer <ingestToken>`
-- **Rate Limit:** `20 requests / hour` per `deviceId` (`429` + `Retry-After`)
+- **Rate Limit:** `20 requests / hour` per `deviceId` (shared with screen time sync; `429` + `Retry-After`)
 - **Max Body Size:** `4096 bytes` (`4 KB`, else `413`)
 
 **Request Body:**
@@ -123,8 +123,8 @@ Idempotently upserts daily aggregated Health Connect metrics for `date`, optiona
 | Field | Required | Type / Constraints |
 | :--- | :--- | :--- |
 | `schemaVersion` | Yes | Literal `1` |
-| `date` | Yes | `YYYY-MM-DD` in user's local timezone. Must be within `[todayUTC - 31d, todayUTC + 1d]`. |
-| `timezone` | No | IANA timezone string, 1-64 chars (e.g. `America/New_York`) |
+| `date` | Yes | `YYYY-MM-DD` for the Android local reporting day. See the shared date rules below. |
+| `timezone` | No | Optional client metadata, trimmed to a supplied value of 1-64 characters. See the shared date rules below. |
 | `capturedAt` | No | ISO-8601 datetime **with offset** (e.g. `2026-12-23T21:00:00-05:00` or `...Z`) |
 | `steps` | No | `{ today: int [0..250000], last7Days?: int[1..7] each [0..250000] }` (oldest -> today) |
 | `activeCaloriesKcal` | No | `int [0..25000]` |
@@ -153,7 +153,7 @@ Idempotently upserts daily aggregated Health Connect metrics for `date`, optiona
 ---
 
 ### C. `POST /api/v1/screen-time/sync`
-Idempotently upserts daily aggregated Android Screen Time metrics for `date`, optionally seeds prior days from `last7DaysMinutes`, and prunes rows older than 30 days.
+Idempotently upserts daily aggregated Android Screen Time metrics for `date`, optionally seeds missing prior-day totals and unlock counts from `last7DaysMinutes` and `last7DaysUnlocks`, and prunes rows older than `RETENTION_DAYS` (30 by default).
 
 - **Auth:** `Authorization: Bearer <ingestToken>`
 - **Rate Limit:** `20 requests / hour` per `deviceId` (shared `sync` bucket with health sync)
@@ -188,8 +188,8 @@ Idempotently upserts daily aggregated Android Screen Time metrics for `date`, op
 | Field | Required | Type / Constraints |
 | :--- | :--- | :--- |
 | `schemaVersion` | Yes | Literal `1` |
-| `date` | Yes | `YYYY-MM-DD` within `[todayUTC - 31d, todayUTC + 1d]` |
-| `timezone` | No | IANA timezone string, 1-64 chars |
+| `date` | Yes | `YYYY-MM-DD` for the Android local reporting day. See the shared date rules below. |
+| `timezone` | No | Optional client metadata, trimmed to a supplied value of 1-64 characters. See the shared date rules below. |
 | `capturedAt` | No | ISO-8601 datetime with offset |
 | `screenTime.todayMinutes` | Yes | `int [0..1440]` |
 | `screenTime.unlocks` | No | `int [0..5000]` |
@@ -208,6 +208,18 @@ Idempotently upserts daily aggregated Android Screen Time metrics for `date`, op
   "nextRecommendedSyncMinutes": 60
 }
 ```
+
+---
+
+### Shared date rules
+
+Both sync endpoints use the submitted local `date` as the daily key. They accept dates from `todayUTC - (RETENTION_DAYS + 1)` through `todayUTC + 1`, inclusive. With the default retention, that is 31 days back through tomorrow UTC. Rows older than `todayUTC - RETENTION_DAYS` are pruned, including an accepted date on the extra boundary day.
+
+The request accepts `timezone` and `capturedAt` as optional metadata. The Worker validates their shape but does not use them to reassign daily keys or store them in telemetry rows. The portal separately shows the account timezone saved at installation. Daily rhythm displays use the wall-clock times supplied in `firstUnlockAt` and `lastActiveAt`.
+
+### D. `DELETE /api/v1/devices/:id` (portal only)
+
+This operation requires a signed portal session cookie and the portal's same-origin checks. It revokes a device only for the signed-in account and returns `200` with `{ "ok": true, "deviceId": "…" }`. An unknown device or one outside the account returns `404 DEVICE_NOT_FOUND`. A revoked device's token can no longer sync. Android clients should handle sync rejection instead of calling this route.
 
 ---
 
@@ -239,7 +251,7 @@ All `/api/v1/*` error responses share this exact JSON envelope:
 
 - **Periodic interval:** 1–2 hours via `WorkManager` (`NetworkType.CONNECTED`), respecting `nextRecommendedSyncMinutes` from the response.
 - **Content-hash deduplication:** Hash the serialized JSON payload locally before uploading; skip the HTTP call if identical to the last successful sync for that source (saves battery and respects the `20 req/hr` per-device rate limit).
-- **Rate-limit headers:** Every `/api/v1/*` response includes `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` (Unix epoch seconds).
+- **Rate-limit headers:** Responses that reach the pairing or sync rate limiter include `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` (Unix epoch seconds). Sync authentication runs first, so an invalid device token can return `401` without those headers.
 
 ---
 

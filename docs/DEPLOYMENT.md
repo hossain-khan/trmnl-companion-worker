@@ -15,7 +15,7 @@ npx wrangler d1 create trmnl-companion-db
 npx wrangler d1 create trmnl-companion-db-staging
 ```
 
-Apply the initial schema migration (`migrations/0001_init.sql`):
+Apply all pending migrations in [`migrations/`](../migrations/), including the telemetry columns and Combined dashboard preference:
 
 ```bash
 npm run db:migrate:staging
@@ -26,16 +26,18 @@ npm run db:migrate:prod
 
 ## 2. Connect GitHub for Auto-Deploy (Cloudflare Workers Builds)
 
-In the **Cloudflare Dashboard → Workers & Pages → Create → Import a repository**, select `hossain-khan/trmnl-companion-worker` and configure:
+Connect `hossain-khan/trmnl-companion-worker` to the official Worker. Configure the Git connection and commands under **Settings > Build** in [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/). These dashboard settings are separate from the runtime bindings in `wrangler.jsonc`.
 
 | Setting | Value |
 | :--- | :--- |
 | **Production branch** | `main` |
-| **Build command** | `npm run typecheck` *(GitHub Actions runs the full Miniflare D1 test suite in `.github/workflows/ci.yml`)* |
+| **Build command** | `npm run typecheck` *(GitHub Actions runs verification and visual checks separately in [`ci.yml`](../.github/workflows/ci.yml).)* |
 | **Deploy command** | `npx wrangler d1 migrations apply trmnl-companion-db --remote && npx wrangler deploy` |
 
 > [!TIP]
 > `wrangler d1 migrations apply` is idempotent - it is a fast no-op when there are no new migration files, and automatically applies new `migrations/*.sql` files on push before deploying the Worker.
+
+Protect `main` with a pull request requirement and require the **Typecheck, Markup Check & Coverage** check before merge. Keep the command that applies production migrations in the production deploy settings. Use separate bindings and credentials if you enable preview builds that need persistent data.
 
 ### Optional Staging Branch Deploy
 If you want a separate auto-deploying staging Worker, connect a second Worker to the same repo using a `staging` branch with:
@@ -94,6 +96,8 @@ Register these endpoints in your TRMNL 3P Plugin configuration:
 ## 5. Smoke-Test After Deploy
 
 ```bash
-curl -s https://companion.trmnl.us/healthz
-# Expected: {"ok":true}
+npm run smoke -- https://companion.trmnl.us
+curl -fsS https://companion.trmnl.us/healthz
 ```
+
+Expect 12 passing smoke checks. Confirm `ok: true` and compare `version` and `commit` with the intended deployment. If no Git SHA is supplied, `commit` can identify the Cloudflare Worker version instead. The smoke checks cover public endpoints and rejection of invalid requests. Use the [end-to-end checklist](GOING_LIVE.md#2-end-to-end-verification-checklist) for authenticated testing.
