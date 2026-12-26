@@ -159,7 +159,7 @@ export async function updateAccountSettings(
     .prepare(
       `UPDATE accounts
        SET display_mode = ?, dashboard_style = COALESCE(?, dashboard_style),
-           step_goal = ?, sleep_goal_min = ?, screen_goal_min = ?, timezone = ?, updated_at = ?
+           step_goal = ?, sleep_goal_min = ?, screen_goal_min = ?, updated_at = ?
        WHERE id = ?`,
     )
     .bind(
@@ -168,7 +168,6 @@ export async function updateAccountSettings(
       settings.step_goal,
       settings.sleep_goal_min,
       settings.screen_goal_min,
-      settings.timezone,
       nowIso,
       accountId,
     )

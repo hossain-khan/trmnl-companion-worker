@@ -218,9 +218,10 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
         step_goal: "10000",
         sleep_goal_min: "480",
         screen_goal_min: "180",
-        timezone: "America/New_York",
       });
       if ("style" in preference) form.set("dashboard_style", preference.style);
+      // A stale form may still submit a timezone. Settings saves must ignore it.
+      if (mode === "health") form.set("timezone", "Pacific/Auckland");
       const saveRes = await app.request(
         "https://companion.example/portal/settings",
         {
@@ -242,7 +243,10 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
         { headers: { Cookie: cookiePair } },
         env,
       );
-      expect(await portalRes.text()).toContain(`value="${preference.selected}" checked`);
+      const savedPortalHtml = await portalRes.text();
+      expect(savedPortalHtml).toContain(`value="${preference.selected}" checked`);
+      expect(savedPortalHtml).toContain("Saved account timezone: <code>America/New_York</code>");
+      expect(savedPortalHtml).not.toContain('name="timezone"');
 
       const markupRes = await app.request(
         "https://companion.example/markup",
