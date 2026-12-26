@@ -38,7 +38,8 @@ import { renderEmptyViews } from "../views/empty.js";
 import { renderHealthViews } from "../views/health.js";
 import { renderPreviewScenario, type PreviewScenarioId } from "../views/preview-sample.js";
 import { renderScreenTimeViews } from "../views/screen-time.js";
-import { ICONS, TRMNL_THEME_CSS } from "../portal/theme.js";
+import { webStylesheetLinks } from "../lib/web-styles.js";
+import { ICONS } from "../portal/theme.js";
 
 function renderSimpleErrorHtml(title: string, message: string): string {
   return `<!doctype html>
@@ -49,7 +50,7 @@ function renderSimpleErrorHtml(title: string, message: string): string {
   <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title>${escapeHtml(title)} - TRMNL Companion</title>
-  <style>${TRMNL_THEME_CSS}</style>
+  ${webStylesheetLinks()}
 </head>
 <body>
   <div class="page">

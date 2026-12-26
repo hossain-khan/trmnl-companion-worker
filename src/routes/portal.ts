@@ -16,7 +16,7 @@ import { createPairingCode } from "../repositories/pairing.js";
 import { portalSettingsSchema } from "../schemas/portal.js";
 
 const PORTAL_CSP =
-  "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
+  "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
 
 function getTrmnlReturnUrl(trmnlBaseUrl: string, account: AccountRow): string | undefined {
   if (!account.plugin_setting_id) return undefined;

@@ -2,7 +2,8 @@ import { formatPairingLifetime } from "../lib/date.js";
 import { escapeHtml } from "../lib/http.js";
 import type { AccountRow } from "../repositories/accounts.js";
 import type { PublicDeviceSummary } from "../repositories/devices.js";
-import { ICONS, TRMNL_THEME_CSS, WORKS_WITH_TRMNL_BADGE_HTML } from "./theme.js";
+import { webStylesheetLinks } from "../lib/web-styles.js";
+import { ICONS, WORKS_WITH_TRMNL_BADGE_HTML } from "./theme.js";
 
 export interface PortalRenderModel {
   account: AccountRow;
@@ -316,7 +317,7 @@ function renderPortalLayout(options: {
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title>TRMNL Companion - ${title}</title>
-  <style>${TRMNL_THEME_CSS}</style>
+  ${webStylesheetLinks("portal")}
 </head>
 <body>
   <div class="page">

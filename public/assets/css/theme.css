@@ -1,0 +1,253 @@
+:root {
+  /* Raw light tokens (Warm Paper & Charcoal Ink) */
+  --bg-light: #F2EFE9;
+  --surface-light: #F6F4F0;
+  --surface-inset-light: #EBE7DF;
+  --surface-bone-light: #E3E1DC;
+  --ink-heading-light: #22201E;
+  --ink-body-light: #3D3D3E;
+  --ink-muted-light: #5E5D5B;
+  --hairline-light: rgba(72, 68, 62, 0.18);
+  --hairline-strong-light: rgba(72, 68, 62, 0.34);
+  --primary-light: #E05B44;
+  --primary-hover-light: #CE4B35;
+  --on-primary-light: #FFFFFF;
+  --link-light: #B23A26;
+  --secondary-btn-light: #22201E;
+  --on-secondary-btn-light: #F6F1EA;
+  --code-plate-light: #DCE3D2;
+  --code-ink-light: #1C261B;
+  --ok-bg-light: #D8EDCE;
+  --ok-ink-light: #215513;
+  --err-bg-light: #F7DFDB;
+  --err-ink-light: #7A272B;
+  --info-bg-light: #DFE6F3;
+  --info-ink-light: #113CA1;
+  --danger-bg-light: transparent;
+  --danger-border-light: rgba(178, 58, 38, 0.45);
+  --danger-ink-light: #9E262A;
+  --danger-hover-light: #F7DFDB;
+  --focus-light: #E05B44;
+  --android-bg-light: #DFEFE3;
+  --android-border-light: rgba(45, 138, 78, 0.30);
+  --android-ink-light: #1B5E31;
+  --android-icon-light: #2D8A4E;
+  --scroll-track-light: #EBE7DF;
+  --scroll-thumb-light: #8A867E;
+
+  /* Raw dark tokens (Obsidian & Warm Cream) */
+  --bg-dark: #161615;
+  --surface-dark: #1E1D1C;
+  --surface-inset-dark: #282726;
+  --surface-bone-dark: #322D28;
+  --ink-heading-dark: #EFEBE4;
+  --ink-body-dark: #DEDAD2;
+  --ink-muted-dark: #B0AAA0;
+  --hairline-dark: rgba(239, 235, 228, 0.14);
+  --hairline-strong-dark: rgba(239, 235, 228, 0.28);
+  --primary-dark: #FF8A75;
+  --primary-hover-dark: #FF9E8C;
+  --on-primary-dark: #3D0E06;
+  --link-dark: #FF9E8C;
+  --secondary-btn-dark: #EFEBE4;
+  --on-secondary-btn-dark: #22201E;
+  --code-plate-dark: #232C26;
+  --code-ink-dark: #DCE3D2;
+  --ok-bg-dark: #1F2E1B;
+  --ok-ink-dark: #A7E095;
+  --err-bg-dark: #381E20;
+  --err-ink-dark: #FFB4AB;
+  --info-bg-dark: #1C263B;
+  --info-ink-dark: #A9C4FF;
+  --danger-bg-dark: transparent;
+  --danger-border-dark: rgba(255, 180, 171, 0.42);
+  --danger-ink-dark: #FFB4AB;
+  --danger-hover-dark: #381E20;
+  --focus-dark: #FF8A75;
+  --android-bg-dark: #1A2B20;
+  --android-border-dark: rgba(61, 220, 132, 0.30);
+  --android-ink-dark: #A8E6BE;
+  --android-icon-dark: #3DDC84;
+  --scroll-track-dark: #1E1D1C;
+  --scroll-thumb-dark: #6E6A63;
+
+  /* Locked section accent plates */
+  --sec-sand: #D9C3A0;
+  --sec-lavender: #CDC6DD;
+  --sec-rose: #D4B5A8;
+  --sec-sage: #B8B7A2;
+  --sec-icon-ink: #22201E;
+
+  /* Semantic status rails */
+  --rail-ok: #469633;
+  --rail-err: #CF5054;
+  --rail-info: #3674FF;
+
+  /* Active semantic tokens (fallback defaults to light) */
+  --bg: var(--bg-light);
+  --surface: var(--surface-light);
+  --surface-inset: var(--surface-inset-light);
+  --surface-bone: var(--surface-bone-light);
+  --ink-heading: var(--ink-heading-light);
+  --ink-body: var(--ink-body-light);
+  --ink-muted: var(--ink-muted-light);
+  --hairline: var(--hairline-light);
+  --hairline-strong: var(--hairline-strong-light);
+  --primary: var(--primary-light);
+  --primary-hover: var(--primary-hover-light);
+  --on-primary: var(--on-primary-light);
+  --link: var(--link-light);
+  --secondary-btn: var(--secondary-btn-light);
+  --on-secondary-btn: var(--on-secondary-btn-light);
+  --code-plate: var(--code-plate-light);
+  --code-ink: var(--code-ink-light);
+  --ok-bg: var(--ok-bg-light);
+  --ok-ink: var(--ok-ink-light);
+  --err-bg: var(--err-bg-light);
+  --err-ink: var(--err-ink-light);
+  --info-bg: var(--info-bg-light);
+  --info-ink: var(--info-ink-light);
+  --danger-bg: var(--danger-bg-light);
+  --danger-border: var(--danger-border-light);
+  --danger-ink: var(--danger-ink-light);
+  --danger-hover: var(--danger-hover-light);
+  --focus: var(--focus-light);
+  --android-bg: var(--android-bg-light);
+  --android-border: var(--android-border-light);
+  --android-ink: var(--android-ink-light);
+  --android-icon: var(--android-icon-light);
+  --scroll-track: var(--scroll-track-light);
+  --scroll-thumb: var(--scroll-thumb-light);
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  color-scheme: light dark;
+  accent-color: var(--primary);
+  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: var(--bg-dark);
+    --surface: var(--surface-dark);
+    --surface-inset: var(--surface-inset-dark);
+    --surface-bone: var(--surface-bone-dark);
+    --ink-heading: var(--ink-heading-dark);
+    --ink-body: var(--ink-body-dark);
+    --ink-muted: var(--ink-muted-dark);
+    --hairline: var(--hairline-dark);
+    --hairline-strong: var(--hairline-strong-dark);
+    --primary: var(--primary-dark);
+    --primary-hover: var(--primary-hover-dark);
+    --on-primary: var(--on-primary-dark);
+    --link: var(--link-dark);
+    --secondary-btn: var(--secondary-btn-dark);
+    --on-secondary-btn: var(--on-secondary-btn-dark);
+    --code-plate: var(--code-plate-dark);
+    --code-ink: var(--code-ink-dark);
+    --ok-bg: var(--ok-bg-dark);
+    --ok-ink: var(--ok-ink-dark);
+    --err-bg: var(--err-bg-dark);
+    --err-ink: var(--err-ink-dark);
+    --info-bg: var(--info-bg-dark);
+    --info-ink: var(--info-ink-dark);
+    --danger-bg: var(--danger-bg-dark);
+    --danger-border: var(--danger-border-dark);
+    --danger-ink: var(--danger-ink-dark);
+    --danger-hover: var(--danger-hover-dark);
+    --focus: var(--focus-dark);
+    --android-bg: var(--android-bg-dark);
+    --android-border: var(--android-border-dark);
+    --android-ink: var(--android-ink-dark);
+    --android-icon: var(--android-icon-dark);
+    --scroll-track: var(--scroll-track-dark);
+    --scroll-thumb: var(--scroll-thumb-dark);
+  }
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --bg: light-dark(var(--bg-light), var(--bg-dark));
+    --surface: light-dark(var(--surface-light), var(--surface-dark));
+    --surface-inset: light-dark(var(--surface-inset-light), var(--surface-inset-dark));
+    --surface-bone: light-dark(var(--surface-bone-light), var(--surface-bone-dark));
+    --ink-heading: light-dark(var(--ink-heading-light), var(--ink-heading-dark));
+    --ink-body: light-dark(var(--ink-body-light), var(--ink-body-dark));
+    --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+    --hairline: light-dark(var(--hairline-light), var(--hairline-dark));
+    --hairline-strong: light-dark(var(--hairline-strong-light), var(--hairline-strong-dark));
+    --primary: light-dark(var(--primary-light), var(--primary-dark));
+    --primary-hover: light-dark(var(--primary-hover-light), var(--primary-hover-dark));
+    --on-primary: light-dark(var(--on-primary-light), var(--on-primary-dark));
+    --link: light-dark(var(--link-light), var(--link-dark));
+    --secondary-btn: light-dark(var(--secondary-btn-light), var(--secondary-btn-dark));
+    --on-secondary-btn: light-dark(var(--on-secondary-btn-light), var(--on-secondary-btn-dark));
+    --code-plate: light-dark(var(--code-plate-light), var(--code-plate-dark));
+    --code-ink: light-dark(var(--code-ink-light), var(--code-ink-dark));
+    --ok-bg: light-dark(var(--ok-bg-light), var(--ok-bg-dark));
+    --ok-ink: light-dark(var(--ok-ink-light), var(--ok-ink-dark));
+    --err-bg: light-dark(var(--err-bg-light), var(--err-bg-dark));
+    --err-ink: light-dark(var(--err-ink-light), var(--err-ink-dark));
+    --info-bg: light-dark(var(--info-bg-light), var(--info-bg-dark));
+    --info-ink: light-dark(var(--info-ink-light), var(--info-ink-dark));
+    --danger-bg: light-dark(var(--danger-bg-light), var(--danger-bg-dark));
+    --danger-border: light-dark(var(--danger-border-light), var(--danger-border-dark));
+    --danger-ink: light-dark(var(--danger-ink-light), var(--danger-ink-dark));
+    --danger-hover: light-dark(var(--danger-hover-light), var(--danger-hover-dark));
+    --focus: light-dark(var(--focus-light), var(--focus-dark));
+    --android-bg: light-dark(var(--android-bg-light), var(--android-bg-dark));
+    --android-border: light-dark(var(--android-border-light), var(--android-border-dark));
+    --android-ink: light-dark(var(--android-ink-light), var(--android-ink-dark));
+    --android-icon: light-dark(var(--android-icon-light), var(--android-icon-dark));
+    --scroll-track: light-dark(var(--scroll-track-light), var(--scroll-track-dark));
+    --scroll-thumb: light-dark(var(--scroll-thumb-light), var(--scroll-thumb-dark));
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --bg: Canvas;
+    --surface: Canvas;
+    --surface-inset: Canvas;
+    --surface-bone: Canvas;
+    --ink-heading: CanvasText;
+    --ink-body: CanvasText;
+    --ink-muted: GrayText;
+    --hairline: ButtonBorder;
+    --hairline-strong: CanvasText;
+    --primary: Highlight;
+    --on-primary: HighlightText;
+    --link: LinkText;
+    --secondary-btn: ButtonFace;
+    --on-secondary-btn: ButtonText;
+    --focus: Highlight;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--ink-body);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 2rem 1rem 3.5rem;
+}
+
+@media (min-width: 640px) {
+  .page {
+    padding: 2.75rem 1.5rem 4rem;
+  }
+}

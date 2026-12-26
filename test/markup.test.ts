@@ -3,6 +3,7 @@ import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp, runScheduledCleanup } from "../src/index.js";
 import { resetDatabase } from "./helpers.js";
+import { expectExternalStylePolicy, expectWebStyles } from "./web-styles.js";
 
 const FIXED_NOW_MS = Date.parse("2026-12-23T18:00:00Z");
 
@@ -142,6 +143,8 @@ describe("TRMNL lifecycle, portal, markup, and cleanup", () => {
     );
     expect(pairCodeRes.status).toBe(200);
     const pairHtml = await pairCodeRes.text();
+    expectWebStyles(pairHtml, "portal");
+    expectExternalStylePolicy(pairCodeRes, "no-store");
     expect(pairHtml).toContain('class="qr-svg"');
     expect(pairHtml).toContain('href="/portal"');
     expect(pairHtml).toContain("Back to Settings");

@@ -2,6 +2,7 @@ import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createApp, runScheduledCleanup } from "../src/index.js";
 import { resetDatabase, seedAccount, seedPairingCode } from "./helpers.js";
+import { expectExternalStylePolicy, expectWebStyles } from "./web-styles.js";
 
 const FIXED_NOW_MS = Date.parse("2026-12-23T18:00:00Z");
 
@@ -17,6 +18,8 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(rootRes.status).toBe(200);
     expect(rootRes.headers.get("Content-Type")).toContain("text/html");
     const homeHtml = await rootRes.text();
+    expectWebStyles(homeHtml, "site");
+    expectExternalStylePolicy(rootRes, "private, no-cache");
     expect(homeHtml).toContain("TRMNL Companion");
     expect(homeHtml).toContain("Android App - Coming Soon on Google Play");
     expect(homeHtml).toContain("Install on TRMNL");
@@ -33,6 +36,8 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     const docsRes = await app.request("https://companion.trmnl.us/docs", {}, env);
     expect(docsRes.status).toBe(200);
     const publicDocsHtml = await docsRes.text();
+    expectWebStyles(publicDocsHtml, "site");
+    expectExternalStylePolicy(docsRes, "private, no-cache");
     expect(publicDocsHtml).toContain("Connect your phone and display.");
     expect(publicDocsHtml).toContain("Privacy and data");
     expect(publicDocsHtml).toContain("Android setup");
@@ -143,6 +148,8 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     const noCookie = await app.request("https://companion.trmnl.us/portal", {}, env);
     expect(noCookie.status).toBe(401);
     const noCookieHtml = await noCookie.text();
+    expectWebStyles(noCookieHtml);
+    expectExternalStylePolicy(noCookie, "no-store");
     expect(noCookieHtml).toContain("Session Expired");
     expect(noCookieHtml).toContain(`href="${env.TRMNL_BASE_URL}"`);
     expect(noCookieHtml).toContain("Open TRMNL");
@@ -182,7 +189,10 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
       env,
     );
     expect(portalRes.status).toBe(200);
-    expect(await portalRes.text()).toContain("Display Preferences");
+    const portalHtml = await portalRes.text();
+    expect(portalHtml).toContain("Display Preferences");
+    expectWebStyles(portalHtml, "portal");
+    expectExternalStylePolicy(portalRes, "no-store");
 
     // Invalid portal settings -> 400 with error banner
     const badSettings = await app.request(
@@ -206,7 +216,10 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
       env,
     );
     expect(badSettings.status).toBe(400);
-    expect(await badSettings.text()).toContain("banner-err");
+    const badSettingsHtml = await badSettings.text();
+    expect(badSettingsHtml).toContain("banner-err");
+    expectWebStyles(badSettingsHtml, "portal");
+    expectExternalStylePolicy(badSettings, "no-store");
 
     // Pair a device, then revoke via portal form POST
     const { formatted } = await seedPairingCode(account.id, Math.floor(FIXED_NOW_MS / 1000) + 600);
@@ -251,6 +264,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
 
     const badInstall = await app.request("https://companion.trmnl.us/install", {}, env);
     expect(badInstall.status).toBe(400);
+    expectWebStyles(await badInstall.text());
 
     const noMarkupAuth = await app.request(
       "https://companion.trmnl.us/markup",
