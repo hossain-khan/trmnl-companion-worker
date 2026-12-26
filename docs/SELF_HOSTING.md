@@ -2,11 +2,11 @@
 
 Run the Worker, settings portal and D1 database in your own Cloudflare account. You register a separate TRMNL plugin and keep your own credentials. TRMNL still handles installation and receives dashboard markup to render on the display.
 
-> **Check Android compatibility before deploying.** Your Android build must support the `api` origin in a pairing QR code and let you confirm the destination before sending a code. Custom-server support in the distributed app and a complete independent deployment have not been verified. If the app only offers the official server, stop before sharing any data. Manual code entry can default to the official service.
+> **Use a compatible Android build.** The [Android 0.5.1 release](https://github.com/hossain-khan/trmnl-android-companion/releases/tag/0.5.1) includes custom server pairing with confirmation before the app sends a code. Older builds may behave differently. For manual entry, set your own gateway URL before pairing because the app defaults to the official service. Use the end-to-end checklist to verify your deployment with synthetic data.
 
 ## 1. Choose your address
 
-You need a Cloudflare account with Workers and D1, a TRMNL account with [Developer Edition for plugin creation](https://docs.trmnl.com/go/plugin-marketplace/plugin-creation), Node.js 22.12+ on the 22.x line or Node.js 24, npm and OpenSSL. Use a checkout containing [the example config](../wrangler.self-hosted.example.json). Earlier releases may lack it.
+You need a Cloudflare account with Workers and D1, a TRMNL account with [Developer Edition for plugin creation](https://docs.trmnl.com/go/plugin-marketplace/plugin-creation), a supported Node.js version from [`package.json`](../package.json), npm and OpenSSL. Use a checkout containing [the example config](../wrangler.self-hosted.example.json). Earlier releases may lack it.
 
 Choose a new Worker name, a new D1 database name and a public HTTPS origin. The examples use `my-companion`, `my-companion-db` and `https://my-companion.example`. Replace all three. The simplest address is `https://my-companion.<your-workers-subdomain>.workers.dev`. Check the subdomain in your Cloudflare dashboard. A custom domain works too.
 
@@ -109,7 +109,7 @@ The smoke script prefers an explicit argument, then `SMOKE_BASE_URL`, then the l
 Use a disposable installation and synthetic summaries. Do not use another person's health data.
 
 - [ ] Open `/` and `/docs`. Confirm canonical links and social images use your hostname.
-- [ ] Install your own plugin. Open Manage from TRMNL and verify the signed portal opens on your origin.
+- [ ] Install your own plugin. Open its settings from TRMNL and verify the signed portal opens on your origin. Change a display preference, wait for **Saved**, then reload to confirm it persisted.
 - [ ] Generate a QR code. Verify the Android app shows your exact HTTPS origin before confirmation. Cancel once and confirm no code was sent. Then pair and verify the device appears in the portal.
 - [ ] Send synthetic health and screen time summaries. Verify the dashboard renders the expected values. Check the client's destination without logging tokens or payloads. No request in this flow should go to the official Companion Worker.
 - [ ] Revoke the test device. Both sync routes should return 401 for that device. The app should stop syncing.
