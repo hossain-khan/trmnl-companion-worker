@@ -175,7 +175,8 @@ erDiagram
 
 ```mermaid
 flowchart TD
-    REQ["Incoming Request"] --> HDR["Global Security Headers\n(nosniff, Referrer-Policy: same-origin, DENY framing)"]
+    REQ["Incoming request"] -->|"Matching static asset"| ASSETS["Cloudflare Workers Static Assets\n(public/ CSS, scripts, images)"]
+    REQ -->|"Worker route"| HDR["Hono middleware\n(nosniff, Referrer-Policy: same-origin, DENY framing)"]
     HDR --> PUB["/ · /docs · /sitemap.xml · /favicon.svg\n(routes/site.ts)"]
     HDR --> HEALTH["/healthz\n(routes/healthcheck.ts)"]
     HDR --> TRM["/install · /webhook/* · /manage · /markup\n(routes/trmnl.ts)"]
@@ -197,6 +198,8 @@ flowchart TD
     SESS --> REPO
     TRM --> REPO
 ```
+
+Cloudflare serves matching files in `public/` directly. The Worker renders the public and portal HTML through Hono JSX. Those pages link to the shared stylesheets and the assets specific to each page.
 
 ### Folder Responsibilities
 - `src/index.ts` - App factory (`createApp(deps)` for dependency-injected tests), global security headers, safe error handler, and `{ fetch, scheduled }` Worker export.
