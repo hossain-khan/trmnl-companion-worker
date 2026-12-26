@@ -72,7 +72,7 @@ sequenceDiagram
     Worker->>D1: Save mode, Combined style, and goals
     User->>Worker: POST /portal/pair-code (Cookie + Same-Origin CSRF)
     Worker->>D1: Insert pairing_codes (SHA-256(code), expires +10m)
-    Worker-->>User: Render inline SVG QR (trmnlcompanion://pair?code=...&api=...)
+    Worker-->>User: Dedicated pairing page with QR, manual code, and Back to Settings link
 
     Note over App,D1: 3. Atomic Device Pairing & Sync
     App->>Worker: POST /api/v1/pair { code, deviceName }

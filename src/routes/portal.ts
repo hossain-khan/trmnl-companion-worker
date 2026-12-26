@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { getPairCodeTtlSeconds, getPublicOrigin, type AppContextEnv, type AppRuntimeDeps } from "../env.js";
+import { getPairCodeTtlSeconds, getPublicOrigin, getRetentionDays, type AppContextEnv, type AppRuntimeDeps } from "../env.js";
 import { generatePairCode, sha256Hex } from "../lib/crypto.js";
 import { readTextWithLimit } from "../lib/http.js";
 import { buildPairUri, renderQrSvg } from "../lib/qr.js";
@@ -48,6 +48,7 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
 
     return c.html(
       renderPortalPage({
+        retentionDays: getRetentionDays(c.env),
         account,
         devices,
         trmnlReturnUrl: getTrmnlReturnUrl(c.env.TRMNL_BASE_URL, account),
@@ -69,6 +70,7 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
       if (!account) return c.text("Account not found", 404);
       return c.html(
         renderPortalPage({
+          retentionDays: getRetentionDays(c.env),
           account,
           devices,
           error: bodyResult.message,
@@ -95,6 +97,7 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
       if (!account) return c.text("Account not found", 404);
       return c.html(
         renderPortalPage({
+          retentionDays: getRetentionDays(c.env),
           account,
           devices,
           error: parsed.error.issues[0]?.message ?? "Invalid settings.",
@@ -116,6 +119,7 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
 
     return c.html(
       renderPortalPage({
+        retentionDays: getRetentionDays(c.env),
         account: updated,
         devices,
         notice: "Settings saved.",
@@ -144,7 +148,7 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
         formattedCode: formatted,
         pairUri,
         qrSvg: renderQrSvg(pairUri),
-        expiresInMinutes: Math.max(1, Math.round(ttlSeconds / 60)),
+        ttlSeconds,
       }),
     );
   });
@@ -162,6 +166,7 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
 
     return c.html(
       renderPortalPage({
+        retentionDays: getRetentionDays(c.env),
         account,
         devices,
         notice: revoked ? "Device revoked. It can no longer sync." : undefined,
@@ -183,6 +188,7 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
 
     return c.html(
       renderPortalPage({
+        retentionDays: getRetentionDays(c.env),
         account,
         devices,
         notice: "All synced metrics have been deleted and all paired devices revoked.",

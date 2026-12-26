@@ -75,3 +75,15 @@ export function formatDurationMinutes(totalMinutes: number | null | undefined): 
   if (mins === 0) return `${hours}h`;
   return `${hours}h ${mins}m`;
 }
+
+/** Formats a pairing lifetime without rounding away partial minutes. */
+export function formatPairingLifetime(totalSeconds: number): string {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  const parts: string[] = [];
+  if (minutes > 0) parts.push(`${minutes} ${minutes === 1 ? "minute" : "minutes"}`);
+  if (seconds > 0 || parts.length === 0) {
+    parts.push(`${seconds} ${seconds === 1 ? "second" : "seconds"}`);
+  }
+  return parts.join(" ");
+}

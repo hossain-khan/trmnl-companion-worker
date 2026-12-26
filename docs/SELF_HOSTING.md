@@ -110,7 +110,7 @@ Use a disposable installation and synthetic summaries. Do not use another person
 
 - [ ] Open `/` and `/docs`. Confirm canonical links and social images use your hostname.
 - [ ] Install your own plugin. Open its settings from TRMNL and verify the signed portal opens on your origin. Change a display preference, wait for **Saved**, then reload to confirm it persisted.
-- [ ] Generate a QR code. Verify the Android app shows your exact HTTPS origin before confirmation. Cancel once and confirm no code was sent. Then pair and verify the device appears in the portal.
+- [ ] Generate a QR code. Check that the pairing page offers **Back to Settings**. Verify the Android app shows your exact HTTPS origin before confirmation. Cancel once and confirm no code was sent. Then pair and verify the device appears in the portal.
 - [ ] Send synthetic health and screen time summaries. Verify the dashboard renders the expected values. Check the client's destination without logging tokens or payloads. No request in this flow should go to the official Companion Worker.
 - [ ] Revoke the test device. Both sync routes should return 401 for that device. The app should stop syncing.
 - [ ] On the disposable account only, verify that deleting synced data keeps the installation, then uninstall and confirm the account is removed.

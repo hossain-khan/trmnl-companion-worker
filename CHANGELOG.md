@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Show configured retention and pairing lifetimes in user-facing copy.
+
 ### Changed
 - Show new pairing codes on a dedicated page with a link back to portal settings.
 - Show portal autosave feedback with distinct status badges and an inline retry button.

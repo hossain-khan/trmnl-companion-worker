@@ -13,10 +13,10 @@ For security concerns, skip the public issue and report privately through [SECUR
 ## Make a change
 
 1. Once the maintainer confirms the submission path, create a branch from the latest `main` in your fork or the repository, depending on your access. Read [AGENTS.md](AGENTS.md) and the relevant section of the [architecture guide](docs/ARCHITECTURE.md).
-2. Use Node.js 24 and run `npm ci`. The test suite uses local Miniflare D1 and synthetic fixtures. It needs no live credentials.
+2. Use a Node.js version supported by [`package.json`](package.json) and run `npm ci`. The test suite uses local Miniflare D1 and synthetic fixtures. It needs no live credentials.
 3. For interactive development, follow [local setup](README.md#quick-start-local). Keep preview mode local. Use synthetic summaries, names and screenshots.
 4. Add a regression test for behavior changes. Update the Android API guide for contract changes, and add notable changes under Unreleased in [CHANGELOG.md](CHANGELOG.md).
-5. Run `npm run check` and `npm audit --omit=dev`. For e-paper layout changes, start Docker and run `npm run test:visual`. Check generated fixture diffs before committing.
+5. Run `npm run check` and `npm audit --omit=dev`. For e-paper layout changes, start Docker and run `npm run test:visual`. If the rendered dashboards change, follow the [layout audit instructions](docs/layout-audit/README.md) and refresh any matching website previews in [`public/assets/dashboards/`](public/assets/dashboards/). The render script updates the gallery PNGs. Convert the affected light and dark previews to WebP separately. Check generated fixture diffs before committing.
 
 ## Submit a pull request
 
