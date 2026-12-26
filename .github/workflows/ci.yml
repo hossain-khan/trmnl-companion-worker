@@ -28,6 +28,13 @@ jobs:
         run: npm audit
         continue-on-error: true
       - run: npm run check
+      - name: Upload coverage reports to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          slug: hossain-khan/trmnl-companion-worker
+          files: ./coverage/lcov.info
+          fail_ci_if_error: false
       - name: Verify Cloudflare Worker bundle
         run: npx wrangler deploy --dry-run
 
