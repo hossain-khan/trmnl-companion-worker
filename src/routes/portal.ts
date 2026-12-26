@@ -85,7 +85,6 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
       step_goal: params.get("step_goal") ?? undefined,
       sleep_goal_min: params.get("sleep_goal_min") ?? undefined,
       screen_goal_min: params.get("screen_goal_min") ?? undefined,
-      timezone: params.get("timezone") ?? undefined,
     });
 
     if (!parsed.success) {

@@ -75,34 +75,6 @@ function formatHoursMinutes(minutes: number): string {
   return `${h}h ${m}m`;
 }
 
-function getTimezoneOptions(): string[] {
-  try {
-    if (typeof Intl.supportedValuesOf === "function") {
-      return Intl.supportedValuesOf("timeZone");
-    }
-  } catch {
-    // Fallback below if runtime lacks Intl.supportedValuesOf
-  }
-  return [
-    "UTC",
-    "America/New_York",
-    "America/Chicago",
-    "America/Denver",
-    "America/Los_Angeles",
-    "America/Toronto",
-    "Europe/London",
-    "Europe/Paris",
-    "Europe/Berlin",
-    "Asia/Tokyo",
-    "Asia/Kolkata",
-    "Australia/Sydney",
-  ];
-}
-
-const TIMEZONE_OPTIONS_HTML = getTimezoneOptions()
-  .map((tz) => `<option value="${escapeHtml(tz)}"></option>`)
-  .join("");
-
 export function renderPortalPage(model: PortalRenderModel): string {
   const { account, devices, notice, error, pairing, trmnlReturnUrl } = model;
 
@@ -267,17 +239,11 @@ export function renderPortalPage(model: PortalRenderModel): string {
             </div>
           </div>
 
-          <div class="field">
-            <label for="timezone">Timezone (IANA)</label>
-            <input id="timezone" name="timezone" type="text" list="tz-options" maxlength="64" autocorrect="off" autocapitalize="none" spellcheck="false" value="${escapeHtml(account.timezone)}" aria-describedby="tz-hint" required>
-            <datalist id="tz-options">${TIMEZONE_OPTIONS_HTML}</datalist>
-            <span id="tz-hint" class="hint">Start typing to search, e.g. America/New_York, Europe/London, UTC</span>
-          </div>
-
           <div class="actions">
             <button type="submit" class="${saveBtnClass}">Save Settings</button>
           </div>
         </form>
+        <p class="hint">Saved account timezone: <code>${escapeHtml(account.timezone)}</code></p>
       </section>
 
       <section class="card" aria-labelledby="devices-heading">

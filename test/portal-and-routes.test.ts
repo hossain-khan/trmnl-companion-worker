@@ -317,7 +317,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     }
   });
 
-  it("shows short device ID suffix, paired date, all synced sources, duration hints, and timezone datalist", async () => {
+  it("shows short device ID suffix, paired date, all synced sources, and duration hints", async () => {
     const app = createApp({ nowMs: () => FIXED_NOW_MS });
     const { account, sessionCookie } = await seedAccount({ nowMs: FIXED_NOW_MS });
     const { formatted } = await seedPairingCode(account.id, Math.floor(FIXED_NOW_MS / 1000) + 600);
@@ -385,7 +385,6 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(html).not.toContain("Health Connect, Health Connect");
     expect(html).toContain("480 min = 8h 0m");
     expect(html).toContain("180 min = 3h 0m");
-    expect(html).toContain('<datalist id="tz-options">');
     expect(html).not.toContain("Multiple devices connected");
     expect(html).not.toContain("—");
 
