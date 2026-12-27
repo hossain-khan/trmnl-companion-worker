@@ -11,6 +11,7 @@ interface PortalRenderModel {
   account: AccountRow;
   devices: PublicDeviceSummary[];
   retentionDays: number;
+  nowMs?: number;
   notice?: string;
   error?: string;
   trmnlReturnUrl?: string;
@@ -20,6 +21,7 @@ export function renderPortalPage({
   account,
   devices,
   retentionDays,
+  nowMs = Date.now(),
   notice,
   error,
   trmnlReturnUrl,
@@ -51,7 +53,11 @@ export function renderPortalPage({
       ) : null}
       <PairingCard />
       <Preferences account={account} />
-      <PairedDevices devices={devices} />
+      <PairedDevices
+        devices={devices}
+        nowMs={nowMs}
+        timeZone={account.timezone}
+      />
       <PrivacyControls retentionDays={retentionDays} />
     </PortalLayout>
   ).toString();

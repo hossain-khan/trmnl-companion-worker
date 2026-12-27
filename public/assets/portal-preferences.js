@@ -129,4 +129,56 @@
   showStatus("neutral", "Autosave on");
   feedback.hidden = false;
   saveButton.hidden = true;
+
+  // Live relative-time updates + browser-local tooltips for device sync timestamps.
+  const relativeNodes = document.querySelectorAll("time[data-relative-time]");
+  if (relativeNodes.length > 0) {
+    const localTooltipFmt = new Intl.DateTimeFormat(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZoneName: "short",
+    });
+    const shortFmt = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+    const shortYearFmt = new Intl.DateTimeFormat(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+
+    function formatRelative(dt, nowMs) {
+      const diffSec = Math.floor((nowMs - dt.getTime()) / 1000);
+      if (diffSec < 60) return "just now";
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin} min ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) {
+        const remMin = diffMin % 60;
+        return remMin === 0 ? `${diffHr} hr ago` : `${diffHr} hr ${remMin} min ago`;
+      }
+      const diffDays = Math.floor(diffHr / 24);
+      if (diffDays === 1) return "yesterday";
+      if (diffDays < 7) return `${diffDays} days ago`;
+      return dt.getFullYear() === new Date(nowMs).getFullYear()
+        ? shortFmt.format(dt)
+        : shortYearFmt.format(dt);
+    }
+
+    function refreshRelativeTimes() {
+      const nowMs = Date.now();
+      for (const el of relativeNodes) {
+        const iso = el.getAttribute("datetime");
+        if (!iso) continue;
+        const dt = new Date(iso);
+        if (Number.isNaN(dt.getTime())) continue;
+        el.textContent = formatRelative(dt, nowMs);
+        el.title = localTooltipFmt.format(dt);
+      }
+    }
+
+    refreshRelativeTimes();
+    setInterval(refreshRelativeTimes, 60_000);
+  }
 })();

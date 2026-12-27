@@ -322,6 +322,12 @@ select option:hover {
   gap: 0.75rem;
 }
 
+.sync-time {
+  cursor: help;
+  text-decoration: underline dotted var(--hairline-strong);
+  text-underline-offset: 2px;
+}
+
 .status-pill {
   display: inline-flex;
   align-items: center;

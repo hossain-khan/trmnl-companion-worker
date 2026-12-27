@@ -536,6 +536,9 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(html).toContain(shortId);
     expect(html).toContain("Paired");
     expect(html).toContain("2026-12-23");
+    expect(html).toContain('data-relative-time="true"');
+    expect(html).toContain("just now");
+    expect(html).toContain("Dec 23");
     expect(html).toContain("Health Connect, Screen Time");
     expect(html).not.toContain("Health Connect, Health Connect");
     expect(html).toContain("480 min = 8h 0m");

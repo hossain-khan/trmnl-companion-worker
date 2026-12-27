@@ -1,11 +1,10 @@
+import {
+  formatLocalTimestamp,
+  formatRelativeTime,
+  formatShortDate,
+} from "../../lib/date.js";
 import type { PublicDeviceSummary } from "../../repositories/devices.js";
 import { Icon } from "../components/Branding.js";
-
-function formatSyncTimestamp(iso: string): string {
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return iso;
-  return `${iso.slice(0, 10)} · ${iso.slice(11, 16)} UTC`;
-}
 
 function formatSyncSources(raw: string | null): string {
   if (!raw) return "Pending";
@@ -31,8 +30,20 @@ function formatShortDeviceId(id: string): string {
   return (cleaned.slice(-4) || id.slice(-4)).toLowerCase();
 }
 
-function DeviceRow({ device }: { device: PublicDeviceSummary }) {
+function DeviceRow({
+  device,
+  nowMs,
+  timeZone,
+}: {
+  device: PublicDeviceSummary;
+  nowMs: number;
+  timeZone: string;
+}) {
   const pairedDate = device.created_at?.slice(0, 10);
+  const formattedPairedDate =
+    pairedDate && /^\d{4}-\d{2}-\d{2}$/.test(pairedDate)
+      ? formatShortDate(pairedDate)
+      : pairedDate;
   return (
     <li class="device-item">
       <div class="device-meta">
@@ -55,9 +66,14 @@ function DeviceRow({ device }: { device: PublicDeviceSummary }) {
             {device.last_sync_at ? (
               <>
                 Last sync{" "}
-                <span class="tnum">
-                  {formatSyncTimestamp(device.last_sync_at)}
-                </span>{" "}
+                <time
+                  class="tnum sync-time"
+                  datetime={device.last_sync_at}
+                  title={formatLocalTimestamp(device.last_sync_at, timeZone)}
+                  data-relative-time="true"
+                >
+                  {formatRelativeTime(device.last_sync_at, nowMs)}
+                </time>{" "}
                 · {formatSyncSources(device.last_sync_src)}
               </>
             ) : (
@@ -66,7 +82,10 @@ function DeviceRow({ device }: { device: PublicDeviceSummary }) {
             {pairedDate ? (
               <>
                 {" "}
-                · Paired <span class="tnum">{pairedDate}</span>
+                · Paired{" "}
+                <time class="tnum" datetime={pairedDate} title={pairedDate}>
+                  {formattedPairedDate}
+                </time>
               </>
             ) : null}
           </div>
@@ -84,7 +103,15 @@ function DeviceRow({ device }: { device: PublicDeviceSummary }) {
   );
 }
 
-export function PairedDevices({ devices }: { devices: PublicDeviceSummary[] }) {
+export function PairedDevices({
+  devices,
+  nowMs,
+  timeZone,
+}: {
+  devices: PublicDeviceSummary[];
+  nowMs: number;
+  timeZone: string;
+}) {
   return (
     <section class="card" aria-labelledby="devices-heading">
       <div class="card-head">
@@ -112,7 +139,7 @@ export function PairedDevices({ devices }: { devices: PublicDeviceSummary[] }) {
       {devices.length > 0 ? (
         <ul class="device-list">
           {devices.map((device) => (
-            <DeviceRow device={device} />
+            <DeviceRow device={device} nowMs={nowMs} timeZone={timeZone} />
           ))}
         </ul>
       ) : (

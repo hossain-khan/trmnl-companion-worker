@@ -87,3 +87,49 @@ export function formatPairingLifetime(totalSeconds: number): string {
   }
   return parts.join(" ");
 }
+
+const shortDateWithYearFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** Formats an ISO timestamp as a human-friendly relative time ("just now", "2 min ago", "3 hr 23 min ago"). */
+export function formatRelativeTime(iso: string, nowMs: number): string {
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return iso;
+  const diffSec = Math.floor((nowMs - dt.getTime()) / 1000);
+  if (diffSec < 60) return "just now";
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin} min ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) {
+    const remMin = diffMin % 60;
+    return remMin === 0 ? `${diffHr} hr ago` : `${diffHr} hr ${remMin} min ago`;
+  }
+  const diffDays = Math.floor(diffHr / 24);
+  if (diffDays === 1) return "yesterday";
+  if (diffDays < 7) return `${diffDays} days ago`;
+  const sameYear = dt.getUTCFullYear() === new Date(nowMs).getUTCFullYear();
+  return sameYear ? shortDateFormatter.format(dt) : shortDateWithYearFormatter.format(dt);
+}
+
+/** Formats an ISO timestamp for a tooltip in the given IANA timezone (falling back to UTC). */
+export function formatLocalTimestamp(iso: string, timeZone: string): string {
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return iso;
+  const opts: Intl.DateTimeFormatOptions = {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  };
+  try {
+    return new Intl.DateTimeFormat("en-US", { ...opts, timeZone }).format(dt);
+  } catch {
+    return new Intl.DateTimeFormat("en-US", { ...opts, timeZone: "UTC" }).format(dt);
+  }
+}
