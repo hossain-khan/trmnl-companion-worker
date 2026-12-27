@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Published a dedicated Android privacy policy page with instructions for deleting synced data.
+- Added a Terms of Service page for the Android app and hosted gateway.
 
 ## [0.9.1] - 2026-12-26
 

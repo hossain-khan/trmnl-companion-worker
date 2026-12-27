@@ -8,6 +8,7 @@ Use this checklist alongside the Android repository's [Play Store checklist](htt
 | --- | --- |
 | Privacy Policy | [companion.trmnl.us/privacy](https://companion.trmnl.us/privacy) |
 | Delete synced data | [companion.trmnl.us/privacy#delete-data](https://companion.trmnl.us/privacy#delete-data) |
+| Terms of Service | [companion.trmnl.us/terms](https://companion.trmnl.us/terms) |
 | Setup and support | [companion.trmnl.us/docs#support](https://companion.trmnl.us/docs#support) |
 
 - [ ] After the Worker deploys, open the privacy and deletion links in a signed-out browser. Verify the deletion instructions and privacy email are easy to find.

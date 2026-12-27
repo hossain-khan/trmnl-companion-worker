@@ -45,6 +45,7 @@ function SiteFooter() {
           <a href="/docs">Setup and privacy</a>
           <a href="/docs#faq">FAQ</a>
           <a href="/privacy">Privacy policy</a>
+          <a href="/terms">Terms of service</a>
         </div>
         <div>
           <strong>Developers</strong>
@@ -71,7 +72,7 @@ function SiteFooter() {
 
 type SiteLayoutProps = PropsWithChildren<{
   origin: string;
-  path: "/" | "/docs" | "/privacy";
+  path: "/" | "/docs" | "/privacy" | "/terms";
   title: string;
   description: string;
   signedIn: boolean;
