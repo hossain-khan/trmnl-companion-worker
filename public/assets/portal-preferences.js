@@ -34,11 +34,25 @@
     retryButton.hidden = !canRetry;
   }
 
+  function setSliderFill(field) {
+    const min = Number(field.min);
+    const max = Number(field.max);
+    const val = field.valueAsNumber;
+    if (!Number.isFinite(min) || !Number.isFinite(max) || !Number.isFinite(val) || max <= min) {
+      return;
+    }
+    const pct = Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
+    field.style.setProperty("--pct", `${pct}%`);
+  }
+
   function updateGoalReadouts() {
     const steps = document.getElementById("step_goal");
     const stepOut = document.getElementById("step-value");
-    if (steps && stepOut && Number.isFinite(steps.valueAsNumber)) {
-      stepOut.textContent = `${Math.round(steps.valueAsNumber).toLocaleString("en-US")} steps`;
+    if (steps) {
+      setSliderFill(steps);
+      if (stepOut && Number.isFinite(steps.valueAsNumber)) {
+        stepOut.textContent = `${Math.round(steps.valueAsNumber).toLocaleString("en-US")} steps`;
+      }
     }
 
     for (const [fieldId, outputId] of [
@@ -47,11 +61,13 @@
     ]) {
       const field = document.getElementById(fieldId);
       const output = document.getElementById(outputId);
-      if (!field || !output || !Number.isFinite(field.valueAsNumber)) continue;
+      if (!field) continue;
+      setSliderFill(field);
+      if (!output || !Number.isFinite(field.valueAsNumber)) continue;
       const mins = Math.max(0, Math.round(field.valueAsNumber));
       const h = Math.floor(mins / 60);
       const m = mins % 60;
-      output.textContent = h === 0 ? `${m}m` : `${h}h ${m}m`;
+      output.textContent = h === 0 ? `${m}m` : m === 0 ? `${h}h` : `${h}h ${m}m`;
     }
   }
 
@@ -136,6 +152,7 @@
     void save();
   });
 
+  updateGoalReadouts();
   showStatus("neutral", "Autosave on");
   feedback.hidden = false;
   saveButton.hidden = true;
