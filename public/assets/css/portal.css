@@ -181,7 +181,7 @@ select option:hover {
 
 .goal-slider {
   display: grid;
-  gap: 0.25rem;
+  gap: 0.15rem;
 }
 
 .goal-slider-head {
@@ -225,7 +225,11 @@ select option:hover {
 .goal-slider input[type="range"]::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 999px;
-  background: var(--surface-inset);
+  background: linear-gradient(
+    to right,
+    var(--primary) var(--pct, 0%),
+    var(--surface-inset) var(--pct, 0%)
+  );
   border: 1px solid var(--hairline);
 }
 
@@ -248,6 +252,12 @@ select option:hover {
   border: 1px solid var(--hairline);
 }
 
+.goal-slider input[type="range"]::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--primary);
+}
+
 .goal-slider input[type="range"]::-moz-range-thumb {
   width: 22px;
   height: 22px;
@@ -260,6 +270,7 @@ select option:hover {
 .goal-bounds {
   display: flex;
   justify-content: space-between;
+  margin-top: -0.35rem;
   font-size: 0.75rem;
 }
 

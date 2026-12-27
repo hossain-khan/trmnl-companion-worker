@@ -542,8 +542,8 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(html).toContain("Health Connect, Screen Time");
     expect(html).not.toContain("Health Connect, Health Connect");
     expect(html).toContain("10,000 steps");
-    expect(html).toContain("8h 0m");
-    expect(html).toContain("3h 0m");
+    expect(html).toContain(">8h</output>");
+    expect(html).toContain(">3h</output>");
     expect(html).toContain('type="range"');
     expect(html).not.toContain("Multiple devices connected");
     expect(html).not.toContain("—");
