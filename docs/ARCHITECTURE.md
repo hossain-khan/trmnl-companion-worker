@@ -177,7 +177,7 @@ erDiagram
 flowchart TD
     REQ["Incoming request"] -->|"Matching static asset"| ASSETS["Cloudflare Workers Static Assets\n(public/ CSS, scripts, images)"]
     REQ -->|"Worker route"| HDR["Hono middleware\n(nosniff, Referrer-Policy: same-origin, DENY framing)"]
-    HDR --> PUB["/ · /docs · /sitemap.xml · /favicon.svg\n(routes/site.ts)"]
+    HDR --> PUB["/ · /docs · /privacy · /sitemap.xml · /favicon.svg\n(routes/site.ts)"]
     HDR --> HEALTH["/healthz\n(routes/healthcheck.ts)"]
     HDR --> TRM["/install · /webhook/* · /manage · /markup\n(routes/trmnl.ts)"]
     HDR --> PRT["/portal/*\n(routes/portal.ts)"]
@@ -228,6 +228,7 @@ The Worker renders these TypeScript components to HTML using Hono JSX. The JSX r
 | --- | --- |
 | [HomePage.tsx](../src/ui/site/HomePage.tsx) | Renders `/` with onboarding, Android download links, and sample dashboards. |
 | [DocsPage.tsx](../src/ui/site/DocsPage.tsx) | Renders `/docs` with setup instructions, the dashboard gallery, privacy details, and FAQs. |
+| [PrivacyPage.tsx](../src/ui/site/PrivacyPage.tsx) | Renders `/privacy` with the Android privacy policy, data controls, and privacy contact. |
 | [DashboardGallery.tsx](../src/ui/site/DashboardGallery.tsx) | Shares dashboard cards and light and dark previews between the homepage and docs. |
 | [AppWalkthrough.tsx](../src/ui/site/AppWalkthrough.tsx) | Renders the setup steps and Android screenshot walkthrough on `/docs`. |
 
