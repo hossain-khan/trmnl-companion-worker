@@ -179,23 +179,18 @@ test("autosave coalesces edits, cancels reverted edits, and reconciles in-flight
 
   const steps = page.locator("#step_goal");
   await steps.fill("11000");
+  assert.equal(await page.locator("#step-value").innerText(), "11,000 steps");
   assert.equal(await hasUnloadWarning(page), true);
   await steps.fill("10000");
+  assert.equal(await page.locator("#step-value").innerText(), "10,000 steps");
   await page.clock.runFor(450);
   assert.equal(posts.length, 0);
   assert.equal(await hasUnloadWarning(page), false);
   await waitForStatus(page, "Saved");
 
-  await steps.fill("499");
-  await waitForStatus(page, "Check goal values");
-  await page.clock.runFor(450);
-  assert.equal(posts.length, 0);
   await steps.fill("11000");
   await page.locator("#sleep_goal_min").fill("510");
-  assert.equal(
-    await page.locator("#sleep-hint").innerText(),
-    "510 min = 8h 30m",
-  );
+  assert.equal(await page.locator("#sleep-value").innerText(), "8h 30m");
   await page.clock.runFor(449);
   assert.equal(posts.length, 0);
   const sent = page.waitForRequest((request) =>
@@ -208,10 +203,7 @@ test("autosave coalesces edits, cancels reverted edits, and reconciles in-flight
   try {
     await steps.fill("12000");
     await page.locator("#screen_goal_min").fill("195");
-    assert.equal(
-      await page.locator("#screen-hint").innerText(),
-      "195 min = 3h 15m",
-    );
+    assert.equal(await page.locator("#screen-value").innerText(), "3h 15m");
     await page.clock.runFor(450);
     assert.equal(posts.length, 1);
   } finally {

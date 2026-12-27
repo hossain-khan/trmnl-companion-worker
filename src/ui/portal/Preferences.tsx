@@ -43,7 +43,12 @@ function formatHoursMinutes(minutes: number): string {
   const safe = Math.max(0, Math.round(minutes));
   const h = Math.floor(safe / 60);
   const m = safe % 60;
+  if (h === 0) return `${m}m`;
   return `${h}h ${m}m`;
+}
+
+function formatStepGoal(steps: number): string {
+  return `${Math.round(steps).toLocaleString("en-US")} steps`;
 }
 
 export function Preferences({ account }: { account: AccountRow }) {
@@ -155,55 +160,74 @@ export function Preferences({ account }: { account: AccountRow }) {
           </div>
         </fieldset>
 
-        <div class="field-grid">
-          <div class="field">
-            <label htmlFor="step_goal">Daily Step Goal</label>
+        <div class="goal-list">
+          <div class="goal-slider">
+            <div class="goal-slider-head">
+              <label htmlFor="step_goal">Daily Step Goal</label>
+              <output id="step-value" htmlFor="step_goal" class="goal-value tnum">
+                {formatStepGoal(account.step_goal)}
+              </output>
+            </div>
             <input
               id="step_goal"
               name="step_goal"
-              type="number"
-              inputmode="numeric"
-              min="500"
-              max="100000"
+              type="range"
+              min={Math.min(1000, account.step_goal)}
+              max={Math.max(25000, account.step_goal)}
+              step={account.step_goal % 500 === 0 ? 500 : 1}
               value={account.step_goal}
-              required
+              aria-describedby="step-bounds"
             />
+            <div id="step-bounds" class="goal-bounds hint tnum" aria-hidden="true">
+              <span>{Math.min(1000, account.step_goal).toLocaleString("en-US")}</span>
+              <span>{Math.max(25000, account.step_goal).toLocaleString("en-US")}</span>
+            </div>
           </div>
-          <div class="field">
-            <label htmlFor="sleep_goal_min">Sleep Goal (min)</label>
+
+          <div class="goal-slider">
+            <div class="goal-slider-head">
+              <label htmlFor="sleep_goal_min">Sleep Goal</label>
+              <output id="sleep-value" htmlFor="sleep_goal_min" class="goal-value tnum">
+                {formatHoursMinutes(account.sleep_goal_min)}
+              </output>
+            </div>
             <input
               id="sleep_goal_min"
               name="sleep_goal_min"
-              type="number"
-              inputmode="numeric"
-              min="180"
-              max="960"
+              type="range"
+              min={Math.min(240, account.sleep_goal_min)}
+              max={Math.max(720, account.sleep_goal_min)}
+              step={account.sleep_goal_min % 15 === 0 ? 15 : 1}
               value={account.sleep_goal_min}
-              aria-describedby="sleep-hint"
-              required
+              aria-describedby="sleep-bounds"
             />
-            <span id="sleep-hint" class="hint tnum">
-              {account.sleep_goal_min} min ={" "}
-              {formatHoursMinutes(account.sleep_goal_min)}
-            </span>
+            <div id="sleep-bounds" class="goal-bounds hint tnum" aria-hidden="true">
+              <span>{formatHoursMinutes(Math.min(240, account.sleep_goal_min))}</span>
+              <span>{formatHoursMinutes(Math.max(720, account.sleep_goal_min))}</span>
+            </div>
           </div>
-          <div class="field">
-            <label htmlFor="screen_goal_min">Screen Budget (min)</label>
+
+          <div class="goal-slider">
+            <div class="goal-slider-head">
+              <label htmlFor="screen_goal_min">Screen Budget</label>
+              <output id="screen-value" htmlFor="screen_goal_min" class="goal-value tnum">
+                {formatHoursMinutes(account.screen_goal_min)}
+              </output>
+            </div>
             <input
               id="screen_goal_min"
               name="screen_goal_min"
-              type="number"
-              inputmode="numeric"
-              min="15"
-              max="1440"
+              type="range"
+              min={Math.min(30, account.screen_goal_min)}
+              max={Math.max(480, account.screen_goal_min)}
+              step={account.screen_goal_min % 15 === 0 ? 15 : 1}
               value={account.screen_goal_min}
-              aria-describedby="screen-hint"
-              required
+              aria-describedby="screen-bounds"
             />
-            <span id="screen-hint" class="hint tnum">
-              {account.screen_goal_min} min ={" "}
-              {formatHoursMinutes(account.screen_goal_min)}
-            </span>
+            <div id="screen-bounds" class="goal-bounds hint tnum" aria-hidden="true">
+              <span>{formatHoursMinutes(Math.min(30, account.screen_goal_min))}</span>
+              <span>{formatHoursMinutes(Math.max(480, account.screen_goal_min))}</span>
+            </div>
           </div>
         </div>
 
