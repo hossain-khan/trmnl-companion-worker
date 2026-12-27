@@ -37,6 +37,7 @@ npm run dev                      # http://127.0.0.1:8787
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - System overview, TRMNL lifecycle, endpoints, diagrams, security model, and data retention.
 - [docs/ANDROID_API.md](docs/ANDROID_API.md) - Android Companion API contract, QR deep-link format, JSON schemas, and Kotlin DTOs.
 - [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) - Provisioning and running an independent Cloudflare Worker instance.
+- [docs/GOOGLE_PLAY.md](docs/GOOGLE_PLAY.md) - Android privacy and deletion links, in-app policy, and Play Console checklist.
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) - D1 setup, Cloudflare Workers Builds auto-deploy, secrets policy, and TRMNL Developer Portal URLs.
 - [docs/GOING_LIVE.md](docs/GOING_LIVE.md) - Marketplace submission and release verification checklist.
 - [tests/LAYOUT_TESTS.md](tests/LAYOUT_TESTS.md) - Dashboard screenshots by device, orientation, and layout.

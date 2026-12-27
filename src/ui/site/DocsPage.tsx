@@ -132,6 +132,10 @@ export function DocsPage({
             </dd>
           </div>
         </dl>
+        <p>
+          Read the <a href="/privacy">privacy policy</a> or see{" "}
+          <a href="/privacy#delete-data">how to delete synced data</a>.
+        </p>
       </section>
       <section class="card" id="faq">
         <SectionHeading plate="sand" icon="helpCircle" title="Frequently asked">

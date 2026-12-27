@@ -40,6 +40,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expectExternalStylePolicy(docsRes, "private, no-cache");
     expect(publicDocsHtml).toContain("Connect your phone and display.");
     expect(publicDocsHtml).toContain("Privacy and data");
+    expect(publicDocsHtml).toContain('href="/privacy#delete-data"');
     expect(publicDocsHtml).toContain("Android setup");
     expect(publicDocsHtml).toContain("01-pair-display-dark.webp");
     expect(publicDocsHtml).toContain("05-verify-payload-light.webp");
@@ -66,6 +67,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     const sitemapXml = await sitemapRes.text();
     expect(sitemapXml).toContain("<loc>https://companion.trmnl.us/</loc>");
     expect(sitemapXml).toContain("<loc>https://companion.trmnl.us/docs</loc>");
+    expect(sitemapXml).toContain("<loc>https://companion.trmnl.us/privacy</loc>");
 
     const api404 = await app.request("https://companion.trmnl.us/api/v1/nope", {}, env);
     expect(api404.status).toBe(404);
@@ -75,7 +77,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(web404.status).toBe(404);
   });
 
-  it.each(["/", "/docs"])("keeps public navigation session-aware for %s", async (path) => {
+  it.each(["/", "/docs", "/privacy"])("keeps public navigation session-aware for %s", async (path) => {
     const app = createApp({ nowMs: () => FIXED_NOW_MS });
     const { sessionCookie } = await seedAccount({ nowMs: FIXED_NOW_MS });
     const { sessionCookie: expiredCookie } = await seedAccount({
@@ -105,6 +107,24 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
         expect(html).not.toContain(">Settings</a>");
       }
     }
+  });
+
+  it("serves the privacy policy and deletion instructions without a session", async () => {
+    const app = createApp();
+    const instance = { ...env, PUBLIC_ORIGIN: "https://custom.example", RETENTION_DAYS: "1" };
+    const response = await app.request("https://alias.example/privacy", {}, instance);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toContain("text/html");
+    expectExternalStylePolicy(response, "private, no-cache");
+    const html = await response.text();
+    expectWebStyles(html, "site");
+    expect(html).toContain("<h1>TRMNL Companion Privacy Policy</h1>");
+    expect(html).toContain('rel="canonical" href="https://custom.example/privacy"');
+    expect(html).toContain('id="delete-data"');
+    expect(html).toContain("Delete All Synced Data &amp; Unpair Devices");
+    expect(html).toContain("retain summaries for 1 day.");
+    expect(html).toContain('href="mailto:security@hossain.dev"');
+    expect(html).not.toMatch(/<script\b/i);
   });
 
   it("escapes special characters once in site metadata, docs text, and sitemap XML", async () => {
