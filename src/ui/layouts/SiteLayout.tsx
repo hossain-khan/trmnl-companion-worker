@@ -3,7 +3,7 @@ import { raw } from "hono/html";
 import pkg from "../../../package.json";
 import { webStylesheetPaths } from "../../lib/web-styles.js";
 import { Icon, WorksWithTrmnlBadge } from "../components/Branding.js";
-import { HOSTING, REPO } from "../site/links.js";
+import { DEMO_URL, HOSTING, REPO } from "../site/links.js";
 
 function SiteHeader({ signedIn }: { signedIn: boolean }) {
   return (
@@ -16,6 +16,7 @@ function SiteHeader({ signedIn }: { signedIn: boolean }) {
         </span>
       </a>
       <nav class="top-nav" aria-label="Main">
+        <a href={DEMO_URL}>Live demo</a>
         <a href="/docs">Setup guide</a>
         <a href={REPO}>GitHub</a>
         <a
@@ -42,6 +43,7 @@ function SiteFooter() {
         </div>
         <div>
           <strong>Product</strong>
+          <a href={DEMO_URL}>Interactive demo</a>
           <a href="/docs">Setup and privacy</a>
           <a href="/docs#faq">FAQ</a>
           <a href="/privacy">Privacy policy</a>

@@ -540,4 +540,4 @@ details p { margin:.55rem 0 .15rem 1.55rem; color:var(--ink-muted); line-height:
 @media (prefers-reduced-motion: no-preference) { details summary::before { transition:rotate .2s ease, background-color .2s ease; } details::details-content { transition:block-size .26s ease-in-out, content-visibility .26s ease-in-out; transition-behavior:allow-discrete; } }
 .compact { margin-top:1rem; } .compact .dashboard-card img { aspect-ratio:5/3; }
 @media(max-width:760px) { .dashboard-grid { grid-template-columns:1fr; } .footer-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .footer-brand { grid-column:1/-1; } .open-source { display:block; } .open-source .source-actions { margin-top:1rem; } }
-@media(max-width:520px) { .top-nav { gap:.5rem; font-size:.82rem; } .top-nav>a:nth-child(2) { display:none; } .data-list>div { grid-template-columns:1fr; gap:.3rem; } }
+@media(max-width:520px) { .top-nav { gap:.5rem; font-size:.82rem; } .top-nav>a:nth-child(3) { display:none; } .data-list>div { grid-template-columns:1fr; gap:.3rem; } }

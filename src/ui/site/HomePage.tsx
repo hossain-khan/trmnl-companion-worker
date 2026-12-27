@@ -2,7 +2,7 @@ import pkg from "../../../package.json";
 import { Icon } from "../components/Branding.js";
 import { SiteLayout } from "../layouts/SiteLayout.js";
 import { DashboardCards, DashboardPreviews } from "./DashboardGallery.js";
-import { ANDROID_RELEASES, HOSTING, REPO } from "./links.js";
+import { ANDROID_RELEASES, DEMO_URL, HOSTING, REPO } from "./links.js";
 
 export function HomePage({
   origin,
@@ -47,8 +47,8 @@ export function HomePage({
           >
             Install on TRMNL <Icon name="arrowRight" />
           </label>
-          <a class="btn btn-outline" href="/docs">
-            Setup &amp; Privacy Guide
+          <a class="btn btn-outline" href={DEMO_URL}>
+            Try Interactive Demo <Icon name="arrowRight" />
           </a>
         </div>
         <div class="soon-collapse" role="status" aria-live="polite">

@@ -23,6 +23,8 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(homeHtml).toContain("TRMNL Companion");
     expect(homeHtml).toContain("Android App - Coming Soon on Google Play");
     expect(homeHtml).toContain("Install on TRMNL");
+    expect(homeHtml).toContain('href="https://demo.companion.trmnl.us/"');
+    expect(homeHtml).toContain("Try Interactive Demo");
     expect(homeHtml).toContain("Open source. Yours to inspect.");
     expect(homeHtml).toContain("Apache 2.0");
     expect(homeHtml).toContain('href="/terms">Terms of service</a>');
@@ -43,6 +45,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(publicDocsHtml).toContain("Privacy and data");
     expect(publicDocsHtml).toContain('href="/privacy#delete-data"');
     expect(publicDocsHtml).toContain("Android setup");
+    expect(publicDocsHtml).toContain('href="https://demo.companion.trmnl.us/"');
     expect(publicDocsHtml).toContain("01-pair-display-dark.webp");
     expect(publicDocsHtml).toContain("05-verify-payload-light.webp");
     expect(publicDocsHtml.indexOf('id="connect"')).toBeLessThan(
@@ -176,7 +179,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
       expect(html).toContain(`property="og:url" content="${origin}${path}"`);
       expect(html).toContain(`property="og:image" content="${origin}/assets/og-dashboard-white-frame.jpg"`);
       expect(html).toContain(`name="twitter:image" content="${origin}/assets/og-dashboard-white-frame.jpg"`);
-      expect(html).not.toContain("companion.trmnl.us");
+      expect(html).not.toContain("https://companion.trmnl.us");
       expect(html).toContain(path === "/" ? "rolling 14-day retention" : "prunes synced metrics after 14 days");
       if (path === "/docs") expect(html).toContain("1 minute 30 seconds");
     }
