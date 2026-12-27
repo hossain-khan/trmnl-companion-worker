@@ -1,6 +1,7 @@
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../src/index.js";
+import { sha256Hex } from "../src/lib/crypto.js";
 import { resetDatabase, seedAccount, seedPairingCode } from "./helpers.js";
 
 const FIXED_NOW_MS = Date.parse("2026-12-23T18:00:00Z");
@@ -81,6 +82,42 @@ describe("pairing & device auth", () => {
     expect(res2.status).toBe(400);
     const body2 = (await res2.json()) as { error: { code: string } };
     expect(body2.error.code).toBe("INVALID_PAIR_CODE");
+  });
+
+  it("redeems a fresh code for exactly one of two simultaneous pairing requests", async () => {
+    const app = createApp({ nowMs: () => FIXED_NOW_MS });
+    const { account } = await seedAccount({ nowMs: FIXED_NOW_MS });
+    const { formatted, codeHash } = await seedPairingCode(account.id, FIXED_NOW_MS / 1000 + 600);
+    const names = ["Fixture Phone", "Fixture Tablet"];
+    const responses = await Promise.all(names.map((deviceName) =>
+      app.request(`${ORIGIN}/api/v1/pair`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.10" },
+        body: JSON.stringify({ code: formatted, deviceName }),
+      }, env),
+    ));
+    expect(responses.map((response) => response.status).sort()).toEqual([201, 400]);
+
+    const winner = responses.findIndex((response) => response.status === 201);
+    const { deviceId, ingestToken } = await responses[winner]!.json<{
+      deviceId: string;
+      ingestToken: string;
+    }>();
+    const rejected = await responses[1 - winner]!.json();
+    expect(rejected).toMatchObject({ error: { code: "INVALID_PAIR_CODE" } });
+    expect(rejected).not.toHaveProperty("ingestToken");
+
+    const devices = await env.DB.prepare("SELECT id, account_id, device_name, token_hash FROM devices").all();
+    expect(devices.results).toEqual([{
+      id: deviceId,
+      account_id: account.id,
+      device_name: names[winner],
+      token_hash: await sha256Hex(ingestToken),
+    }]);
+    const usedAt = await env.DB.prepare("SELECT used_at FROM pairing_codes WHERE code_hash = ?")
+      .bind(codeHash)
+      .first<number>("used_at");
+    expect(usedAt).toBe(FIXED_NOW_MS / 1000);
   });
 
   it("rejects expired pairing codes with 400", async () => {
