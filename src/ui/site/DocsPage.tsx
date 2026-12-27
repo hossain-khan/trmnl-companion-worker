@@ -8,7 +8,7 @@ import {
   SetupSteps,
 } from "./AppWalkthrough.js";
 import { DashboardCards, DashboardPreviews } from "./DashboardGallery.js";
-import { REPO } from "./links.js";
+import { DEMO_URL, REPO } from "./links.js";
 
 function SectionHeading({
   plate,
@@ -75,7 +75,8 @@ export function DocsPage({
       </section>
       <section class="card" id="app-flow">
         <SectionHeading plate="lavender" icon="phone" title="Android setup">
-          Choose permissions and review sharing in the app.
+          Choose permissions and review sharing in the app, or{" "}
+          <a href={DEMO_URL}>try the interactive 3D walkthrough</a>.
         </SectionHeading>
         <AppWalkthrough />
       </section>

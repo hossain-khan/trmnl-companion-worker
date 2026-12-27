@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Linked the interactive 3D Android walkthrough demo (`https://demo.companion.trmnl.us/`) from the homepage hero, site navigation/footer, and `/docs` Android setup section.
+
 ## [0.10.0] - 2026-12-27
 
 ### Added
