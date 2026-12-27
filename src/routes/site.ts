@@ -14,11 +14,13 @@ import { createElement } from "hono/jsx";
 import { HomePage } from "../ui/site/HomePage.js";
 import { DocsPage } from "../ui/site/DocsPage.js";
 import { PrivacyPage } from "../ui/site/PrivacyPage.js";
+import { TermsPage } from "../ui/site/TermsPage.js";
 
 const SITE_PAGES = {
   "/": HomePage,
   "/docs": DocsPage,
   "/privacy": PrivacyPage,
+  "/terms": TermsPage,
 };
 
 const PAGE_CSP =

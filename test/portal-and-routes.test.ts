@@ -25,6 +25,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(homeHtml).toContain("Install on TRMNL");
     expect(homeHtml).toContain("Open source. Yours to inspect.");
     expect(homeHtml).toContain("Apache 2.0");
+    expect(homeHtml).toContain('href="/terms">Terms of service</a>');
     expect(homeHtml).toContain("Your data, at a glance.");
     expect(homeHtml).not.toContain("One dashboard, every TRMNL layout.");
     expect(homeHtml).toContain('property="og:image"');
@@ -68,6 +69,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(sitemapXml).toContain("<loc>https://companion.trmnl.us/</loc>");
     expect(sitemapXml).toContain("<loc>https://companion.trmnl.us/docs</loc>");
     expect(sitemapXml).toContain("<loc>https://companion.trmnl.us/privacy</loc>");
+    expect(sitemapXml).toContain("<loc>https://companion.trmnl.us/terms</loc>");
 
     const api404 = await app.request("https://companion.trmnl.us/api/v1/nope", {}, env);
     expect(api404.status).toBe(404);
@@ -77,7 +79,7 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
     expect(web404.status).toBe(404);
   });
 
-  it.each(["/", "/docs", "/privacy"])("keeps public navigation session-aware for %s", async (path) => {
+  it.each(["/", "/docs", "/privacy", "/terms"])("keeps public navigation session-aware for %s", async (path) => {
     const app = createApp({ nowMs: () => FIXED_NOW_MS });
     const { sessionCookie } = await seedAccount({ nowMs: FIXED_NOW_MS });
     const { sessionCookie: expiredCookie } = await seedAccount({
@@ -107,6 +109,23 @@ describe("routes, portal edge cases, and scheduled cleanup", () => {
         expect(html).not.toContain(">Settings</a>");
       }
     }
+  });
+
+  it("serves the Companion terms without a session and links to related policies", async () => {
+    const app = createApp();
+    const response = await app.request("https://companion.trmnl.us/terms", {}, env);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toContain("text/html");
+    expectExternalStylePolicy(response, "private, no-cache");
+    const html = await response.text();
+    expectWebStyles(html, "site");
+    expect(html).toContain("<h1>TRMNL Companion Terms of Service</h1>");
+    expect(html).toContain('rel="canonical" href="https://companion.trmnl.us/terms"');
+    expect(html).toContain('href="/privacy#delete-data"');
+    expect(html).toContain('href="https://trmnl.com/terms"');
+    expect(html).toContain("/trmnl-android-companion/blob/main/LICENSE");
+    expect(html).toContain("/trmnl-companion-worker/blob/main/LICENSE");
+    expect(html).not.toMatch(/<script\b/i);
   });
 
   it("serves the privacy policy and deletion instructions without a session", async () => {
