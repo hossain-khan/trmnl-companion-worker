@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Show human-readable relative last-sync times (`just now`, `2 min ago`, `3 hr 23 min ago`) with local-timezone tooltips and live 1-minute updates on the portal Paired Devices card.
+
 ### Added
 - Published a dedicated Android privacy policy page with instructions for deleting synced data.
 - Added a Terms of Service page for the Android app and hosted gateway.

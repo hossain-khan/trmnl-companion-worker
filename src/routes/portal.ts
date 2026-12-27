@@ -49,6 +49,7 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
     return c.html(
       renderPortalPage({
         retentionDays: getRetentionDays(c.env),
+        nowMs: nowMs(),
         account,
         devices,
         trmnlReturnUrl: getTrmnlReturnUrl(c.env.TRMNL_BASE_URL, account),
@@ -71,6 +72,7 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
       return c.html(
         renderPortalPage({
           retentionDays: getRetentionDays(c.env),
+          nowMs: nowMs(),
           account,
           devices,
           error: bodyResult.message,
@@ -98,6 +100,7 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
       return c.html(
         renderPortalPage({
           retentionDays: getRetentionDays(c.env),
+          nowMs: nowMs(),
           account,
           devices,
           error: parsed.error.issues[0]?.message ?? "Invalid settings.",
@@ -120,6 +123,7 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
     return c.html(
       renderPortalPage({
         retentionDays: getRetentionDays(c.env),
+        nowMs: nowMs(),
         account: updated,
         devices,
         notice: "Settings saved.",
@@ -166,6 +170,7 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
     return c.html(
       renderPortalPage({
         retentionDays: getRetentionDays(c.env),
+        nowMs: nowMs(),
         account,
         devices,
         notice: revoked ? "Device revoked. It can no longer sync." : undefined,
@@ -188,6 +193,7 @@ export function createPortalRoutes(deps: AppRuntimeDeps = {}): Hono<AppContextEn
     return c.html(
       renderPortalPage({
         retentionDays: getRetentionDays(c.env),
+        nowMs: nowMs(),
         account,
         devices,
         notice: "All synced metrics have been deleted and all paired devices revoked.",

@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   buildDateRangeEndingAt,
   formatDurationMinutes,
+  formatLocalTimestamp,
+  formatRelativeTime,
   isValidIsoDate,
   isWithinSyncDateWindow,
 } from "../src/lib/date.js";
@@ -40,6 +42,23 @@ describe("lib/date", () => {
     expect(formatDurationMinutes(45)).toBe("45m");
     expect(formatDurationMinutes(120)).toBe("2h");
     expect(formatDurationMinutes(135)).toBe("2h 15m");
+  });
+
+  it("formats relative sync times and local-timezone tooltips", () => {
+    const now = Date.parse("2026-12-27T20:20:00Z");
+    expect(formatRelativeTime("2026-12-27T20:19:30Z", now)).toBe("just now");
+    expect(formatRelativeTime("2026-12-27T20:18:00Z", now)).toBe("2 min ago");
+    expect(formatRelativeTime("2026-12-27T19:20:00Z", now)).toBe("1 hr ago");
+    expect(formatRelativeTime("2026-12-27T16:57:00Z", now)).toBe("3 hr 23 min ago");
+    expect(formatRelativeTime("2026-12-26T15:00:00Z", now)).toBe("yesterday");
+    expect(formatRelativeTime("2026-12-24T12:00:00Z", now)).toBe("3 days ago");
+    expect(formatRelativeTime("2026-12-10T12:00:00Z", now)).toBe("Dec 10");
+    expect(formatRelativeTime("2025-11-05T12:00:00Z", now)).toBe("Nov 5, 2025");
+    expect(formatRelativeTime("not-an-iso", now)).toBe("not-an-iso");
+
+    expect(formatLocalTimestamp("2026-12-27T20:17:00Z", "America/New_York")).toContain("3:17 PM");
+    expect(formatLocalTimestamp("2026-12-27T20:17:00Z", "Invalid/Zone")).toContain("UTC");
+    expect(formatLocalTimestamp("not-an-iso", "UTC")).toBe("not-an-iso");
   });
 
   it("enforces sync date window bounds", () => {
