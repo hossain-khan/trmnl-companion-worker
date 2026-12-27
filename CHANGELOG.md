@@ -7,13 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-- Replaced manual number inputs for Daily Step Goal, Sleep Goal, and Screen Budget with touch-friendly sliders and live human-readable readouts (`10,000 steps`, `8h 0m`, `3h 0m`).
-- Show human-readable relative last-sync times (`just now`, `2 min ago`, `3 hr 23 min ago`) with local-timezone tooltips and live 1-minute updates on the portal Paired Devices card.
+## [0.10.0] - 2026-12-27
 
 ### Added
-- Published a dedicated Android privacy policy page with instructions for deleting synced data.
-- Added a Terms of Service page for the Android app and hosted gateway.
+- Published a dedicated Android privacy policy page with instructions for deleting synced data (#73).
+- Added a Terms of Service page for the Android app and hosted gateway (#74).
+- Added concurrency, remote JWKS, in-flight revocation, and retention boundary test coverage (#76, #77).
+
+### Changed
+- Replaced manual number inputs for Daily Step Goal, Sleep Goal, and Screen Budget with touch-friendly sliders, active track fills, whole-hour labels (`10,000 steps`, `8h`, `3h`), and live readouts (#79, #80).
+- Show human-readable relative last-sync times (`just now`, `2 min ago`, `3 hr 23 min ago`) with local-timezone tooltips and live 1-minute updates on the portal Paired Devices card (#78).
+- Regenerated the README adaptive hero banners (#72).
+
+### Fixed
+- Replaced cramped bottom-right paths in `ICONS.qr` with clean Lucide-style QR finder squares and modules (#75).
 
 ## [0.9.1] - 2026-12-26
 
@@ -149,7 +156,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Redirected GET requests on POST-only portal action routes to `/portal`.
 - Upgraded `zod` to `^4.6.7` to resolve a production dependency audit advisory.
 
-[Unreleased]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/hossain-khan/trmnl-companion-worker/compare/v0.8.0...v0.8.1
