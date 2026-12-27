@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Replaced manual number inputs for Daily Step Goal, Sleep Goal, and Screen Budget with touch-friendly sliders and live human-readable readouts (`10,000 steps`, `8h 0m`, `3h 0m`).
 - Show human-readable relative last-sync times (`just now`, `2 min ago`, `3 hr 23 min ago`) with local-timezone tooltips and live 1-minute updates on the portal Paired Devices card.
 
 ### Added

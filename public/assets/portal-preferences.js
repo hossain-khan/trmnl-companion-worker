@@ -34,14 +34,25 @@
     retryButton.hidden = !canRetry;
   }
 
-  function updateDurationHint(fieldId, hintId) {
-    const field = document.getElementById(fieldId);
-    const hint = document.getElementById(hintId);
-    if (!field || !hint) return;
-    const minutes = field.valueAsNumber;
-    hint.textContent = field.validity.valid
-      ? `${minutes} min = ${Math.floor(minutes / 60)}h ${minutes % 60}m`
-      : "";
+  function updateGoalReadouts() {
+    const steps = document.getElementById("step_goal");
+    const stepOut = document.getElementById("step-value");
+    if (steps && stepOut && Number.isFinite(steps.valueAsNumber)) {
+      stepOut.textContent = `${Math.round(steps.valueAsNumber).toLocaleString("en-US")} steps`;
+    }
+
+    for (const [fieldId, outputId] of [
+      ["sleep_goal_min", "sleep-value"],
+      ["screen_goal_min", "screen-value"],
+    ]) {
+      const field = document.getElementById(fieldId);
+      const output = document.getElementById(outputId);
+      if (!field || !output || !Number.isFinite(field.valueAsNumber)) continue;
+      const mins = Math.max(0, Math.round(field.valueAsNumber));
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      output.textContent = h === 0 ? `${m}m` : `${h}h ${m}m`;
+    }
   }
 
   function queueSave() {
@@ -106,8 +117,7 @@
   }
 
   form.addEventListener("input", () => {
-    updateDurationHint("sleep_goal_min", "sleep-hint");
-    updateDurationHint("screen_goal_min", "screen-hint");
+    updateGoalReadouts();
     setNeedsSave(saving || saveUnconfirmed || serialize() !== saved);
 
     if (needsSave) {
